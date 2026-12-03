@@ -8,7 +8,7 @@ import { batchLimit } from '../src/record-sync/model.js';
 const workspaceId = 'local';
 const maxCounter = 2147483647;
 export const maxBatchSize = batchLimit;
-export const fileByteLimit = 8 * 1024 * 1024;
+export const fileByteLimit = workspaceBodyLimit;
 const feedByteBudget = 4 * 1024 * 1024;
 
 export class RecordSyncError extends Error {

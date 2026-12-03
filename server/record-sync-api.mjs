@@ -29,7 +29,7 @@ const operation = {
         additionalProperties: false,
         properties: {
           id: { type: 'string', minLength: 1 }, expectedVersion: version, record,
-          files: { type: 'array', maxItems: 1000, items: {
+          files: { type: 'array', items: {
             type: 'object', required: ['field', 'hash', 'prefix'], additionalProperties: false,
             properties: {
               field: { enum: ['url', 'background', 'modelGLB'] },
