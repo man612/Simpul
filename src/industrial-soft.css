@@ -89,3 +89,10 @@ html.dark .m-root {
 @media(hover:hover) and (pointer:fine){.m-root .ctx-resume:hover{background:#304957}.m-root .ctx-row[data-status="Gangguan"]:hover{background:var(--s-alert)}.m-root .ctx-entry-grid>button:hover{filter:brightness(.98)}}
 @media(max-width:350px){.m-root .ctx-entry-grid>button{min-height:76px;padding:7px 5px;gap:4px}.m-root .ctx-entry-grid>button>.asset-art{width:40px!important;height:40px!important}}
 @media(prefers-reduced-motion:reduce){.m-root .ctx-resume,.m-root .ctx-entry-grid>button,.m-root .ctx-row{transition:none!important}}
+
+/* Dedicated handle above sheet chrome; the header cannot steal its pointer. */
+.m-root [data-sheet-variant='bottom'] .ds-sheet-header{padding-top:22px}
+.simpul-sheet-grip{position:absolute;z-index:30;top:0;left:calc(50% - 42px);width:84px;height:20px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none}
+.simpul-sheet-grip:before{content:'';display:block;width:34px;height:4px;border-radius:999px;background:var(--m-faint);opacity:.7}
+.simpul-sheet-grip:active{cursor:grabbing}
+

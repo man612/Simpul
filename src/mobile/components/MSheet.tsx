@@ -310,7 +310,7 @@ export default function MSheet({
             aria-modal={open?true:undefined}
             aria-hidden={!open?true:undefined}
             aria-label={ariaLabel}
-            data-m-sheet={open ? 'open' : 'closing'}
+            data-m-sheet={open ? 'open' : 'closing'} data-sheet-variant={variant}
             inert={!open?true:undefined}
             tabIndex={-1}
             className={`relative flex min-h-0 flex-col overflow-hidden rounded-[var(--m-sheet-r)] text-m-ink outline-none ${SHAPE[variant]}${form ? ` ${SHORT_FORM_SHAPE}` : ''} ${SURFACE} ${className}`}
@@ -325,7 +325,7 @@ export default function MSheet({
               // handle, the panel starts directly with its content. The content
               // pulls the sheet too, once it is scrolled to its top.
               <div
-                className="absolute inset-x-0 top-0 z-[1] h-6 cursor-grab touch-none active:cursor-grabbing"
+                className="simpul-sheet-grip" aria-hidden="true"
                 {...sheetDrag.strip}
               />
             )}
