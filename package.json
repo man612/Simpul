@@ -18,7 +18,8 @@
     "test:migration": "node tests/migration-dry-run.mjs",
     "test:sync-db": "node tests/run.mjs sync-db",
     "build:record-sync-test": "npm run prebuild && vite build --mode record-sync-test --outDir test-results/record-sync-dist",
-    "test:sync-browser": "node tests/run.mjs sync-browser"
+    "test:sync-browser": "node tests/run.mjs sync-browser",
+    "test:sync-cutover": "node tests/run.mjs sync-cutover"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
@@ -38,6 +39,7 @@
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sharp": "0.35.6",
     "three": "0.185.1",
     "web-ifc": "0.0.77"
   },

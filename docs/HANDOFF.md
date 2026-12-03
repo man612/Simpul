@@ -1,5 +1,12 @@
 # Session handoff — append newest session entries
 
+## 2026-12-03 — P0-03 verification complete on the review stack
+
+- Main stayed at `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. This branch `codex/p0-03-complete` starts on offline outbox [PR #4](https://github.com/man612/Simpul/pull/4) at `6be0aa054dcc845059e694319dc953c2b7e79ee5`.
+- Added SHA-256-based file transfer and raster thumbnails, staged mode selection in the normal build, migration of dirty legacy IndexedDB state, a PostgreSQL-authority fence, and guarded reverse export to the legacy workspace. The browser preserves unsent work when automatic rollback is unsafe. The active source and cursor are checked. A retired record projection is retained as evidence.
+- Linux verification passed `npm ci --no-audit --no-fund`, `npm test` (20/20), `npm run test:migration`, normal and staging builds, `test:sync-db`, `test:sync-browser`, and `test:sync-cutover` with PostgreSQL 17.12 and disposable Chromium profiles. The last test covered stale stage replacement, legacy dirty editors, duplicate file bytes, 320px thumbnails, original download bytes, blocked old writers, clean rollback and unsent-work export. [Commands and operator gate](decisions/P0-03-record-sync-storage.md)
+- No production migration, activation or rollback was performed. Review and integration remain separate. The next roadmap package is **P0-04**. Persist unsaved drafts keyed by editor context and test forced browser restart recovery with distinct draft, local-save and synced states.
+
 ## 2026-12-03 — P0-03 durable IndexedDB client
 
 - Main verified at `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. `codex/p0-03-offline-outbox` builds on [the staged server PR #3](https://github.com/man612/Simpul/pull/3) at `0b89e22159b4ace22ad291f66c1359ba3607d560`. Implementation `00a1447f20822ce50f6bf0197757b5dfd624a19a` is in [PR #4](https://github.com/man612/Simpul/pull/4). P0-03 remains in progress.

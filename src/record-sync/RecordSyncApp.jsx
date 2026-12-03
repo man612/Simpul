@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import App from '../app/App.jsx';
 import { openRecordWorkspace } from './record-store.js';
+import { freezeLegacyWorkspace, getRemote, resumeLegacyWorkspace } from '../store.js';
+import { AttachmentImageContext } from '../features/records/AttachmentImage.jsx';
+import { Thumbnail } from './Thumbnail.jsx';
 import { syncRecords } from './session.js';
 
 const empty = { ready: false, data: [], dirty: false, conflicts: [] };
@@ -28,7 +31,7 @@ function RecordSyncWorkspace({ notify, children }) {
     current.running = (async () => {
       try {
         setStatus('Menyinkronkan…');
-        await syncRecords(current.store);
+        await syncRecords(current.store, undefined, freezeLegacyWorkspace);
         const view = await publish();
         current.failures = 0;
         if (runtime.current === current) {
@@ -40,6 +43,7 @@ function RecordSyncWorkspace({ notify, children }) {
         try {
           const view = await publish();
           if (!view.ready) setStatus('Ruang kerja belum tersedia · menunggu server');
+          else if (error.message === 'workspace-in-legacy-mode') setStatus('Server beralih · cadangkan perubahan lokal');
           else if (view.conflicts.length) setStatus('Konflik perlu diperiksa');
           else if (error.status === 413) setStatus('Lampiran terlalu besar — data tetap lokal');
           else setStatus('Tersimpan lokal · menunggu server');
@@ -125,6 +129,18 @@ function RecordSyncWorkspace({ notify, children }) {
   });
 }
 
+export async function finishBrowserRollback(sourceHash) {
+  const store = await openRecordWorkspace();
+  try {
+    const result = await store.freezeRollback(sourceHash);
+    if (result === 'blocked') return false;
+    await resumeLegacyWorkspace(await getRemote(), result === 'reconciled');
+    return true;
+  } finally {
+    store.close();
+  }
+}
+
 export default function RecordSyncApp() {
-  return <App Workspace={RecordSyncWorkspace} />;
+  return <AttachmentImageContext.Provider value={Thumbnail}><App Workspace={RecordSyncWorkspace} /></AttachmentImageContext.Provider>;
 }

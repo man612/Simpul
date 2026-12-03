@@ -18,7 +18,7 @@ const demo = {
   legacy: { unchanged: [0, false, null] },
 };
 
-async function until(check, label) {
+export async function until(check, label) {
   for (let attempt = 0; attempt < 100; attempt++) {
     const result = await check();
     if (result) return result;
@@ -27,7 +27,7 @@ async function until(check, label) {
   throw new Error(label);
 }
 
-async function closeDetail(page) {
+export async function closeDetail(page) {
   const detail = page.getByRole('dialog', { name: 'Detail', exact: true });
   if (await detail.isVisible()) {
     await detail.getByRole('button', { name: 'Tutup', exact: true }).click();
@@ -35,7 +35,7 @@ async function closeDetail(page) {
   }
 }
 
-async function detailFor(page, name) {
+export async function detailFor(page, name) {
   await closeDetail(page);
   await page.getByRole('button', { name: 'Cari', exact: true }).click();
   await page.getByRole('textbox', { name: 'Cari data' }).fill(name);
@@ -45,7 +45,7 @@ async function detailFor(page, name) {
   return detail;
 }
 
-async function editNote(page, name, value) {
+export async function editNote(page, name, value) {
   const detail = await detailFor(page, name);
   await detail.getByRole('button', { name: 'Sunting', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Sunting data' });
@@ -63,7 +63,7 @@ export async function testOfflineRecordSync(pool) {
   const legacy = await postgresWorkspace(pool);
   const source = await legacy.write(0, [demo]);
   await installRecordSyncSchema(pool);
-  const repository = postgresRecordSync(pool);
+  const repository = postgresRecordSync(pool, { rehearsal: true });
   await repository.stage(source.revision);
 
   const app = Fastify({ bodyLimit: 25 * 1024 * 1024 });

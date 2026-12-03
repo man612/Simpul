@@ -5,6 +5,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useCallback,
+  useContext,
 } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import * as I from "lucide-react";
@@ -14,8 +15,10 @@ import { kindLabel, sysLabel, kinds } from "../../model";
 import { fieldGroups } from "../../form-logic";
 import MListRow from "../../mobile/components/MListRow";
 import { PhysicalTrace, PortBuilder } from "../../technical-controls";
+import { AttachmentImageContext } from './AttachmentImage.jsx';
 import { Wiring } from "../wiring/Wiring";
 export default function Detail({ item, data, by, onOpen, create, saveMany }) {
+  const AttachmentImage = useContext(AttachmentImageContext);
   const [qr, setQr] = useState(""),
     [showQR, setShowQR] = useState(false);
   useEffect(() => {
@@ -99,8 +102,8 @@ export default function Detail({ item, data, by, onOpen, create, saveMany }) {
       {item.wires?.length > 0 && <Wiring value={item.wires} />}{" "}
       {item.attachments?.map((a, i) => (
         <div className="surface" key={i}>
-          {a.type.startsWith("image/") ? (
-            <img className="attachment" src={a.url} />
+          {a.type?.startsWith("image/") ? (
+            <AttachmentImage url={a.url} name={a.name} />
           ) : null}
           <a download={a.name} href={a.url}>
             {a.name}

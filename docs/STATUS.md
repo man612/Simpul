@@ -1,6 +1,6 @@
 # Current status — update at the end of every implementation session
 
-As of 2026-12-03, two of 27 roadmap packages have verified deliverables on review branches. P0-01 is verified on branch `codex/p0-01-test-baseline` in [PR #1](https://github.com/man612/Simpul/pull/1). Its base is main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. The historical source audit is based on `5468fd5e9b81fd2654440d418b3e282edccd736c`. P0-02 is verified in [PR #2](https://github.com/man612/Simpul/pull/2), stacked on the P0-01 branch. P0-03 is in progress in [server PR #3](https://github.com/man612/Simpul/pull/3) and [offline client PR #4](https://github.com/man612/Simpul/pull/4), stacked on P0-02. Integration to main is pending.
+As of 2026-12-03, three of 27 roadmap packages have verified deliverables on review branches. P0-01 is verified on branch `codex/p0-01-test-baseline` in [PR #1](https://github.com/man612/Simpul/pull/1). Its base is main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. The historical source audit is based on `5468fd5e9b81fd2654440d418b3e282edccd736c`. P0-02 is verified in [PR #2](https://github.com/man612/Simpul/pull/2), stacked on the P0-01 branch. P0-03 is verified on stacked review branches beginning with [server PR #3](https://github.com/man612/Simpul/pull/3) and [offline client PR #4](https://github.com/man612/Simpul/pull/4), stacked on P0-02. Integration to main is pending.
 
 ## Observed working baseline
 React/Vite PWA, Capacitor Android scaffold, Fastify/Drizzle/PostgreSQL 17 local via Podman; IndexedDB snapshot and three-way conflict merge. 17 record kinds, 10 systems, 64 local WebP illustrations, 2D plan, 3D viewer, rack, cable routes, wiring, topology, camera coverage estimates, 8 toolbox entries, CSV/JSON, QR labels, conditional forms, project/location context, Langkah/Industrial Soft light/dark. DXF line/polyline, GLB and partial IFC geometry import exist with limitations. Main bootstrap modularized, separate app pages/overlays, record editor/detail/browser, tools, wiring. These are not exhaustive feature certifications.
@@ -8,7 +8,7 @@ React/Vite PWA, Capacitor Android scaffold, Fastify/Drizzle/PostgreSQL 17 local 
 The pre-P0-01 regression covered viewports 320x568, 390x844, 1280x900, asset fallback, CCTV IP/analog, validation, save to PostgreSQL and QA cleanup, modal/drag/reduced motion. Historical local record count 1,174 (1,170 demo), not a guaranteed present count. No production data in repo. No APK/physical Android validation. Historical screenshots local only.
 
 ## Open / verified limitations
-- One server JSONB workspace row; whole-array GET/PUT; local snapshot; embedded base64 attachments; body limit 25 MiB; no per-record sync, no persistent editor draft. No auth; local-only deployment.
+- Existing owner deployment still uses the whole-workspace JSONB path pending authorized integration and cutover. Persistent unsaved editor drafts are P0-04. Access remains local-only.
 - Location aggregation is not yet canonical site-owned assets; point vs unit identity not separated.
 - Fixed SVG 1000x700, stretched background; geometry estimates and GLB fit not surveyed registration. Topology local neighbors on selected floor.
 - Tools store result text rather than reproducible structured calculation. Basic test/maintenance records, no full handover PDF or evidence pipeline.
@@ -39,9 +39,14 @@ The pre-P0-01 regression covered viewports 320x568, 390x844, 1280x900, asset fal
 - The staged build connects the existing Simpul UI to a durable IndexedDB outbox. An in-flight body survives a lost response and is replayed with the same operation ID. Incoming change batches commit the cursor with their record updates. Disjoint edits are merged and overlapping edits use the existing conflict UI. [Staged client contract and commands](decisions/P0-03-record-sync-storage.md#durable-offline-client)
 - `npm test` passed 17 tests. `npm run test:sync-db -- --engine=docker` passed on PostgreSQL 17.12 with request source checks. `npm run build:record-sync-test` and `npm run test:sync-browser -- --engine=docker` passed. The normal UI and legacy browser-to-PostgreSQL regression also passed. Chromium reopened the cached PWA offline in the same profile, replayed a committed request with a lost response, preserved the following edit, rebased a stale-version response, and resolved a same-field conflict. Normal deployment stays on the legacy path.
 
+## P0-03 attachment and cutover verification
+
+- The normal build selects the current server authoring mode. File bytes travel separately from record JSON. A legacy browser's unsent edits are reconciled when incremental sync first opens. The database enforces a single writer, and rollback reverse-exports the committed record versions and originals before granting the legacy writer authority. [Procedure and safeguards](decisions/P0-03-record-sync-storage.md)
+- `npm ci --no-audit --no-fund`, `npm test` (20/20), `npm run test:migration`, normal and staging builds, and the isolated `test:sync-db`, `test:sync-browser`, and `test:sync-cutover` commands passed on Linux. The cutover rehearsal verified offline migration of legacy edits, separate deduplicated binary upload, 320px thumbnails, exact originals, stale-cutover protection, clean browser rollback and export of an unsent browser edit. No live workspace or production deployment was used.
+
 ## Next actionable work
 
-Review the stacked P0 changes in order and verify main after authorized integration. Continue **P0-03** with separate binary transfer and thumbnails, then reconcile legacy IndexedDB state and rehearse a single-writer switch and reverse-export rollback. Apply the P0-02 approval and backup gate before any production cutover.
+Review the stacked PRs and integrate them in order after approval. Run the staged cutover procedure with the owner's backup/restore gate before switching a live workspace. Begin **P0-04** by persisting unsaved editor drafts and testing recovery after a forced browser restart, while keeping saved changes and sync conflicts visibly distinct.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.

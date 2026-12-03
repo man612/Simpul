@@ -1,5 +1,6 @@
 import { openDB } from 'idb';
 import { equal, resolveRecord } from '../sync-merge.js';
+import { reconcileLegacy } from './legacy-reconcile.js';
 import { editIntents, mergePending, validatePage, workspaceView } from './model.js';
 
 const stores = ['confirmed', 'pending', 'meta'];
@@ -25,11 +26,14 @@ async function transact(db, mode, run) {
 }
 
 export async function openRecordWorkspace(name = 'simpul-record-workspace') {
-  const db = await openDB(name, 1, {
-    upgrade(connection) {
-      connection.createObjectStore('confirmed', { keyPath: 'id' });
-      connection.createObjectStore('pending', { keyPath: 'id' });
-      connection.createObjectStore('meta');
+  const db = await openDB(name, 2, {
+    upgrade(connection, previous) {
+      if (previous < 1) {
+        connection.createObjectStore('confirmed', { keyPath: 'id' });
+        connection.createObjectStore('pending', { keyPath: 'id' });
+        connection.createObjectStore('meta');
+      }
+      connection.createObjectStore('files');
     },
     blocking() { db.close(); },
   });
@@ -48,22 +52,26 @@ export async function openRecordWorkspace(name = 'simpul-record-workspace') {
     });
   }
 
-  function initialize(snapshot) {
-    return write(async (state, { confirmed, save }) => {
+  function initialize(snapshot, legacy = null) {
+    return write(async (state, { confirmed, pending, save }) => {
       // A second tab may have downloaded the same initial snapshot.
       if (state.cursor !== null) return;
       if (!Number.isSafeInteger(snapshot.cursor) || snapshot.cursor < 0
           || typeof snapshot.sourceHash !== 'string' || !snapshot.sourceHash) {
         throw new Error('Data awal sinkronisasi tidak valid.');
       }
-      await Promise.all(snapshot.records.map(record => confirmed.add(record)));
-      await save({ ...state, cursor: snapshot.cursor, sourceHash: snapshot.sourceHash });
+      const candidates = reconcileLegacy(legacy, snapshot);
+      await Promise.all([
+        ...snapshot.records.map(record => confirmed.add(record)),
+        ...candidates.map(intent => pending.add(intent)),
+        save({ ...state, cursor: snapshot.cursor, sourceHash: snapshot.sourceHash, sequence: candidates.length }),
+      ]);
     });
   }
 
   function mutate(fn) {
     return write(async (state, { confirmed, pending, save }) => {
-      if (state.cursor === null) throw new Error('Ruang kerja belum siap.');
+      if (state.cursor === null || state.retired) throw new Error('Ruang kerja belum siap.');
       const [records, intents] = await Promise.all([confirmed.getAll(), pending.getAll()]);
       const edits = editIntents(state, records, intents, fn);
       if (!edits.writes.length && !edits.removals.length) return;
@@ -82,13 +90,13 @@ export async function openRecordWorkspace(name = 'simpul-record-workspace') {
       const base = entry?.record ?? null;
       const record = resolveRecord([], intent.conflict, choice)[0] ?? null;
       if (equal(record, base)) await pending.delete(id);
-      else await pending.put({ ...intent, base, record, conflict: null });
+      else await pending.put({ ...intent, base, record, conflict: null, legacyReview: false });
     });
   }
 
   function prepare(after) {
     return write(async (state, { confirmed, pending, save }) => {
-      if (state.cursor !== after || state.outbox) return null;
+      if (state.retired || state.cursor !== after || state.outbox) return null;
       const intents = await pending.getAll();
       if (!intents.length || intents.some(intent => intent.conflict)) return null;
 
@@ -125,7 +133,7 @@ export async function openRecordWorkspace(name = 'simpul-record-workspace') {
   function applyPage(after, page) {
     validatePage(after, page);
     return write(async (state, { confirmed, pending, save }) => {
-      if (state.cursor !== after || (state.outbox && state.outbox.receipt === null)) return false;
+      if (state.retired || state.cursor !== after || (state.outbox && state.outbox.receipt === null)) return false;
       if (page.sourceHash !== state.sourceHash) throw new Error('Sumber sinkronisasi berubah.');
       let outbox = state.outbox;
       for (const batch of page.batches) {
@@ -144,7 +152,9 @@ export async function openRecordWorkspace(name = 'simpul-record-workspace') {
           // A new local edit can arrive while the older body is in flight.
           const remaining = own
             ? equal(intent.record, entry.record) ? null : { ...intent, base: entry.record, conflict: null }
-            : mergePending(intent, entry.record);
+            : intent.legacyReview && !equal(intent.record, entry.record)
+              ? { ...intent, conflict: { ...intent.conflict, remote: entry.record } }
+              : mergePending(intent, entry.record);
           if (remaining) await pending.put(remaining);
           else await pending.delete(entry.id);
         }
@@ -158,6 +168,14 @@ export async function openRecordWorkspace(name = 'simpul-record-workspace') {
   return {
     view, initialize, mutate, resolve, prepare, acknowledge, reject, applyPage,
     state: () => read(state => state),
+    freezeRollback: sourceHash => write(async (state, { pending, save }) => {
+      if (state.cursor === null) return 'uninitialized';
+      if (state.sourceHash !== sourceHash || state.outbox || (await pending.count())) return 'blocked';
+      await save({ ...state, retired: true });
+      return 'reconciled';
+    }),
+    cachedFile: hash => db.get('files', hash),
+    cacheFile: (hash, bytes) => db.put('files', bytes, hash),
     close: () => db.close(),
   };
 }

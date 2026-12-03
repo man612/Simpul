@@ -43,7 +43,7 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
   const { manifest } = planWorkspace(source);
   await installRecordSyncSchema(pool);
   await installRecordSyncSchema(pool);
-  const repository = postgresRecordSync(pool);
+  const repository = postgresRecordSync(pool, { rehearsal: true });
   await assert.rejects(repository.snapshot(), /workspace-not-staged/);
   await assert.rejects(repository.stage(0), /source-revision-changed/);
 
@@ -182,7 +182,7 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
 
     const reconnect = newPool();
     try {
-      const reopened = postgresRecordSync(reconnect);
+      const reopened = postgresRecordSync(reconnect, { rehearsal: true });
       assert.deepEqual(await reopened.snapshot(), final);
       assert.deepEqual(await reopened.apply(payload), ack);
       assert.deepEqual(await reopened.changesSince(1, 1), { ...nextPage, head: final.cursor });
@@ -192,7 +192,7 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
 
     const restored = await restoreBackup();
     try {
-      const restoredRepository = postgresRecordSync(restored);
+      const restoredRepository = postgresRecordSync(restored, { rehearsal: true });
       assert.deepEqual(await restoredRepository.snapshot(), final);
       assert.deepEqual(await restoredRepository.changesSince(1, 1), { ...nextPage, head: final.cursor });
       assert.deepEqual(await restoredRepository.apply(payload), ack);

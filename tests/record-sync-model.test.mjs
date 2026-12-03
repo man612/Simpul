@@ -59,3 +59,57 @@ test('cursor validation rejects missing and reordered complete batches', () => {
   assert.throws(() => validatePage(4, { head: 7, cursor: 6, batches: [{ cursor: 6 }, { cursor: 5 }] }));
   assert.throws(() => validatePage(4, { head: 7, cursor: 4, batches: [] }));
 });
+
+test('legacy reconciliation rebases a dirty edit and retains a known offline deletion', async () => {
+  const { reconcileLegacy } = await import('../src/record-sync/legacy-reconcile.js');
+  const original = record('a', 'Original');
+  const removed = record('b', 'Removed locally');
+  const snapshot = { cursor: 0, sourceRevision: 9, records: [
+    { id: 'a', record: { ...original, name: 'Server rename' } },
+    { id: 'b', record: removed },
+    { id: 'c', record: record('c', 'Created on server') },
+  ] };
+  const entries = reconcileLegacy({
+    revision: 8, dirty: true, base: [original, removed], data: [{ ...original, notes: 'Local edit' }],
+  }, snapshot);
+  assert.deepEqual(entries.map(entry => [entry.id, entry.record, entry.conflict]), [
+    ['a', { ...original, name: 'Server rename', notes: 'Local edit' }, null],
+    ['b', null, null],
+  ]);
+});
+
+test('legacy without an ancestor or with a prior conflict requests review instead of resurrecting blindly', async () => {
+  const { reconcileLegacy } = await import('../src/record-sync/legacy-reconcile.js');
+  const local = record('old', 'Cached offline');
+  const snapshot = { sourceRevision: 7, cursor: 2, records: [
+    { id: 'old', record: null },
+    { id: 'new', record: record('new', 'Created on server') },
+  ] };
+  const unknown = reconcileLegacy({ revision: 3, dirty: true, data: [local] }, snapshot);
+  assert.deepEqual(unknown.map(entry => [entry.id, entry.conflict.local, entry.conflict.remote]), [['old', local, null]]);
+  const known = reconcileLegacy({
+    revision: 7, dirty: true, base: [local], data: [local], conflicts: [{ id: 'old' }],
+  }, snapshot);
+  assert.equal(known[0].conflict.reason, 'Konflik dari ruang kerja lama');
+});
+
+test('binary transport separates known slots, caches verified bytes and reconstructs exact data URLs', async () => {
+  const { separateChanges, reconstructEntries } = await import('../src/record-sync/file-transport.js');
+  const original = {
+    id: 'plan', kind: 'floor', background: 'data:image/png;base64,AAEC',
+    attachments: [{ url: 'data:image/png;BASE64,AAEC' }, { url: 'https://example.invalid/opaque' }],
+  };
+  const { changes, blobs } = await separateChanges([{ id: original.id, record: original }]);
+  assert.equal(blobs.size, 1);
+  assert.equal(changes[0].files.length, 2);
+  assert.equal(changes[0].record.background, undefined);
+  const cached = new Map();
+  let downloads = 0;
+  const store = { cachedFile: hash => cached.get(hash), cacheFile: (hash, bytes) => cached.set(hash, bytes) };
+  const get = async hash => { downloads++; return blobs.get(hash); };
+  assert.deepEqual(await reconstructEntries(changes, store, get), [{ id: original.id, record: original }]);
+  assert.deepEqual(await reconstructEntries(changes, store, get), [{ id: original.id, record: original }]);
+  assert.equal(downloads, 1);
+  await assert.rejects(reconstructEntries(changes, { ...store, cachedFile: () => undefined }, () => Uint8Array.of(9)),
+    /Checksum lampiran tidak cocok/);
+});

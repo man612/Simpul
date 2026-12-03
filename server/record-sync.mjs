@@ -1,10 +1,14 @@
 import { fingerprintJson, planWorkspace } from '../scripts/migration/workspace-plan.mjs';
-import { restoreRecordFiles, separateRecordFiles } from './record-files.mjs';
+import { restoreRecordFiles, separateRecordFiles, sha256, validateFileLinks } from './record-files.mjs';
+import { fileHashPattern } from '../src/record-sync/file-layout.js';
+import { thumbnailFor } from './record-thumbnail.mjs';
+import { workspaceBodyLimit, workspaceRecordLimit } from './workspace-limits.mjs';
 import { batchLimit } from '../src/record-sync/model.js';
 
 const workspaceId = 'local';
 const maxCounter = 2147483647;
 export const maxBatchSize = batchLimit;
+export const fileByteLimit = 8 * 1024 * 1024;
 const feedByteBudget = 4 * 1024 * 1024;
 
 export class RecordSyncError extends Error {
@@ -39,7 +43,7 @@ async function transaction(pool, run, begin = 'BEGIN') {
 async function stateFor(db, lock = false) {
   const { rows: [state] } = await db.query(`
     SELECT source_revision AS "sourceRevision", source_hash AS "sourceHash",
-           cursor, next_position AS "nextPosition"
+           cursor, next_position AS "nextPosition", retired
     FROM workspace_record_state WHERE workspace_id = $1
     ${lock ? 'FOR UPDATE' : ''}
   `, [workspaceId]);
@@ -47,8 +51,36 @@ async function stateFor(db, lock = false) {
 }
 
 function requireStaged(state) {
-  if (!state) throw new RecordSyncError(409, 'workspace-not-staged');
+  if (!state || state.retired) throw new RecordSyncError(409, 'workspace-not-staged');
   return state;
+}
+
+async function workspaceFor(db, lock = false) {
+  const { rows: [workspace] } = await db.query(`
+    SELECT sync_authority AS mode, revision, sync_rollback_cursor AS "rollbackCursor",
+           sync_rollback_source AS "rollbackSource"
+    FROM workspace WHERE id = $1 ${lock ? 'FOR UPDATE' : ''}
+  `, [workspaceId]);
+  return workspace;
+}
+
+async function allRecords(db) {
+  const { rows } = await db.query(`
+    SELECT record_id AS id, version, position, payload AS record, files
+    FROM workspace_record WHERE workspace_id = $1 ORDER BY position
+  `, [workspaceId]);
+  return rows;
+}
+
+async function verifyFiles(db, blobs, entries) {
+  const hashes = [...new Set(entries.flatMap(entry => entry.files.map(file => file.hash)))];
+  const needed = hashes.filter(hash => !blobs.has(hash));
+  if (!needed.length) return;
+  const { rowCount } = await db.query(`
+    SELECT hash FROM workspace_record_blob
+    WHERE workspace_id = $1 AND hash = ANY($2::text[])
+  `, [workspaceId, needed]);
+  if (rowCount !== needed.length) throw new RecordSyncError(409, 'file-not-uploaded');
 }
 
 async function storeBlobs(db, blobs) {
@@ -109,10 +141,11 @@ function operationInput(operation) {
     const requestBytes = Buffer.byteLength(json);
     const requestHash = fingerprintJson(changes);
     const blobs = new Map();
-    const prepared = changes.map(({ id, expectedVersion, record }) => ({
-      id, expectedVersion,
-      ...(record === null ? { record, files: [] } : separateRecordFiles(structuredClone(record), blobs)),
-    }));
+    const prepared = changes.map(({ id, expectedVersion, record, files = [] }) => {
+      validateFileLinks(record, files);
+      const separated = record === null ? { record, files: [] } : separateRecordFiles(structuredClone(record), blobs);
+      return { id, expectedVersion, record: separated.record, files: [...files, ...separated.files] };
+    });
     return { ids: [...ids], requestHash, requestBytes, blobs, prepared };
   } catch {
     throw new RecordSyncError(400, 'invalid-change');
@@ -124,32 +157,105 @@ const acknowledgement = (cursor, changes) => ({
   versions: changes.map(({ id, version }) => ({ id, version })),
 });
 
-export function postgresRecordSync(pool) {
+export function postgresRecordSync(pool, { rehearsal = false } = {}) {
+  async function guard(db, lock = false) {
+    const workspace = await workspaceFor(db, lock);
+    if (!rehearsal && workspace?.mode !== 'records') {
+      throw new RecordSyncError(409, 'workspace-in-legacy-mode');
+    }
+  }
+
+  async function mode() {
+    const workspace = await workspaceFor(pool);
+    return { mode: workspace.mode, rollbackCursor: workspace.rollbackCursor, rollbackSource: workspace.rollbackSource };
+  }
+
+  async function activate(expectedRevision, sourceHash) {
+    return transaction(pool, async db => {
+      const workspace = await workspaceFor(db, true);
+      const state = requireStaged(await stateFor(db, true));
+      if (state.sourceHash !== sourceHash || state.sourceRevision !== expectedRevision) {
+        throw new RecordSyncError(409, 'staged-source-differs');
+      }
+      if (workspace.mode === 'records') return { mode: 'records', sourceHash, revision: expectedRevision };
+      if (workspace.revision !== expectedRevision || state.cursor !== 0) {
+        throw new RecordSyncError(409, 'cutover-source-changed');
+      }
+      const { rows: [legacy] } = await db.query(
+        'SELECT id, revision, data, updated_at AS "updatedAt" FROM workspace WHERE id = $1', [workspaceId],
+      );
+      const recordData = (await hydrate(db, await allRecords(db))).map(entry => entry.record);
+      if (fingerprintJson({ ...legacy, updatedAt: legacy.updatedAt.toISOString(), data: recordData }) !== sourceHash
+          || fingerprintJson(legacy.data) !== fingerprintJson(recordData)) {
+        throw new RecordSyncError(409, 'staged-snapshot-mismatch');
+      }
+      await db.query("UPDATE workspace SET sync_authority = 'records' WHERE id = $1", [workspaceId]);
+      return { mode: 'records', sourceHash, revision: expectedRevision };
+    });
+  }
+
+  async function rollback(expectedCursor, sourceHash) {
+    return transaction(pool, async db => {
+      const workspace = await workspaceFor(db, true);
+      if (workspace.mode === 'legacy' && workspace.rollbackSource === sourceHash
+          && workspace.rollbackCursor === expectedCursor) {
+        return { mode: 'legacy', cursor: expectedCursor, revision: workspace.revision };
+      }
+      if (workspace.mode !== 'records') throw new RecordSyncError(409, 'workspace-in-legacy-mode');
+      const state = requireStaged(await stateFor(db, true));
+      if (state.cursor !== expectedCursor || state.sourceHash !== sourceHash) {
+        throw new RecordSyncError(409, 'rollback-cursor-changed', { cursor: state.cursor });
+      }
+      const records = await hydrate(db, await allRecords(db));
+      const data = records.flatMap(entry => entry.record === null ? [] : [entry.record]);
+      if (data.length > workspaceRecordLimit || Buffer.byteLength(JSON.stringify({
+        revision: workspace.revision + 1, data,
+      })) > workspaceBodyLimit) {
+        throw new RecordSyncError(409, 'rollback-exceeds-legacy-limits');
+      }
+      const { rows: [restored] } = await db.query(`
+        UPDATE workspace SET sync_authority = 'legacy', data = $2::jsonb,
+          revision = revision + 1, updated_at = now(), sync_rollback_cursor = $3, sync_rollback_source = $4
+        WHERE id = $1 RETURNING revision
+      `, [workspaceId, JSON.stringify(data), expectedCursor, sourceHash]);
+      await db.query('UPDATE workspace_record_state SET retired = true WHERE workspace_id = $1', [workspaceId]);
+      return { mode: 'legacy', cursor: expectedCursor, revision: restored.revision };
+    });
+  }
+
   async function stage(expectedRevision) {
     return transaction(pool, async db => {
       // Hold the legacy writer's row lock until all staged rows and the marker commit.
       const { rows: [legacy] } = await db.query(`
-        SELECT id, revision, data, updated_at AS "updatedAt"
+        SELECT id, revision, data, updated_at AS "updatedAt", sync_authority AS mode
         FROM workspace WHERE id = $1 FOR UPDATE
       `, [workspaceId]);
       if (!legacy || legacy.revision !== expectedRevision) {
         throw new RecordSyncError(409, 'source-revision-changed', { revision: legacy?.revision ?? null });
       }
-      const { manifest, report } = planWorkspace({ ...legacy, updatedAt: legacy.updatedAt.toISOString() });
+      const { mode: legacyMode, ...source } = legacy;
+      const { manifest, report } = planWorkspace({ ...source, updatedAt: source.updatedAt.toISOString() });
       const previous = await stateFor(db);
-      if (previous) {
-        if (previous.sourceRevision !== expectedRevision || previous.sourceHash !== manifest.sourceHash) {
-          throw new RecordSyncError(409, 'staged-source-differs');
-        }
+      if (previous?.retired) throw new RecordSyncError(409, 'staged-generation-retired');
+      if (previous?.sourceRevision === expectedRevision && previous.sourceHash === manifest.sourceHash) {
         return { ...previous, alreadyStaged: true };
+      }
+      if (previous && (previous.cursor !== 0 || legacyMode !== 'legacy')) {
+        throw new RecordSyncError(409, 'staged-source-differs');
       }
 
       const entries = manifest.records.map(({ record, files }, position) => ({
         id: record.id, version: 1, position, record, files,
       }));
+      if (previous) {
+        // This generation has never accepted a write. Replace its staged projection atomically.
+        await db.query('DELETE FROM workspace_record WHERE workspace_id = $1', [workspaceId]);
+      }
       await db.query(`
         INSERT INTO workspace_record_state (workspace_id, source_revision, source_hash, next_position)
         VALUES ($1, $2, $3, $4)
+        ON CONFLICT (workspace_id) DO UPDATE SET source_revision = EXCLUDED.source_revision,
+          source_hash = EXCLUDED.source_hash, next_position = EXCLUDED.next_position
       `, [workspaceId, expectedRevision, manifest.sourceHash, entries.length]);
       await storeBlobs(db, new Map(Object.entries(manifest.blobs)));
       await storeRecords(db, entries);
@@ -160,18 +266,17 @@ export function postgresRecordSync(pool) {
     });
   }
 
-  async function snapshot() {
+  async function snapshot(separateFiles = false) {
     return transaction(pool, async db => {
+      await guard(db);
       const { cursor, sourceRevision, sourceHash } = requireStaged(await stateFor(db));
-      const { rows } = await db.query(`
-        SELECT record_id AS id, version, position, payload AS record, files
-        FROM workspace_record WHERE workspace_id = $1 ORDER BY position
-      `, [workspaceId]);
-      return { cursor, sourceRevision, sourceHash, records: await hydrate(db, rows) };
+      const rows = await allRecords(db);
+      return { cursor, sourceRevision, sourceHash, records: separateFiles ? rows : await hydrate(db, rows) };
     }, 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
   }
 
-  async function readRecord(id) {
+  async function readRecord(id, separateFiles = false) {
+    await guard(pool);
     const { rows: [record] } = await pool.query(`
       SELECT item.record_id AS id, item.version, item.position, item.payload AS record, item.files
       FROM workspace_record_state AS state
@@ -180,14 +285,16 @@ export function postgresRecordSync(pool) {
     `, [workspaceId, id]);
     if (!record) throw new RecordSyncError(409, 'workspace-not-staged');
     if (record.id === null) throw new RecordSyncError(404, 'record-not-found');
+    if (separateFiles) return record;
     const [entry] = await hydrate(pool, [record]);
     return entry;
   }
 
-  async function changesSince(after, limit) {
+  async function changesSince(after, limit, separateFiles = false) {
     if (!Number.isInteger(after) || after < 0 || !Number.isInteger(limit) || limit < 1 || limit > maxBatchSize) {
       throw new RecordSyncError(400, 'invalid-cursor-or-limit');
     }
+    await guard(pool);
     const { cursor: head, sourceHash } = requireStaged(await stateFor(pool));
     if (after > head) throw new RecordSyncError(409, 'cursor-ahead-of-workspace', { head });
     // Each page contains complete transactions. Later commits remain beyond this read's head.
@@ -206,7 +313,8 @@ export function postgresRecordSync(pool) {
       WHERE page.total <= $5 OR page.seq = 1
       ORDER BY batch.cursor
     `, [workspaceId, after, head, limit, feedByteBudget]);
-    const records = await hydrate(pool, rows.flatMap(batch => batch.changes));
+    const entries = rows.flatMap(batch => batch.changes);
+    const records = separateFiles ? entries : await hydrate(pool, entries);
     let start = 0;
     const batches = rows.map(({ cursor, changes }) => {
       const end = start + changes.length;
@@ -221,9 +329,10 @@ export function postgresRecordSync(pool) {
     const { ids, requestHash, requestBytes, blobs, prepared } = operationInput(operation);
     const { operationId, sourceHash } = operation;
     return transaction(pool, async db => {
+      await guard(db, true);
       // Allocating cursors under the workspace row lock makes commit order and feed order match.
       const state = requireStaged(await stateFor(db, true));
-      if (sourceHash !== undefined && sourceHash !== state.sourceHash) {
+      if ((!rehearsal || sourceHash !== undefined) && sourceHash !== state.sourceHash) {
         throw new RecordSyncError(409, 'workspace-source-changed');
       }
       const { rows: [replay] } = await db.query(`
@@ -257,6 +366,7 @@ export function postgresRecordSync(pool) {
         record, files,
       }));
       const cursor = state.cursor + 1;
+      await verifyFiles(db, blobs, entries);
       await storeBlobs(db, blobs);
       await storeRecords(db, entries);
       await db.query(`
@@ -270,5 +380,45 @@ export function postgresRecordSync(pool) {
     });
   }
 
-  return { stage, snapshot, readRecord, changesSince, apply };
+  async function upload(hash, bytes, sourceHash) {
+    if (!Buffer.isBuffer(bytes) || bytes.length > fileByteLimit) throw new RecordSyncError(413, 'file-too-large');
+    if (!fileHashPattern.test(hash) || sha256(bytes) !== hash) throw new RecordSyncError(400, 'file-hash-mismatch');
+    await transaction(pool, async db => {
+      await guard(db, true);
+      if (requireStaged(await stateFor(db)).sourceHash !== sourceHash) {
+        throw new RecordSyncError(409, 'workspace-source-changed');
+      }
+      await db.query(`
+        INSERT INTO workspace_record_blob (workspace_id, hash, bytes) VALUES ($1, $2, $3)
+        ON CONFLICT (workspace_id, hash) DO NOTHING
+      `, [workspaceId, hash, bytes]);
+    });
+  }
+
+  async function file(hash, variant) {
+    await guard(pool);
+    requireStaged(await stateFor(pool));
+    if (variant === 'head') {
+      const { rowCount } = await pool.query(
+        'SELECT 1 FROM workspace_record_blob WHERE workspace_id = $1 AND hash = $2', [workspaceId, hash],
+      );
+      if (!rowCount) throw new RecordSyncError(404, 'file-not-found');
+      return null;
+    }
+    const { rows: [blob] } = await pool.query(
+      'SELECT bytes, thumbnail FROM workspace_record_blob WHERE workspace_id = $1 AND hash = $2', [workspaceId, hash],
+    );
+    if (!blob) throw new RecordSyncError(404, 'file-not-found');
+    if (variant === 'raw') return blob.bytes;
+    if (blob.thumbnail) return blob.thumbnail;
+    const thumbnail = await thumbnailFor(blob.bytes);
+    if (!thumbnail) throw new RecordSyncError(404, 'thumbnail-not-available');
+    await pool.query(
+      'UPDATE workspace_record_blob SET thumbnail = $3 WHERE workspace_id = $1 AND hash = $2 AND thumbnail IS NULL',
+      [workspaceId, hash, thumbnail],
+    );
+    return thumbnail;
+  }
+
+  return { stage, activate, rollback, mode, snapshot, readRecord, changesSince, apply, upload, file };
 }
