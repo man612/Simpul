@@ -7,6 +7,7 @@ import browserConfig from './browser.cjs';
 import { describeFixture, fixture } from './fixtures.mjs';
 import { sampler, settleMs, summarize } from './perf-metrics.mjs';
 import { browserScenarios } from './perf-scenarios.mjs';
+import { startChromeTrace } from './chrome-trace.mjs';
 
 const viewport = { width: 390, height: 844 };
 const pwd = fileURLToPath(new URL('..', import.meta.url));
@@ -59,11 +60,12 @@ function printSummary(report) {
   console.table(rows);
 }
 
-export async function profile(server, args) {
-  if (args.length > 1 || args.some(arg => !/^--samples=\d+$/.test(arg))) {
-    throw new Error('Usage: npm run test:perf -- [--samples=20] [--engine=docker|podman]');
+export async function profile(server, args, postgres = null) {
+  if (new Set(args).size !== args.length || args.some(arg => arg !== '--trace' && !/^--samples=\d+$/.test(arg))
+      || args.filter(arg => arg.startsWith('--samples=')).length > 1) {
+    throw new Error('Usage: npm run test:perf -- [--samples=20] [--engine=docker|podman] [--trace]');
   }
-  const count = Number(args[0]?.split('=')[1] ?? 20);
+  const count = Number(args.find(arg => arg.startsWith('--samples='))?.split('=')[1] ?? 20);
   assert.ok(count >= 1 && count <= 100, 'Sample count must be 1–100');
   const { data } = await revision(server);
   // Hash the canonical generator output, independent of JSONB object key ordering.
@@ -73,6 +75,10 @@ export async function profile(server, args) {
   try {
     const graphics = await browserGraphics(browser);
     const timestamp = new Date().toISOString();
+    const directory = new URL('../test-results/', import.meta.url);
+    await mkdir(directory, { recursive: true });
+    const timestampFile = 'perf-' + timestamp.replaceAll(':', '-');
+    const traceFile = args.includes('--trace') ? new URL(timestampFile + '.trace.json', directory) : null;
     const report = {
       timestamp,
       commit: git('rev-parse', 'HEAD'),
@@ -83,10 +89,11 @@ export async function profile(server, args) {
         memoryBytes: os.totalmem(), cpuMax: await cgroup('cpu.max'), memoryMax: await cgroup('memory.max'),
         chromium: browser.version(), executableOverride: Boolean(browserConfig.executablePath),
         launchArgs: browserConfig.args, graphics, headless: true, viewport, deviceScaleFactor: 1,
-        database: server.database, reducedMotion: 'no-preference', serviceWorkers: 'block',
+        database: server.database, postgres, reducedMotion: 'no-preference', serviceWorkers: 'block',
       },
       fixture: describeFixture('large', generated),
       method: { count, discardedWarmups: 1, settleMs, percentiles: 'nearest rank', metricsInMsUnlessNamedOtherwise: true },
+      diagnosticTrace: traceFile ? { file: timestampFile + '.trace.json', recordedDuring: 'discarded warmup' } : null,
       omitted: [
         'Field INP (Event Timing in the report is a local, thresholded diagnostic)',
         'React commits (normal production build)',
@@ -102,6 +109,7 @@ export async function profile(server, args) {
       const context = await browser.newContext({
         viewport, deviceScaleFactor: 1, reducedMotion: 'no-preference', serviceWorkers: 'block',
       });
+      const trace = iteration === 0 && traceFile ? await startChromeTrace(browser, traceFile) : null;
       try {
         const page = await context.newPage();
         page.setDefaultTimeout(12000);
@@ -119,7 +127,11 @@ export async function profile(server, args) {
         }, graphics.webgl2);
         assert.deepEqual(errors, [], 'Uncaught app errors');
       } finally {
-        await context.close();
+        try {
+          if (trace) await trace();
+        } finally {
+          await context.close();
+        }
       }
       const after = await revision(server);
       assert.equal(after.data.length, data.length + 1);
@@ -136,9 +148,7 @@ export async function profile(server, args) {
     assert.ok(Object.keys(report.summary).length > 0);
     printSummary(report);
     for (const reason of report.skipped) console.log('SKIPPED:', reason);
-    const directory = new URL('../test-results/', import.meta.url);
-    await mkdir(directory, { recursive: true });
-    const reportFile = new URL('perf-' + timestamp.replaceAll(':', '-') + '.json', directory);
+    const reportFile = new URL(timestampFile + '.json', directory);
     await writeFile(reportFile, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
     console.log('Profile JSON:', fileURLToPath(reportFile));
   } finally {

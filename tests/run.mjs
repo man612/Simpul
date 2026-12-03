@@ -91,12 +91,14 @@ async function main() {
   }
   if (mode === 'perf') {
     const { profile } = await import('./profile.mjs');
-    const engine = args.find(arg => /^--engine=(docker|podman)$/.test(arg));
+    const engines = args.filter(arg => /^--engine=(docker|podman)$/.test(arg));
+    assert.ok(engines.length <= 1, 'Choose only one container engine');
+    const [engine] = engines;
     const options = args.filter(arg => arg !== engine);
     if (engine) {
-      await withPostgres(engine.split('=')[1], async pool => {
+      await withPostgres(engine.split('=')[1], async (pool, _newPool, metadata) => {
         const workspace = await postgresWorkspace(pool);
-        await withTestApp(workspace, fixture('large'), server => profile(server, options));
+        await withTestApp(workspace, fixture('large'), server => profile(server, options, metadata));
       });
     } else {
       await withTestApp(memoryWorkspace(), fixture('large'), server => profile(server, options));

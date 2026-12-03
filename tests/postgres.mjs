@@ -54,7 +54,7 @@ export async function withPostgres(engine, run) {
       }
       if (!version) throw new Error('Isolated PostgreSQL did not become reachable over loopback');
       console.log('PostgreSQL', version, 'engine', engine, 'image', image);
-      await run(pool, newPool);
+      await run(pool, newPool, { engine, version, image });
     } finally {
       await pool.end();
     }
