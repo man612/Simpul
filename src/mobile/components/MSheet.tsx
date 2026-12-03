@@ -1,12 +1,13 @@
 import { SheetCloseContext } from '../../SheetFrame'
 import AnimatedSheetBody from './AnimatedSheetBody'
-import React, { ReactNode, useEffect, useRef, useState } from 'react'
+import React, { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { lockBodyScroll } from '../../utils/bodyScrollLock'
 import { useTranslation } from '../../i18n'
 import { useDiscardGuard } from '../../components/shared/useDiscardGuard'
 import { keepTabInside, useModalFocus } from './modalFocus'
 import { useSheetDrag } from './useSheetDrag'
+import { useSheetMotion } from './useSheetMotion'
 import { useOverlay } from '../overlayStack'
 import { tickHaptic } from '../../native/haptics'
 import { useNativeQuestion } from '../../native/useNativeQuestion'
@@ -55,7 +56,7 @@ interface MSheetProps {
   form?: boolean
 }
 
-const EXIT_MS = 300
+const EXIT_MS = 320
 
 const DISCARD_BUTTON = 'rounded-full bg-danger px-4 py-2 text-body font-semibold text-white' // theme-lint-disable: white on the danger fill, as ConfirmDialog draws it
 
@@ -212,8 +213,10 @@ export default function MSheet({
   // exit animation (which starts from the rest position) must not play.
   const [flung, setFlung] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
+  const scrimRef = useRef<HTMLDivElement>(null)
+  useSheetMotion({open,rendered,variant,flung,panelRef,scrimRef,onEntered:setEntered})
   const sheetDrag = useSheetDrag({
-    enabled: variant === 'bottom' && open && rendered,
+    enabled: variant === 'bottom' && open && rendered && entered,
     panelRef,
     onDismiss: () => {
       if (wouldAsk()) {
@@ -232,11 +235,7 @@ export default function MSheet({
     if (open) {
       setRendered(true)
       setFlung(false)
-      const panel = panelRef.current
-      if (panel) {
-        panel.style.transform = ''
-        panel.style.transition = ''
-      }
+
       return
     }
     setEntered(false)
@@ -281,9 +280,9 @@ export default function MSheet({
   // Keep Tab inside the dialog while it is open.
   const handleKeyDown = (e: React.KeyboardEvent) => { const panels=document.querySelectorAll('[data-m-sheet="open"]'); if(panels[panels.length-1]===panelRef.current) keepTabInside(e,panelRef.current) }
 
-  const enterClass = ENTER[variant]
-  const exitClass = EXIT[variant]
-  const animation = open ? (entered ? '' : enterClass) : flung ? '' : exitClass
+  // Entrance and exit are handled by useSheetMotion.
+
+
 
   return createPortal(
     // m-root on the overlay so the --m-* tokens resolve even when the portal
@@ -293,13 +292,14 @@ export default function MSheet({
       className="m-root fixed inset-0 z-[60]"
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) requestClose()
+        if (open && e.target === e.currentTarget) requestClose()
       }}
     >
       <div
         aria-hidden="true"
+        ref={scrimRef}
         data-m-scrim=""
-        className={`pointer-events-none absolute inset-0 ${dimTransparent ? 'bg-transparent short:bg-[color:var(--m-dim)]' : 'bg-[color:var(--m-dim)]'} ${open ? 'm-fade-in' : 'm-fade-out'}`}
+        className={`pointer-events-none absolute inset-0 ${dimTransparent ? 'bg-transparent short:bg-[color:var(--m-dim)]' : 'bg-[color:var(--m-dim)]'}`}
       />
       <div className={regionClass(variant, wideAnchor, form)}>
         <div className={boxClass(variant, wideWidth, form)}>
@@ -311,15 +311,14 @@ export default function MSheet({
             aria-hidden={!open?true:undefined}
             aria-label={ariaLabel}
             data-m-sheet={open ? 'open' : 'closing'}
+            inert={!open?true:undefined}
             tabIndex={-1}
-            className={`relative flex min-h-0 flex-col overflow-hidden rounded-[var(--m-sheet-r)] text-m-ink outline-none ${SHAPE[variant]}${form ? ` ${SHORT_FORM_SHAPE}` : ''} ${SURFACE} ${animation} ${className}`}
+            className={`relative flex min-h-0 flex-col overflow-hidden rounded-[var(--m-sheet-r)] text-m-ink outline-none ${SHAPE[variant]}${form ? ` ${SHORT_FORM_SHAPE}` : ''} ${SURFACE} ${className}`}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             onKeyDownCapture={markStart}
             onPointerDownCapture={markStart}
-            onAnimationEnd={(e) => {
-              if (e.target === e.currentTarget && open) setEntered(true)
-            }}
+
           >
             {variant === 'bottom' && (
               // Invisible grab strip along the top edge — the design shows no

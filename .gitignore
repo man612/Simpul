@@ -23,3 +23,6 @@ android/app/build/
 android/app/src/main/assets/public/
 android/local.properties
 android/capacitor-cordova-android-plugins/
+
+android/app/google-services.json
+android/.idea/

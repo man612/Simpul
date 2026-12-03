@@ -36,7 +36,7 @@ export function useActivePill(
         setBox(null);
         return;
       }
-      setBox((prev) => ({
+      setBox((prev) => prev&&prev.x===active.offsetLeft&&prev.y===active.offsetTop&&prev.width===active.offsetWidth&&prev.height===active.offsetHeight?prev:({
         x: active.offsetLeft,
         y: active.offsetTop,
         width: active.offsetWidth,

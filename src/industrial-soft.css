@@ -1,0 +1,91 @@
+/* Industrial Soft: Simpul-specific surface roles; Langkah action and status tokens stay intact. */
+.m-root {
+ --s-neutral:#EAE8E2;--s-raised:#FAFAF8;--s-recessed:#EDECE7;
+ --s-steel:#263C48;--s-on-steel:#F7F5EF;--s-on-steel-muted:#D2DFE4;--s-steel-line:#526873;
+ --s-project:#DFE9EF;--s-project-ink:#354E60;
+ --s-location:#E0EBE4;--s-location-ink:#365C49;
+ --s-tool:#EFE5D5;--s-tool-ink:#634F36;
+ --s-library:#EAE4F1;--s-library-ink:#56436D;
+ --s-alert:#F7E2E2;--s-alert-ink:#922E39;--s-alert-line:#E5C2C6;
+ --s-pending:#F1E7D5;--s-pending-ink:#79521E;
+ --s-success:#DFEEE5;--s-success-ink:#285D47;
+ --s-cctv:#E1EAF5;--s-lan:#DDEDE5;--s-pabx:#EAE4F4;--s-nurse:#F0E2EC;--s-fire:#F5E2DD;--s-access:#E2E7F1;--s-audio:#F0E7D5;--s-gps:#DDECF0;--s-computer:#E3E7EC;--s-other:#E8E7E1;
+}
+html.dark .m-root {
+ --s-neutral:#202025;--s-raised:#191920;--s-recessed:#24242A;
+ --s-steel:#263C48;--s-on-steel:#F7F5EF;--s-on-steel-muted:#D2DFE4;--s-steel-line:#526873;
+ --s-project:#253842;--s-project-ink:#BBD7E8;
+ --s-location:#253A31;--s-location-ink:#B9D9C6;
+ --s-tool:#41372B;--s-tool-ink:#E7D0AD;
+ --s-library:#382F46;--s-library-ink:#DCCBEF;
+ --s-alert:#42282E;--s-alert-ink:#F1B3BA;--s-alert-line:#70434B;
+ --s-pending:#443726;--s-pending-ink:#F1CC8D;--s-success:#263C33;--s-success-ink:#B9E2C8;
+ --s-cctv:#273B52;--s-lan:#263C32;--s-pabx:#383047;--s-nurse:#442E40;--s-fire:#46302C;--s-access:#30394B;--s-audio:#423826;--s-gps:#263B44;--s-computer:#30353D;--s-other:#34342F;
+}
+.m-root [data-system="cctv"]{--s-system:var(--s-cctv)}
+.m-root [data-system="lan"]{--s-system:var(--s-lan)}
+.m-root [data-system="pabx"]{--s-system:var(--s-pabx)}
+.m-root [data-system="nurse"]{--s-system:var(--s-nurse)}
+.m-root [data-system="fire"]{--s-system:var(--s-fire)}
+.m-root [data-system="access"]{--s-system:var(--s-access)}
+.m-root [data-system="audio"]{--s-system:var(--s-audio)}
+.m-root [data-system="gps"]{--s-system:var(--s-gps)}
+.m-root [data-system="computer"]{--s-system:var(--s-computer)}
+.m-root [data-system="other"]{--s-system:var(--s-other)}
+/* Three restrained layers: paper, inset controls, and high-emphasis work. */
+.m-root .ctx-resume{background:var(--s-steel);border-color:var(--s-steel);color:var(--s-on-steel);padding:12px;gap:8px}
+.m-root .ctx-resume-body h2,.m-root .ctx-resume-body .ctx-resume-link{color:var(--s-on-steel)}
+.m-root .ctx-resume-body>small,.m-root .ctx-resume-body>span{color:var(--s-on-steel-muted)}
+.m-root .ctx-resume>.ctx-cover{border:1px solid #FFFFFF26}
+.m-root .ctx-resume-progress{grid-column:1/-1;padding:9px 5px 3px;border-top:1px solid var(--s-steel-line);display:flex;flex-direction:column;gap:6px;color:var(--s-on-steel-muted);font-size:10px}
+.ctx-resume-progress>span{display:flex;justify-content:space-between;gap:8px}.ctx-resume-progress b{font-weight:600;color:var(--s-on-steel)}.ctx-resume-progress .ctx-progress-track{background:var(--s-steel-line)}
+.m-root .ctx-entry-grid>button{min-height:86px;border-color:transparent;gap:7px;padding:9px 8px;transition:background-color .16s,color .16s}
+.m-root .ctx-entry-grid>button[data-area="projects"]{background:var(--s-project);color:var(--s-project-ink)}
+.m-root .ctx-entry-grid>button[data-area="locations"]{background:var(--s-location);color:var(--s-location-ink)}
+.m-root .ctx-entry-grid>button[data-area="tools"]{background:var(--s-tool);color:var(--s-tool-ink)}
+.m-root .ctx-entry-grid>button[data-area="library"]{background:var(--s-library);color:var(--s-library-ink)}
+.m-root .ctx-entry-grid>button small,.m-root .ctx-entry-grid>button svg{color:inherit;opacity:.92}
+.m-root .ctx-entry-grid>button>.asset-art{width:52px!important;height:52px!important}
+.m-root .ctx-entry-grid>button:active{filter:brightness(.97)}
+.m-root .ctx-row[data-status="Gangguan"]{background:var(--s-alert)}
+.m-root .ctx-row[data-status="Gangguan"] small,.m-root .ctx-row[data-status="Gangguan"]>svg{color:var(--s-alert-ink)}
+.m-root .ctx-row[data-status="Gangguan"]+.ctx-row[data-status="Gangguan"]{border-color:var(--s-alert-line)}
+.m-root .ctx-row[data-status="Gangguan"] b{color:var(--m-ink)}
+.m-root .asset-art[data-system]{background:var(--s-system,var(--s-recessed));border-radius:14px}
+.m-root .system-asset-card .asset-art,.m-root .ctx-system-grid .asset-art{background:var(--s-system,var(--s-recessed));border-radius:20px}
+.m-root .system-asset-card,.m-root .ctx-system-grid button{background:var(--s-raised)}
+.m-root .tool-asset .asset-art,.m-root .tool-header .asset-art{background:var(--s-tool);border-radius:20px}
+.m-root .tool-header{background:var(--s-tool);border:1px solid transparent;border-radius:21px;padding:12px;color:var(--s-tool-ink)}
+.m-root .tool-header h2,.m-root .tool-header p,.m-root .tool-header small{color:inherit}
+.m-root .tool-asset.active{border-color:var(--s-tool-ink);background:var(--s-tool);box-shadow:none}
+.m-root .library-groups .asset-art{background:var(--s-library);border-radius:20px}
+.m-root .library-groups button.selected{background:var(--s-library);border-color:var(--s-library-ink)}
+.m-root .ctx-tool-context{background:var(--s-project);color:var(--s-project-ink);border-color:transparent}
+.m-root .ctx-progress,.m-root .v-stats{background:var(--s-recessed);border-color:var(--ui-line)}
+.m-root .ctx-project-card .ctx-project-body{padding:13px 9px 9px}
+.m-root .ctx-location-card{background:var(--s-raised)}
+.m-root .ctx-overview>.ctx-title{padding:7px 3px}
+.m-root .ctx-card-meta .ctx-alert{color:var(--s-alert-ink);background:var(--s-alert);border-radius:6px;padding:4px 6px}
+.m-root .ds-sheet-header{background:var(--s-raised)}
+.m-root .ds-sheet-content>.form-group{background:var(--s-raised)}
+.m-root .detail-section:nth-of-type(even){background:var(--s-recessed)}
+.m-root .detail-section>h3{color:var(--s-project-ink)}
+.m-root .detail-hero{background:var(--s-system,var(--s-project));border-color:transparent}
+.m-root .scene-action.active{background:var(--s-project);color:var(--s-project-ink);border-color:var(--ui-line)}
+.m-root .scene-object-card{background:var(--s-recessed)}
+.m-root .scene-badge{box-shadow:none}
+.m-root .mount-warning{background:var(--s-pending);color:var(--s-pending-ink);border-color:var(--ui-line)}
+.m-root .mount-warning svg{color:inherit}
+.m-root .ctx-cover{border:1px solid #65716A15}
+.m-root .ctx-cover-grid{opacity:.75}
+.m-root .ctx-cover .asset-art,.m-root .scene-pin-face .asset-art{background:transparent!important}
+.m-root .result,.m-root .calc-result{background:var(--s-steel);color:var(--s-on-steel);border-color:transparent}
+.m-root .result small,.m-root .calc-result small{color:var(--s-on-steel-muted)}
+/* Don't animate the entire screen twice; PageMotion is the sole page owner. */
+.motion-page>.home-visual,.motion-page>.v-gallery,.motion-page>.system-gallery,.motion-page>.tool-gallery,.motion-page>.library-groups,.motion-page>.v-workspace{animation:none}
+.m-root .ds-discard{backdrop-filter:none;-webkit-backdrop-filter:none}
+.m-root [data-m-sheet="closing"]{pointer-events:none}
+.m-root .ctx-resume,.m-root .ctx-entry-grid>button,.m-root .ctx-row{transition-property:background-color,border-color}
+@media(hover:hover) and (pointer:fine){.m-root .ctx-resume:hover{background:#304957}.m-root .ctx-row[data-status="Gangguan"]:hover{background:var(--s-alert)}.m-root .ctx-entry-grid>button:hover{filter:brightness(.98)}}
+@media(max-width:350px){.m-root .ctx-entry-grid>button{min-height:76px;padding:7px 5px;gap:4px}.m-root .ctx-entry-grid>button>.asset-art{width:40px!important;height:40px!important}}
+@media(prefers-reduced-motion:reduce){.m-root .ctx-resume,.m-root .ctx-entry-grid>button,.m-root .ctx-row{transition:none!important}}

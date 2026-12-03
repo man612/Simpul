@@ -76,6 +76,7 @@ export interface SheetDragOptions {
 export function useSheetDrag({ enabled, panelRef, onDismiss }: SheetDragOptions) {
   const drag = useRef<Drag | null>(null);
   const frame = useRef(0);
+  const pendingY = useRef(0);
   const latest = useRef(onDismiss);
   useLayoutEffect(() => {
     latest.current = onDismiss;
@@ -93,30 +94,31 @@ export function useSheetDrag({ enabled, panelRef, onDismiss }: SheetDragOptions)
 
   const follow = useCallback(
     (dy: number) => {
-      cancelAnimationFrame(frame.current);
-      // Written at once as well as on the next frame: the first write starts the
-      // move without a frame's lag, the frame keeps a burst of events to one paint.
-      write(offsetFor(dy), 'none');
-      frame.current = requestAnimationFrame(() => write(offsetFor(dy), 'none'));
+      pendingY.current=offsetFor(dy);
+      if(!frame.current)frame.current=requestAnimationFrame(()=>{frame.current=0;write(pendingY.current,'none')});
     },
     [write]
   );
 
   const release = useCallback(
     (d: Drag, lastY: number) => {
-      cancelAnimationFrame(frame.current);
+      cancelAnimationFrame(frame.current);frame.current=0;
       const el = panelRef.current;
       if (!el) return;
       const dy = lastY - d.y0;
+      sample(d,lastY,performance.now());
       const first = d.samples[0];
       const last = d.samples[d.samples.length - 1];
       const v = first && last ? (last.y - first.y) / Math.max(1, last.t - first.t) : 0;
+      write(offsetFor(dy),'none');
+      // Commit the exact release offset before starting the transition.
+      const rect=el.getBoundingClientRect();
       const height = el.offsetHeight;
       const dismiss = dy > 0 && ((height > 0 && dy > height * DISMISS_SHARE) || v > FLICK_V);
       if (dismiss && latest.current()) {
         // Off screen from where the finger let go, faster the harder the flick.
-        const distance = Math.max(height, window.innerHeight - el.getBoundingClientRect().top + dy) + 24;
-        const ms = Math.round(Math.min(320, Math.max(160, (distance - dy) / Math.max(v, 1.2))));
+        const distance = Math.max(height, window.innerHeight - rect.top + dy) + 24;
+        const ms = Math.round(Math.min(280, Math.max(160, (distance - dy) / Math.max(v, 1.2))));
         write(distance, `transform ${ms}ms cubic-bezier(0.2, 0.8, 0.2, 1)`);
         return;
       }
@@ -128,17 +130,20 @@ export function useSheetDrag({ enabled, panelRef, onDismiss }: SheetDragOptions)
   // ── The grab strip: pointer events, any pointer type ──────────────────────
   const onStripPointerDown = useCallback(
     (e: ReactPointerEvent) => {
+      if(!enabled||e.button!==0)return;
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      const transform=panelRef.current?getComputedStyle(panelRef.current).transform:'none';
+      const offset=transform==='none'?0:new DOMMatrixReadOnly(transform).m42;
       drag.current = {
-        y0: e.clientY,
+        y0: e.clientY-offset,
         x0: e.clientX,
         samples: [{ y: e.clientY, t: e.timeStamp }],
         claimed: true,
         scroller: null,
       };
-      write(0, 'none');
+      write(offset, 'none');
     },
-    [write]
+    [write,enabled,panelRef]
   );
   const onStripPointerMove = useCallback(
     (e: ReactPointerEvent) => {
@@ -155,9 +160,10 @@ export function useSheetDrag({ enabled, panelRef, onDismiss }: SheetDragOptions)
       drag.current = null;
       if (!d?.claimed) return;
       const last = d.samples[d.samples.length - 1];
+      if(e.type==='pointercancel'||e.type==='lostpointercapture'){cancelAnimationFrame(frame.current);frame.current=0;write(0,SPRING_BACK);return}
       release(d, Number.isFinite(e.clientY) && e.clientY !== 0 ? e.clientY : last.y);
     },
-    [release]
+    [release,write]
   );
 
   // ── The content: a finger (touch events) or a mouse or pen (pointer events),
@@ -175,6 +181,7 @@ export function useSheetDrag({ enabled, panelRef, onDismiss }: SheetDragOptions)
       onPointerMove: onStripPointerMove,
       onPointerUp: onStripPointerEnd,
       onPointerCancel: onStripPointerEnd,
+      onLostPointerCapture: onStripPointerEnd,
     },
   };
 }
@@ -215,7 +222,9 @@ function attachContentDrag(
       }
       d.claimed = true;
       // Measured from here, so the sheet does not jump by the classify slop.
-      d.y0 = y;
+      const transform=getComputedStyle(panel).transform;
+      const offset=transform==='none'?0:new DOMMatrixReadOnly(transform).m42;
+      d.y0 = y-offset;
       d.samples = [{ y, t }];
     }
     sample(d, y, t);
@@ -244,7 +253,7 @@ function attachContentDrag(
     const t = e.touches[0];
     if (advance(t.clientX, t.clientY, e.timeStamp) && drag.current?.claimed && e.cancelable) e.preventDefault();
   };
-  const onTouchEnd = (e: TouchEvent) => finish(e.changedTouches[0]?.clientY);
+  const onTouchEnd = (e: TouchEvent) => {if(e.type==='touchcancel'){if(!drag.current?.claimed){drag.current=null;return}drag.current=null;cancelAnimationFrame(frame.current);frame.current=0;panel.style.transition=SPRING_BACK;panel.style.transform='translateY(0px)';return}finish(e.changedTouches[0]?.clientY)};
 
   // Touch has its own path above: a touch pointer is cancelled the moment the
   // browser starts scrolling, so only mouse and pen come through here.
@@ -265,7 +274,7 @@ function attachContentDrag(
   };
   const onPointerUp = (e: PointerEvent) => {
     stopPointer();
-    finish(e.type === 'pointercancel' ? undefined : e.clientY);
+    if(e.type==='pointercancel'){drag.current=null;cancelAnimationFrame(frame.current);frame.current=0;panel.style.transition=SPRING_BACK;panel.style.transform='translateY(0px)';return}finish(e.clientY);
   };
   const stopPointer = () => {
     window.removeEventListener('pointermove', onPointerMove);
@@ -286,7 +295,7 @@ function attachContentDrag(
   panel.addEventListener('pointerdown', onPointerDown);
   panel.addEventListener('click', onClickCapture, true);
   return () => {
-    cancelAnimationFrame(frame.current);
+    cancelAnimationFrame(frame.current);frame.current=0;drag.current=null;
     stopPointer();
     panel.removeEventListener('touchstart', onTouchStart);
     panel.removeEventListener('touchmove', onTouchMove);
@@ -296,4 +305,3 @@ function attachContentDrag(
     panel.removeEventListener('click', onClickCapture, true);
   };
 }
-

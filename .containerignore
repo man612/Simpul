@@ -7,3 +7,11 @@ android
 
 docs/backup-*
 docs/*.png
+
+# Do not copy local work data or diagnostics into images
+docs/
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
