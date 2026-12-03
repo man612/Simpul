@@ -26,3 +26,20 @@ android/capacitor-cordova-android-plugins/
 
 android/app/google-services.json
 android/.idea/
+
+# Explicitly tracked product/agent documentation (never broadly unignore docs)
+!/docs/START-HERE.md
+!/docs/STATUS.md
+!/docs/HANDOFF.md
+!/docs/PRODUCT-SPEC.md
+!/docs/DESIGN-SYSTEM.md
+!/docs/ARCHITECTURE.md
+!/docs/ENGINEERING.md
+!/docs/RESEARCH-AUDIT.md
+!/docs/ROADMAP.md
+!/docs/DEVELOPMENT.md
+!/docs/PROJECT-HUB.md
+!/docs/UI-REFINEMENT.md
+!/docs/decisions/
+/docs/decisions/*
+!/docs/decisions/*.md

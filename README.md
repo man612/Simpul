@@ -1,5 +1,11 @@
 # Simpul — Buku kerja teknisi
 Aplikasi local workspace untuk dokumentasi instalasi IT. UI turunan Langkah/TREK (AGPL-3.0). Lisensi asli dipertahankan.
+## Mulai di sini — pengembangan berkelanjutan
+- [AGENTS.md](AGENTS.md): instruksi wajib untuk coding agent, termasuk Codex Cloud.
+- [Dokumentasi dan peta baca](docs/START-HERE.md): visi, spesifikasi, arsitektur dan desain.
+- [Status aktual](docs/STATUS.md), [roadmap](docs/ROADMAP.md), [handoff](docs/HANDOFF.md).
+- [Setup dan pengujian](docs/DEVELOPMENT.md), [prompt Project Hub / Codex](docs/PROJECT-HUB.md).
+Branch `main` adalah sumber kebenaran. Roadmap adalah target, bukan daftar fitur yang sudah selesai. Audit 2026-12-03 memperbarui pemahaman batas dukungan DXF/IFC/GLB dan rute 3D; baca STATUS/ENGINEERING untuk batas aktual. Jangan mengunggah data pelanggan atau backup ke repo.
 ## Jalankan di Windows
 1. podman machine start (jika belum aktif)
 2. cd F:\PROJECTS\Simpul

@@ -1,0 +1,34 @@
+# Product specification — technician field workspace
+
+## Product promise
+Simpul connects location, infrastructure, work, technical knowledge, documentation and maintenance. Target users are independent IT installers, office technicians and beginners, with advanced depth available. Real-world scenarios: CCTV, structured LAN/fiber, PABX, nurse call, fire alarm, access control, PA/audio, GPS, computer and other systems. Default Indonesian, explain technical terms and retain familiar equipment names; no patronizing copy. Not generic note-taking, not an ERP or full BIM/architectural CAD suite.
+
+## Identity and lifecycle
+Location is stable across projects. Location -> building -> floor -> room/space, with physical assets/points and routes owned by physical context. Projects/work orders describe changes/work at one or more locations. Distinguish installation point (e.g. CAM-01 position/function), asset unit (serial/model/lifecycle), and device type (catalog definition). A replacement creates a new installed asset relationship and history, not overwriting previous serial. Existing project-owned records must migrate without changing IDs or erasing unknown fields; explicit mapping, no name-based merging. A location may exist without a project; notes/tools/library may remain global. A project may be survey-only, installation, upgrade, troubleshooting, maintenance or custom.
+
+## Information architecture and navigation
+Global floating dock: Beranda, Proyek (project/location browse switch), Alat, Pustaka, Lainnya. Desktop adaptive rail; preserve active destination, back stack, scroll, selection and resume context. No repeated overlapping menus without a clear distinction. Project overview gives work progress and actions; technical workspace provides different views of same data. Immersive full screen for plan, wiring, complex editor, with safe exit. Global search by name/code/IP/serial/location/tags with scoped filters. Deep links and history are target; current state-based navigation resets query/filter/detail.
+
+Beranda: resume last actual activity (project, floor, view, selection when appropriate), due/overdue/blocked work, priority and unresolved faults, quick capture, four context entry cards, not all features on one dashboard. Avoid fabricated schedules/metrics. Proyek: browse active/completed/archived, location, project type/status, meaningful cover/foto, latest change, work action. Location: physical hierarchy, installed infrastructure, project history, device replacement/service events. Alat: global or scoped, apply calculation to project, retain inputs/results. Pustaka: manuals, standards, wiring, product catalog, templates, search/version/source. Lainnya: sync, backups/restore, preferences, security and settings.
+
+## Flexible work stages
+Survey (requirements, photos, dimensions/scale, location context, draft points); planning (device types, denah, routes/topology, requirements, uncertainties); preparation (material, stock/RAB, assignments); installation (cable pulls, mounts, termination, configuration, evidence); testing (method/measurements/results/corrective action/retest); handover (as-built, report revision, unresolved exceptions, warranty); maintenance (work order, fault, history, recurring schedule).
+Stages optional per project type; avoid mandatory one-size wizard. Work orders have lifecycle, priority, due, blocking dependency, status and linked objects. Separate progress counts for surveyed, cable installed, devices installed, verified tests, documentation. Denominator based on scope and applicable requirements; unknown/NA visible. A completed task is not proof of tested installation. Do not imply live monitoring from manually entered status.
+
+## Input patterns
+Quick capture: enter from room/plan/project/device; prefill context, add name/type/photo/notes, save locally within a few actions; fill details later. Guided workflow: choose model/system, placement and quantity, connection, review, commit with undo where practical. Advanced editor: all relevant conditional fields, grouped, validation, accessible controls, search and optional fields. Support sequential codes, repeat last specs, bulk 20+ devices, Save & add next, templates, undo, persistent drafts, per-field source/unknown/NA. Never discard inactive values silently; explain/reset only with approval or preserve as inactive provenance. Distinguish draft vs saved vs synced vs conflict, errors actionable. Avoid reasking known location/floor.
+
+## Representative journeys / outcomes
+1. CCTV survey: location -> floor calibration -> multiple points -> photos/mount heights -> model/coverage estimate -> port/cable design -> BOM -> install/test -> as-built report. Track point identity after camera replaced.
+2. LAN: create rack/switch/patch panel/outlets; select device type, auto provision ports; route through tray/shaft between floors; link terminals; wire map/qualification/certification distinctly; trace physical and logical network; report.
+3. PABX: PBX/trunk/extension/line/terminal mapping, vendor manual, call test and evidence.
+4. Nurse call/fire: model panel/zone/loop/address/terminal and survey/manual evidence; verified test protocol and competent review; never claim code-compliant design by formula.
+5. Maintenance: scan QR -> asset history -> issue/work order -> checklist, photos/measurements -> corrective action -> retest -> close, schedule next service and retain old unit if replaced.
+6. Offline field visit: download project/denah, capture and edit offline, restart app, sync changes and photos on reconnect, surface conflict and recover without loss.
+7. Global use: calculator or note without project, later associate deliberately; manual/references available without creating project.
+
+## Documentation and evidence
+Photo capture/attachments with original retained, thumbnail, separate annotations/crop presentation, before/after pair, timestamp (device clock caveat), object/location, source, optional EXIF privacy controls. QR labels and scan to stable IDs, safe handling of unknown QR. Structured reports: project/client/scope, revision/date, as-built calibrated plans, assets/serials, port maps, actual cable lengths, tests with method/evidence, photos, material/cost, warranty/maintenance, exceptions, signoff. PDF plus machine-readable exports; CSV safe against formula injection. Do not embed secrets. Report version captures source revision and distinguishes estimate from as-built.
+
+## Non-goals and acceptance
+No full Revit replacement, photorealism-first, AI chatbot for its own sake, public deployment on unauthenticated API, generic feature bloat. User can perform target journeys without understanding record types/database. UI and engineering must be tested on real task flows, not only page render. See ROADMAP and ENGINEERING.
