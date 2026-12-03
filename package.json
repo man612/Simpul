@@ -9,7 +9,12 @@
     "prebuild": "node scripts/generate-viewer-meshes.mjs",
     "build": "vite build",
     "start": "node server/index.mjs",
-    "android:sync": "npm run build && cap sync android"
+    "android:sync": "npm run build && cap sync android",
+    "test": "node --test tests/unit.test.mjs",
+    "test:ui": "node tests/run.mjs ui",
+    "test:db": "node tests/run.mjs db",
+    "test:legacy": "node tests/run.mjs legacy",
+    "test:perf": "node tests/run.mjs perf"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
@@ -36,6 +41,7 @@
     "@capacitor/cli": "^8.0.0",
     "@vitejs/plugin-react": "^5.0.0",
     "autoprefixer": "^10.4.0",
+    "playwright": "1.65.2",
     "postcss": "^8.5.0",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.0",
@@ -43,4 +49,3 @@
     "vite-plugin-pwa": "^1.0.0"
   }
 }
-

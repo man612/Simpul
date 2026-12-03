@@ -43,3 +43,5 @@ android/.idea/
 !/docs/decisions/
 /docs/decisions/*
 !/docs/decisions/*.md
+
+/test-results/

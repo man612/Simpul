@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-const BASE='http://127.0.0.1:4290', NS='demo-simpul-v1-', records=[], stamp='2026-12-03T04:00:00.000Z';
+const NS='demo-simpul-v1-', records=[], stamp='2026-12-03T04:00:00.000Z';
 const marker='[SIMULASI] Seluruh data, identitas, harga dan hasil uji fiktif. Bukan kondisi instalasi nyata.';
 const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const add=(kind,key,name,props={})=>{const r={id:NS+slug(key),kind,name,status:'Rencana',updatedAt:stamp,...props,demoDataset:'simpul-v1'};records.push(r);return r};
@@ -80,8 +80,13 @@ for(const r of records){assert.ok(r.name&&r.kind);for(const [key,kind] of Object
 const endpoints=records.filter(r=>r.kind==='cable').flatMap(r=>[r.portAId,r.portBId].filter(Boolean));assert.equal(new Set(endpoints).size,endpoints.length,'Duplicate cable endpoint');
 const counts={};for(const r of records)counts[r.kind]=(counts[r.kind]||0)+1;assert.equal(Object.keys(counts).length,16);assert.equal(new Set(records.filter(r=>r.kind==='device').map(r=>r.system)).size,10);
 const summary={dataset:NS,records:records.length,counts,projects:projects.map(p=>{const rr=records.filter(r=>r.projectId===p.id);const cc=rr.filter(r=>r.kind==='cable');return {name:p.name,records:rr.length,devices:rr.filter(r=>r.kind==='device').length,cables:cc.length,estimatedM:Math.round(cc.reduce((s,c)=>s+Number(c.estimate)+Number(c.slack),0)*10)/10,actualM:Math.round(cc.reduce((s,c)=>s+Number(c.actual||0),0)*10)/10,rab:rr.filter(r=>r.kind==='expense').reduce((s,r)=>s+Number(r.quantity)*Number(r.price),0)}}),attachmentCount:records.reduce((s,r)=>s+(r.attachments?.length||0),0)};
+export { records as demoRecords, summary as demoSummary };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+const BASE='http://127.0.0.1:4290';
 await fs.mkdir('docs/demo-data',{recursive:true});await fs.writeFile('docs/demo-data/simpul-demo.json',JSON.stringify({version:1,data:records},null,2));await fs.writeFile('docs/demo-data/summary.json',JSON.stringify(summary,null,2));console.log(JSON.stringify(summary,null,2));console.log('VALIDATION PASS: all references, port ownership, unique cable endpoints, room hierarchy, all 16 kinds and 10 systems');
 if(process.argv.includes('--apply')){let inserted=0;for(let i=0;i<6;i++){const get=await fetch(BASE+'/api/workspace',{cache:'no-store'});assert.ok(get.ok,'API unavailable');const w=await get.json();const backup='docs/demo-data/pre-import-'+w.revision+'.json';try{await fs.writeFile(backup,JSON.stringify({version:1,data:w.data},null,2),{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e}
  const existing=new Set(w.data.map(r=>r.id));const missing=records.filter(r=>!existing.has(r.id));if(!missing.length){console.log('Already imported; no data changed.');break}
  const body=JSON.stringify({revision:w.revision,data:[...w.data,...missing]});assert.ok(Buffer.byteLength(body)<24*1024*1024,'Workspace too large');const put=await fetch(BASE+'/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body});if(put.status===409)continue;assert.ok(put.ok,await put.text());inserted=missing.length;console.log('INSERTED '+inserted+'; preserved '+w.data.length+' existing records; payload bytes '+Buffer.byteLength(body));break}
  const check=await (await fetch(BASE+'/api/workspace',{cache:'no-store'})).json();const actualIds=new Set(check.data.map(r=>r.id));assert.ok(records.every(r=>actualIds.has(r.id)),'Missing persisted records');console.log('POSTGRES API VERIFIED: revision '+check.revision+'; total '+check.data.length+'; demo '+check.data.filter(r=>r.id.startsWith(NS)).length); }
+}

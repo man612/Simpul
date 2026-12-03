@@ -1,22 +1,7 @@
+const { origin, verifyTestServer, launchBrowser } = require("./tests/legacy.cjs");
 const fs = require("fs"),
   assert = require("node:assert/strict");
-let pw;
-for (const n of [
-  "playwright",
-  "F:/PROJECTS/ParkirJogja/node_modules/playwright",
-  "F:/PROJECTS/Kasana/node_modules/playwright",
-  "F:/PROJECTS/absenin-local/node_modules/playwright",
-])
-  try {
-    pw = require(n);
-    break;
-  } catch {}
-if (!pw) throw Error("Playwright unavailable");
-const exe = [
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-].find((p) => fs.existsSync(p));
-const url = "http://127.0.0.1:4290",
+const url = origin,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = async () =>
   (await fetch(url + "/api/workspace", { cache: "no-store" })).json();
@@ -47,15 +32,8 @@ async function cleanup(id) {
   throw Error("cleanup revision conflict");
 }
 (async () => {
-  const b = await pw.chromium.launch({
-    headless: true,
-    ...(exe ? { executablePath: exe } : {}),
-    args: [
-      "--enable-webgl",
-      "--use-angle=swiftshader",
-      "--enable-unsafe-swiftshader",
-    ],
-  });
+  await verifyTestServer();
+  const b = await launchBrowser();
   let created;
   const name = "QA form refinement " + Date.now();
   try {
@@ -161,7 +139,7 @@ async function cleanup(id) {
         assert.equal(created.formFactor, "Turret");
         assert.equal(created.ip, "192.168.88.42");
         assert.equal(created.height, "2.6");
-        console.log("POSTGRES SAVE PASS", created.id);
+        console.log("SYNC SAVE PASS", created.id);
         await cleanup(created.id);
         created = null;
       } else {
