@@ -1,9 +1,10 @@
 import { fingerprintJson, planWorkspace } from '../scripts/migration/workspace-plan.mjs';
 import { restoreRecordFiles, separateRecordFiles } from './record-files.mjs';
+import { batchLimit } from '../src/record-sync/model.js';
 
 const workspaceId = 'local';
 const maxCounter = 2147483647;
-export const maxBatchSize = 100;
+export const maxBatchSize = batchLimit;
 const feedByteBudget = 4 * 1024 * 1024;
 
 export class RecordSyncError extends Error {
@@ -187,7 +188,7 @@ export function postgresRecordSync(pool) {
     if (!Number.isInteger(after) || after < 0 || !Number.isInteger(limit) || limit < 1 || limit > maxBatchSize) {
       throw new RecordSyncError(400, 'invalid-cursor-or-limit');
     }
-    const { cursor: head } = requireStaged(await stateFor(pool));
+    const { cursor: head, sourceHash } = requireStaged(await stateFor(pool));
     if (after > head) throw new RecordSyncError(409, 'cursor-ahead-of-workspace', { head });
     // Each page contains complete transactions. Later commits remain beyond this read's head.
     const { rows } = await pool.query(`
@@ -213,15 +214,18 @@ export function postgresRecordSync(pool) {
       start = end;
       return page;
     });
-    return { head, cursor: batches.at(-1)?.cursor ?? after, batches };
+    return { head, sourceHash, cursor: batches.at(-1)?.cursor ?? after, batches };
   }
 
   async function apply(operation) {
     const { ids, requestHash, requestBytes, blobs, prepared } = operationInput(operation);
-    const { operationId } = operation;
+    const { operationId, sourceHash } = operation;
     return transaction(pool, async db => {
       // Allocating cursors under the workspace row lock makes commit order and feed order match.
       const state = requireStaged(await stateFor(db, true));
+      if (sourceHash !== undefined && sourceHash !== state.sourceHash) {
+        throw new RecordSyncError(409, 'workspace-source-changed');
+      }
       const { rows: [replay] } = await db.query(`
         SELECT cursor, request_hash AS "requestHash", changes FROM workspace_record_batch
         WHERE workspace_id = $1 AND operation_id = $2

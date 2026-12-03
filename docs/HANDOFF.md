@@ -1,5 +1,13 @@
 # Session handoff — append newest session entries
 
+## 2026-12-03 — P0-03 durable IndexedDB client
+
+- Main verified at `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. `codex/p0-03-offline-outbox` builds on [the staged server PR #3](https://github.com/man612/Simpul/pull/3) at `0b89e22159b4ace22ad291f66c1359ba3607d560`. P0-03 remains in progress.
+- Added a per-record confirmed cache, pending edit groups, durable operation IDs and receipts, and atomic cursor application in `src/record-sync/`. The staged build uses Simpul's existing editor and conflict panel. Requests carry the staged source hash. The normal build uses the existing legacy workspace. No live schema, browser migration or production switch was run.
+- Reused the three-way merge for rebasing disjoint edits and resolving overlapping edits. The tests cover preservation of opaque JSON fields with prototype-named keys, undo while an earlier operation is in flight, and grouping of related changes. `npm test` passed 17 tests, `npm run build`, `npm run test:ui` and `npm run test:sync-db -- --engine=docker` passed on Linux.
+- `npm run build:record-sync-test` and `npm run test:sync-browser -- --engine=docker` passed with a temporary persistent Chromium profile, the cached PWA shell and disposable PostgreSQL. Verified offline restart, exact replay after a lost response, a second saved local edit, stale-version rebase, same-field conflict resolution, and an empty outbox at the server's cursor. See [the staged API/client contract](decisions/P0-03-record-sync-storage.md).
+- Next action. Implement separate binary transfer and thumbnails. Follow with legacy IndexedDB reconciliation, a one-writer fence and staged cutover/rollback verification. Physical Android testing and production rollout remain outside this slice.
+
 ## 2026-12-03 — P0-03 PostgreSQL server storage slice
 
 - Main remained `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. Branch `codex/p0-03-record-sync-storage` starts on the open P0-02 PR at `97d7650996955a4a110310314a3a703454f31554`. Implementation `c3e59e1e6b605aeb05c69133e0678cab064e7226` is in [PR #3](https://github.com/man612/Simpul/pull/3). The roadmap still has two verified work packages and P0-03 is in progress.

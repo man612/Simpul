@@ -2,7 +2,7 @@
 
 ## Scope
 
-This slice implements a staging repository and an HTTP contract exercised by the disposable PostgreSQL runner. The existing application starts with its legacy workspace repository. The authority switch and IndexedDB client integration are subsequent P0-03 work. This staging design follows the [P0-02 data contract](P0-02-workspace-data-contract.md).
+P0-03 implements the staging repository, HTTP contract and IndexedDB outbox exercised by the disposable PostgreSQL and browser runners. The normal build starts with the legacy workspace repository. Application cutover is subsequent P0-03 work. This staging design follows the [P0-02 data contract](P0-02-workspace-data-contract.md).
 
 ## Storage and staging
 
@@ -19,10 +19,10 @@ The new SQL is additive and runs only through the staging setup. Every write is 
 |---|---|
 | `GET /api/records/snapshot` | Returns the committed cursor, source revision/hash and ordered entries `{ id, version, position, record }` from one repeatable read. A tombstone has `record: null`. |
 | `GET /api/records/item?id=…` | Returns one entry or a 404 for an unknown ID. |
-| `GET /api/records/changes?after=…&limit=…` | Returns complete batches using a keyset cursor and a committed head. Pages target a 4 MiB cumulative request-size budget and always include the next complete batch even if a single batch is larger. Persist the page cursor only after applying the whole page locally. |
-| `POST /api/records/operations` | Accepts one stable `operationId` and up to 100 distinct items `{ id, expectedVersion, record }`. Null version creates a never-seen ID, and null record deletes a current ID. The response acknowledges this operation with its cursor and per-record versions. A version conflict identifies the current versions and tombstones. |
+| `GET /api/records/changes?after=…&limit=…` | Returns complete batches using a keyset cursor, source hash and a committed head. Pages target a 4 MiB cumulative request-size budget and always include the next complete batch even if a single batch is larger. Persist the page cursor only after applying the whole page locally. |
+| `POST /api/records/operations` | Accepts one stable `operationId`, the staged source hash when supplied, and up to 100 distinct items `{ id, expectedVersion, record }`. Null version creates a never-seen ID, and null record deletes a current ID. The response acknowledges this operation with its cursor and per-record versions. A version conflict identifies the current versions and tombstones. |
 
-A write receipt can arrive after unrelated operations. Clients should consume the change feed from the last locally applied cursor after receiving a receipt. Retry with the original operation ID and body after an ambiguous network response. On an explicit version conflict, retain the pending local change, fetch current versions, apply the application's field-level merge rules and submit the rebased operation with a new ID. Existing conflict UI and the durable local outbox still need to be wired to this contract.
+A write receipt can arrive after unrelated operations. Clients should consume the change feed from the last locally applied cursor after receiving a receipt. Retry with the original operation ID and body after an ambiguous network response. On an explicit version conflict, retain the pending local change, fetch current versions, apply the application's field-level merge rules and submit the rebased operation with a new ID. The staged client uses that flow with the existing detail/editor and conflict UI.
 
 ## Verification and next gate
 
@@ -35,4 +35,22 @@ The runner used PostgreSQL 17.12 and the 1,171-record, 17-kind fixture. It verif
 
 The backup test runs `pg_dump` and `pg_restore` into a second database in the same disposable container. It checks the original workspace, staged records, historical file links, versions, tombstones, cursor and replay receipts, then verifies that the restored store can accept another committed operation.
 
-Before application cutover, implement the durable IndexedDB outbox and atomic local cursor application, verify a disconnected browser restart and reconnect, and separate binary transport and thumbnails. Rehearse an authority fence for both legacy and incremental writers and reverse-export committed changes before accepting a live rollback. Retention for old operations and blobs and cross-generation cursor invalidation should be designed before pruning history or switching a live workspace. Production cutover follows the owner approval and backup gate in the P0-02 ADR.
+## Durable offline client
+
+The explicit `record-sync-test` build uses a separate IndexedDB database with confirmed records, pending edits and sync metadata. The metadata stores the last applied cursor, staged source hash, and one immutable in-flight operation body. The normal build keeps its current production entry point and the legacy IndexedDB workspace.
+
+- A local save commits pending record edits in an IndexedDB transaction. Related edits remain in one group up to the server's 100-record batch limit. Sync commits the exact operation ID, expected versions and body before making the POST. If the response is lost, the same operation and body are retried after reopen. If a user saves another edit while a request is outstanding, it remains pending after the earlier operation is acknowledged.
+- Acknowledgement stores the receipt cursor. Incoming pages update confirmed rows, rebase pending intents, and advance the cursor together in one read/write transaction. The client consumes every batch after its stored cursor, including independent commits before the receipt. Changed source hashes stop incremental processing and preserve pending edits.
+- On an explicit version rejection, the client retires the rejected request and pulls the newer rows. The existing three-way merge rebases disjoint edits, while overlapping edits remain locally available with the existing conflict choices. A rebased request receives a new ID. The first visit needs an online snapshot to initialize this test workspace.
+- Browser verification uses two actual Chromium restarts with one disposable profile. It reopens the cached PWA fully offline, loses the response to a committed operation, retries the same request, processes a later local edit, injects a stale-version race and tests conflict resolution. At the end, IndexedDB's cursor matches PostgreSQL's change history and the outbox is empty.
+
+```sh
+npm run build:record-sync-test
+npm run test:sync-browser -- --engine=docker
+```
+
+The harness serves the test build on loopback with disposable PostgreSQL. The test build lands in ignored `test-results/record-sync-dist`. Its application shell is cached through the generated service worker. Local changes in this slice are saved records. Durable unsaved editor drafts remain P0-04. [IndexedDB transaction lifetime](https://github.com/jakearchibald/idb#transaction-lifetime) · [Service worker offline caching](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
+
+## Remaining cutover work
+
+Separate binary transfer and thumbnails, reconcile existing legacy IndexedDB snapshots and pending changes, and rehearse an authority fence for legacy and incremental writers. Verify reverse export of committed changes before accepting a live rollback. Plan retention and cursor invalidation across live generations before pruning history or switching a live workspace. Production cutover follows the owner approval and backup gate in the P0-02 ADR.

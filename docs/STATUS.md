@@ -30,13 +30,18 @@ The pre-P0-01 regression covered viewports 320x568, 390x844, 1280x900, asset fal
 
 ## P0-03 server storage verification
 
-- [Staged PostgreSQL contract](decisions/P0-03-record-sync-storage.md) covers record versions, atomic operations, delta reads, tombstones, replay and SHA-256-addressed file bytes. The existing app continues to use the legacy workspace API while client integration is pending.
+- [Staged PostgreSQL contract](decisions/P0-03-record-sync-storage.md) covers record versions, atomic operations, delta reads, tombstones, replay and SHA-256-addressed file bytes. The normal build continues to use the legacy workspace API while cutover is pending.
 - `npm run test:sync-db -- --engine=docker` passed on PostgreSQL 17.12 with 1,171 synthetic records. Checks covered interrupted staging and writes, retry, concurrency, conflicts, reconnect, complete cursor replay, file deduplication and backup/restore into a second disposable database. The staged request for one note edit was 379 bytes versus 801,240 bytes for the full fixture array.
 - Node tests (12/12), `npm run test:migration`, `npm run build`, `npm run test:db -- --engine=docker --browser` and `npm run test:ui` also passed on Linux. The existing Vite large-chunk warning remains. No production data or container was used for these checks.
 
+## P0-03 offline client verification
+
+- The staged build connects the existing Simpul UI to a durable IndexedDB outbox. An in-flight body survives a lost response and is replayed with the same operation ID. Incoming change batches commit the cursor with their record updates. Disjoint edits are merged and overlapping edits use the existing conflict UI. [Staged client contract and commands](decisions/P0-03-record-sync-storage.md#durable-offline-client)
+- `npm test` passed 17 tests. `npm run test:sync-db -- --engine=docker` passed on PostgreSQL 17.12 with request source checks. `npm run build:record-sync-test` and `npm run test:sync-browser -- --engine=docker` passed. Chromium reopened the cached PWA offline in the same profile, replayed a committed request with a lost response, preserved the following edit, rebased a stale-version response, and resolved a same-field conflict. Normal deployment stays on the legacy path.
+
 ## Next actionable work
 
-Review the stacked P0-01, P0-02 and P0-03 PRs in order and verify main after authorized integrations. Continue **P0-03** by connecting a durable IndexedDB outbox to the staged API, with atomic change cursor application and a disconnected browser restart/reconnect test. Then verify separate binary transport and thumbnails, a single-writer authority fence and a reversible staged cutover. Apply the P0-02 approval and backup gate before any production cutover.
+Review the stacked P0 changes in order and verify main after authorized integration. Continue **P0-03** with separate binary transfer and thumbnails, then reconcile legacy IndexedDB state and rehearse a single-writer switch and reverse-export rollback. Apply the P0-02 approval and backup gate before any production cutover.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.

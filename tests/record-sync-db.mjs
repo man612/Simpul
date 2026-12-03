@@ -89,6 +89,9 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
     return response.json();
   };
   try {
+    const wrongSource = await post({ ...payload, sourceHash: '0'.repeat(64) });
+    assert.equal(wrongSource.statusCode, 409);
+    assert.equal(wrongSource.json().error, 'workspace-source-changed');
     const edit = await post(payload);
     assert.equal(edit.statusCode, 200, edit.body);
     const ack = edit.json();
@@ -140,7 +143,7 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
     assert.deepEqual((await getRecord(camera.id)).json(), {
       id: camera.id, version: 2, position: initial.indexOf(camera), record: null,
     });
-    assert.deepEqual(await getFeed(2, 1), { head: 2, cursor: 2, batches: [] });
+    assert.deepEqual(await getFeed(2, 1), { head: 2, sourceHash: manifest.sourceHash, cursor: 2, batches: [] });
     assert.equal((await post({ operationId: 'qa-blind-recreate', changes: [change(camera)] })).statusCode, 409);
 
     const requests = ['one', 'two'].map(label => post({

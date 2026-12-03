@@ -76,6 +76,11 @@ async function main() {
     await withPostgres(args[0]?.split('=')[1] ?? 'podman', testRecordSync);
     return;
   }
+  if (mode === 'sync-browser' && args.length <= 1 && args.every(arg => /^--engine=(podman|docker)$/.test(arg))) {
+    const { testOfflineRecordSync } = await import('./record-sync-browser.mjs');
+    await withPostgres(args[0]?.split('=')[1] ?? 'podman', testOfflineRecordSync);
+    return;
+  }
   if (mode === 'ui' && args.length === 0) {
     await withTestApp(memoryWorkspace(), fixture(), server => testWorkspaceApi(server, fixture()));
     const failures = [];
@@ -115,7 +120,7 @@ async function main() {
     }
     return;
   }
-  throw new Error('Use npm run test:ui, test:db, test:sync-db, test:legacy or test:perf');
+  throw new Error('Use npm run test:ui, test:db, test:sync-db, test:sync-browser, test:legacy or test:perf');
 }
 
 try {

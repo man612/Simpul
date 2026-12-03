@@ -18,6 +18,7 @@ const operation = {
   additionalProperties: false,
   properties: {
     operationId: { type: 'string', minLength: 1, maxLength: 128 },
+    sourceHash: { type: 'string', pattern: '^[a-f0-9]{64}$' },
     changes: {
       type: 'array',
       minItems: 1,

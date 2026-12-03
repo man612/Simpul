@@ -36,4 +36,6 @@ jobs:
       - if: runner.os == 'Linux'
         run: npm run test:sync-db -- --engine=docker
       - if: runner.os == 'Linux'
+        run: npm run build:record-sync-test && npm run test:sync-browser -- --engine=docker
+      - if: runner.os == 'Linux'
         run: npm run test:perf -- --samples=1

@@ -31,7 +31,27 @@ const nav = [
   ["library", "Pustaka", I.BookOpen],
   ["more", "Lainnya", I.Menu],
 ];
-export default function App() {
+function LegacyWorkspace({ notify, children }) {
+  return children(useWorkspace(notify));
+}
+
+export default function App({ Workspace = LegacyWorkspace }) {
+  const [toast, setToast] = useState("");
+  const toastTimer = useRef(null);
+  const notify = useCallback((message) => {
+    clearTimeout(toastTimer.current);
+    setToast(message);
+    toastTimer.current = setTimeout(() => setToast(""), 3500);
+  }, []);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  return (
+    <Workspace notify={notify}>
+      {(workspace) => <WorkspaceView {...{ workspace, notify, toast }} />}
+    </Workspace>
+  );
+}
+
+function WorkspaceView({ workspace, notify, toast }) {
   useMouseScroll();
   const [page, setPage] = useState("home"),
     [project, setProject] = useState(""),
@@ -52,7 +72,6 @@ export default function App() {
     [detail, setDetail] = useState(null),
     [modal, setModal] = useState(""),
     [dark, setDark] = useState(localStorage.getItem("simpul-theme") === "dark"),
-    [toast, setToast] = useState(""),
     [floor, setFloor] = useState(""),
     [tool, setTool] = useState("kabel"),
     [deleteId, setDeleteId] = useState(""),
@@ -65,16 +84,8 @@ export default function App() {
     const t = setTimeout(() => setShowEditor(false), 340);
     return () => clearTimeout(t);
   }, [editor]);
-  const editorMemory = useRef(null),
-    detailMemory = useRef(null),
-    toastTimer = useRef(null);
-  const notify = (t) => {
-    clearTimeout(toastTimer.current);
-    setToast(t);
-    toastTimer.current = setTimeout(() => setToast(""), 3500);
-  };
-  const { ws, ready, status, saving, mutate, sync, resolve } =
-    useWorkspace(notify);
+  const editorMemory = useRef(null), detailMemory = useRef(null);
+  const { ws, ready, status, saving, mutate, sync, resolve } = workspace;
   if (editor) editorMemory.current = editor;
   const data = ws.data;
   const idx = React.useMemo(() => indexContext(data), [data]);
