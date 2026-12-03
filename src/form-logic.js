@@ -1,4 +1,4 @@
-import {schemas,specs,statuses,systems,kinds} from './model';import {documentTargets,locationOptions} from './context-model';
+import {schemas,specs,statuses,systems,kinds} from './model';import {indexContext,documentTargets,locationOptions} from './context-model';
 const f=(key,label,type='text',options,help='',extra={})=>({key,label,type,options,help,...extra});
 const choice=(key,label,options,help='',extra={})=>f(key,label,'select',options,help,extra);
 const text=(key,label,help='',extra={})=>f(key,label,'text',undefined,help,extra);
