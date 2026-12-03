@@ -2,23 +2,11 @@ import React,{useState} from 'react';
 import {motion,AnimatePresence} from 'motion/react';
 import {CloudCheck,CloudOff,CloudUpload,AlertCircle,Info,Plus,Minus,ChevronDown,Search,Check} from 'lucide-react';
 import AnimatedSelect from './AnimatedSelect';
-import {DateField} from './studio';
-import {refOptions} from './form-logic';
+
+
 import {AnimatedText,ease,spring} from './motion-system';
 import {kindLabel} from './model';
-const normalize=o=>typeof o==='string'?{value:o,label:o}:o;
-export function FormField({f,draft,data,change,error}){
- const v=draft[f.key]??'', [custom,setCustom]=useState(false);
- const options=f.type==='select'?(f.options||[]).map(normalize):f.type.startsWith('ref:')?refOptions(draft,f,data):[];
- const missing=v!==''&&!options.some(x=>x.value===v);
- const isRef=f.type.startsWith('ref:');
- const useCustom=!isRef&&f.type==='select'&&(custom||missing);
- const hint=error?<motion.p className="field-error" role="alert" initial={{opacity:0,y:-3}} animate={{opacity:1,y:0}}>{error}</motion.p>:f.help?<small className="field-help">{f.help}</small>:null;
- return <div className={'form-field '+(error?'invalid':'')} data-field-error={error?true:undefined}>
- {f.type==='date'?<DateField label={f.label} value={v} onChange={x=>change(f.key,x)}/>:isRef?<AnimatedSelect label={f.label} value={v} onChange={x=>change(f.key,x)} options={[{value:'',label:'Belum diketahui / tidak dipilih'},...options,...(missing?[{value:v,label:'Pilihan lama tidak sesuai',disabled:true}]:[])]} description={options.length?'':'Belum ada pilihan yang sesuai. Tambahkan data terkait terlebih dahulu, atau lanjutkan tanpa memilih.'}/>:f.type==='select'?<><AnimatedSelect label={f.label} value={useCustom?'__custom':v} onChange={x=>{if(x==='__custom'){setCustom(true);if(!missing)change(f.key,'')}else{setCustom(false);change(f.key,x)}}} options={[{value:'',label:'Belum diketahui'},...options.filter(x=>x.value!=='Lainnya'||f.key==='role'),...(f.key==='system'||f.key==='role'||f.key==='technology'?[]:[{value:'__custom',label:'Lainnya / isi sendiri'}])]}/>{useCustom&&<motion.label className="fieldlabel" initial={{opacity:0,y:-4}} animate={{opacity:1,y:0}}>Isi {f.label.toLowerCase()}<input className="field" value={v} onChange={e=>change(f.key,e.target.value)} placeholder="Masukkan detail sendiri"/></motion.label>}</>:f.type==='number'?<label className="fieldlabel">{f.label}<div className="numberfield"><motion.button type="button" aria-label={'Kurangi '+f.label} whileTap={{scale:.88}} onClick={()=>change(f.key,String(Math.max(0,(Number(v)||0)-1)))} disabled={v===''||Number(v)<=0}><Minus size={17}/></motion.button><input className="field" type="text" inputMode="decimal" aria-invalid={!!error} value={v} onChange={e=>{const x=e.target.value.replace(',','.');if(/^[0-9]*\.?[0-9]*$/.test(x))change(f.key,x)}} placeholder="Belum diisi"/><motion.button type="button" aria-label={'Tambah '+f.label} whileTap={{scale:.88}} onClick={()=>change(f.key,String((Number(v)||0)+1))}><Plus size={17}/></motion.button></div></label>:<label className="fieldlabel">{f.label}<input className="field" type="text" aria-invalid={!!error} value={v} onChange={e=>change(f.key,e.target.value)} placeholder="Belum diisi"/></label>}
- <AnimatePresence initial={false}>{hint}</AnimatePresence></div>
-}
+export {FormField} from './features/records/FormField';
 export function SyncPill({status,dirty,conflicts,onClick}){const C=conflicts?AlertCircle:dirty?CloudUpload:status==='Tersinkron'?CloudCheck:CloudOff;return <motion.button className={'sync-pill '+(conflicts?'warn':'')} aria-label={'Status penyimpanan: '+status} whileTap={{scale:.9}} onClick={onClick}><AnimatePresence initial={false} mode="wait"><motion.span key={C.displayName||status} initial={{opacity:0,scale:.75}} animate={{opacity:1,scale:1}} exit={{opacity:0,scale:.75}} transition={{duration:.15}}><C size={19}/></motion.span></AnimatePresence>{conflicts>0&&<span className="sync-dot"/>}</motion.button>}
 const describe=v=>v==null?'Dihapus':typeof v==='object'?JSON.stringify(v,(k,val)=>k==='url'||k==='background'?'[lampiran]':val).slice(0,320):String(v);
 export function ConflictPanel({conflicts,resolve}){const [working,setWorking]=useState('');if(!conflicts.length)return null;return <div className="conflict-list"><h2>Perubahan bertabrakan ({conflicts.length})</h2><p className="muted">Tidak ada versi yang ditimpa otomatis. Pilih versi yang benar untuk bagian yang bertabrakan. Perubahan lain tetap digabung.</p>{conflicts.map(c=><motion.div layout key={c.id} className="inner conflict-card"><b>{c.local?.name||c.remote?.name||'Data'}</b><small>{c.reason}</small>{c.fields?Object.entries(c.fields).map(([key,v])=><div className="conflict-field" key={key}><b>{key}</b><small>Perangkat ini: {describe(v.local)}</small><small>Server: {describe(v.remote)}</small></div>):<div className="conflict-field"><small>Perangkat ini: {describe(c.local)}</small><small>Server: {describe(c.remote)}</small></div>}<div className="two">{['local','remote'].map(k=><motion.button key={k} className="action secondary" disabled={!!working} whileTap={{scale:.96}} onClick={async()=>{setWorking(c.id);try{await resolve(c.id,k)}catch{}finally{setWorking('')}}}>{k==='local'?'Pakai lokal':'Pakai server'}</motion.button>)}</div></motion.div>)}</div>}
-

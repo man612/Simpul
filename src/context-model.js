@@ -1,5 +1,6 @@
 // Location identities are explicit. Legacy sites stay distinct unless linked by the user.
-export function indexContext(data){
+const contextCache=new WeakMap();
+export function indexContext(data){if(contextCache.has(data))return contextCache.get(data);
  const by=new Map(data.map(r=>[r.id,r])),projects=data.filter(r=>r.kind==='project'),sites=data.filter(r=>r.kind==='site'),roots=data.filter(r=>r.kind==='location'),groups=new Map(),rows=new Map();
  for(const r of data)if(r.projectId){if(!rows.has(r.projectId))rows.set(r.projectId,[]);rows.get(r.projectId).push(r)}
  const rootId=(id)=>{const seen=new Set();while(id&&!seen.has(id)){seen.add(id);const r=by.get(id);if(!r||!['site','location'].includes(r.kind))return '';if(r.kind==='location'||!r.locationId)return id;id=r.locationId}return ''};
@@ -9,7 +10,7 @@ export function indexContext(data){
  const projectGroups=new Map();for(const g of groups.values())for(const pid of g.projects){if(!projectGroups.has(pid))projectGroups.set(pid,[]);projectGroups.get(pid).push(g.id)}
  const recordGroups=new Map();
  for(const r of data){if(!['floor','device'].includes(r.kind))continue;const floor=by.get(r.floorId),room=by.get(r.roomId),roomFloor=by.get(room?.floorId),siteId=r.siteId||floor?.siteId||roomFloor?.siteId;let id=rootId(siteId||r.locationId);if(!id&&!siteId&&!r.locationId){const candidates=projectGroups.get(r.projectId)||[];if(candidates.length===1)id=candidates[0]}const g=groups.get(id);if(g){(r.kind==='floor'?g.floors:g.devices).push(r);recordGroups.set(r.id,id)}}
- return {by,projects,rows,locations:[...groups.values()],projectGroups,recordGroups,rootId};
+ const result={by,projects,rows,locations:[...groups.values()],projectGroups,recordGroups,rootId};contextCache.set(data,result);return result;
 }
 export function documentTargets(draft,field,data){
  if(!draft.projectId||!['note','task','test','service'].includes(draft.kind)||!['deviceId','cableId'].includes(field.key))return null;
