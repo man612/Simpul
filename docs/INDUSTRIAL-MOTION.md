@@ -15,3 +15,6 @@ Preserves Langkah's warm paper background, black/white action roles, Poppins/Gei
 - References: https://motion.dev/docs/performance ; https://web.dev/articles/animations-guide ; https://web.dev/articles/rendering-performance ; https://atlassian.design/foundations/color/ ; https://developer.android.com/codelabs/m3-design-theming .
 - Run industrial-motion-test.cjs against local :4290; test covers UI, palette, modal nesting/discard, mouse pan, drag short/long, reduced motion and asset delivery. It does not modify production records.
 - Local-only backup/diagnostic data, secrets and compiled outputs excluded from Git and container context. Private repo man612/Simpul.
+
+## Verification
+Build image localhost/simpul:industrial-grip succeeded. UI functional checks passed at 320x568, 390x844 and 1280x900 (desktop rerun waits for entrance animation before grabbing). Reduced motion passed; 64 WebP assets served. Chromium headless software rendering: 390px pan rAF median 16.7ms/p95 16.8ms; detail close median 16.8ms/p95 50.2ms; editor median 83.6ms/p95 83.7ms. Initial project navigation had a 434.8ms rAF gap. These are not 120Hz validation; frame stalls remain. Android physical test and APK build not performed. Full logs and screenshots local only.
