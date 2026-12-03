@@ -35,11 +35,20 @@ export async function withPostgres(engine, run) {
     const binding = await command(['port', container, '5432/tcp']);
     const match = /^127\.0\.0\.1:(\d+)$/.exec(binding);
     if (!match) throw new Error('Expected a single loopback-only PostgreSQL binding');
-    const newPool = () => new pg.Pool({
-      host: '127.0.0.1', port: Number(match[1]), user: database, database,
+    const connect = (dbName) => new pg.Pool({
+      host: '127.0.0.1', port: Number(match[1]), user: database, database: dbName,
       password, ssl: false, connectionTimeoutMillis: 1500,
     });
+    const newPool = () => connect(database);
     const pool = newPool();
+    async function restoreBackup() {
+      const restored = 'simpul_restore_' + randomUUID().replaceAll('-', '');
+      const dump = '/tmp/' + restored + '.dump';
+      await command(['exec', container, 'pg_dump', '-U', database, '-Fc', '-f', dump, database]);
+      await command(['exec', container, 'createdb', '-U', database, restored]);
+      await command(['exec', container, 'pg_restore', '-U', database, '-d', restored, '--exit-on-error', dump]);
+      return connect(restored);
+    }
     try {
       let version;
       // A TCP query from the host waits for the final server after initdb, not its temporary socket.
@@ -54,7 +63,7 @@ export async function withPostgres(engine, run) {
       }
       if (!version) throw new Error('Isolated PostgreSQL did not become reachable over loopback');
       console.log('PostgreSQL', version, 'engine', engine, 'image', image);
-      await run(pool, newPool, { engine, version, image });
+      await run(pool, newPool, { engine, version, image }, restoreBackup);
     } finally {
       await pool.end();
     }

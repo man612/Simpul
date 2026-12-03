@@ -40,6 +40,10 @@ Browser saves use the real app and PostgreSQL repository. The API checks invalid
 
 The run removes only its own container. After an uncatchable interruption, use `podman ps -a --filter name=simpul-test-` or the equivalent Docker command to identify the exact leftover test container for that run before removing that ID. Keep `Start-Simpul.ps1`, the owner's volume `simpul-db-data` and the standalone `seed-demo.mjs --apply` command outside the test procedure.
 
+## Incremental record storage rehearsal
+
+Run `npm run test:sync-db -- --engine=docker` or replace the engine with `podman`. The runner uses a disposable PostgreSQL instance and a dedicated staging API. It seeds synthetic records, injects transaction failures, checks record parity and reconnect from a change cursor, then restores a PostgreSQL dump into a separate database in the same container and verifies another write. The Linux CI matrix runs the same suite. See [the staged API and storage contract](decisions/P0-03-record-sync-storage.md).
+
 ## Test matrix
 - Build, static imports, no missing assets (catalog key -> file -> HTTP image, load/failure fallback), unit functions and validation.
 - Server API success/errors/revision conflict/idempotency/retry/offline migration; rollback, restart, backup restoration and file checksum.

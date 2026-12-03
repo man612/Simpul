@@ -15,7 +15,8 @@
     "test:db": "node tests/run.mjs db",
     "test:legacy": "node tests/run.mjs legacy",
     "test:perf": "node tests/run.mjs perf",
-    "test:migration": "node tests/migration-dry-run.mjs"
+    "test:migration": "node tests/migration-dry-run.mjs",
+    "test:sync-db": "node tests/run.mjs sync-db"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",

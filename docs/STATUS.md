@@ -1,6 +1,6 @@
 # Current status — update at the end of every implementation session
 
-As of 2026-12-03, two of 27 roadmap packages have verified deliverables on review branches. P0-01 is verified on branch `codex/p0-01-test-baseline` in [PR #1](https://github.com/man612/Simpul/pull/1). Its base is main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. The historical source audit is based on `5468fd5e9b81fd2654440d418b3e282edccd736c`. P0-02 is verified in [PR #2](https://github.com/man612/Simpul/pull/2), stacked on the P0-01 branch. Integration to main is pending.
+As of 2026-12-03, two of 27 roadmap packages have verified deliverables on review branches. P0-01 is verified on branch `codex/p0-01-test-baseline` in [PR #1](https://github.com/man612/Simpul/pull/1). Its base is main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. The historical source audit is based on `5468fd5e9b81fd2654440d418b3e282edccd736c`. P0-02 is verified in [PR #2](https://github.com/man612/Simpul/pull/2), stacked on the P0-01 branch. P0-03 is in progress on `codex/p0-03-record-sync-storage`, stacked on P0-02. Integration to main is pending.
 
 ## Observed working baseline
 React/Vite PWA, Capacitor Android scaffold, Fastify/Drizzle/PostgreSQL 17 local via Podman; IndexedDB snapshot and three-way conflict merge. 17 record kinds, 10 systems, 64 local WebP illustrations, 2D plan, 3D viewer, rack, cable routes, wiring, topology, camera coverage estimates, 8 toolbox entries, CSV/JSON, QR labels, conditional forms, project/location context, Langkah/Industrial Soft light/dark. DXF line/polyline, GLB and partial IFC geometry import exist with limitations. Main bootstrap modularized, separate app pages/overlays, record editor/detail/browser, tools, wiring. These are not exhaustive feature certifications.
@@ -28,9 +28,15 @@ The pre-P0-01 regression covered viewports 320x568, 390x844, 1280x900, asset fal
 - `npm test` passed 12 tests. `npm run test:migration` recovered 1,171 synthetic records across 17 kinds, with 3,254 inspected links and 76 file links covering 58 blobs. Four unlinked sites remained distinct and were reported. The tests cover duplicate IDs, invalid and uncertain references, unknown fields, exact encoded file recovery and checksum failures.
 - `npm run build` passed with the existing large chunk warning. `npm run test:db -- --engine=docker --browser` passed on disposable PostgreSQL 17.12, including restoration of the serialized workspace after reconnect. The rehearsal operates on JSON only. Deployment, production migration, and full PostgreSQL backup recovery belong to later phases.
 
+## P0-03 server storage verification
+
+- [Staged PostgreSQL contract](decisions/P0-03-record-sync-storage.md) covers record versions, atomic operations, delta reads, tombstones, replay and SHA-256-addressed file bytes. The existing app continues to use the legacy workspace API while client integration is pending.
+- `npm run test:sync-db -- --engine=docker` passed on PostgreSQL 17.12 with 1,171 synthetic records. Checks covered interrupted staging and writes, retry, concurrency, conflicts, reconnect, complete cursor replay, file deduplication and backup/restore into a second disposable database. The staged request for one note edit was 379 bytes versus 801,240 bytes for the full fixture array.
+- Node tests (12/12), the P0-02 synthetic migration rehearsal, and the Vite/PWA build also passed. The existing Vite large-chunk warning remains. No production data or container was used for these checks.
+
 ## Next actionable work
 
-Review and integrate P0-01, then bring the P0-02 review branch onto the latest main and integrate it. Start **P0-03** with an additive per-record PostgreSQL table and change log on a disposable synthetic database. Prove snapshot parity, replay and transaction rollback before routing application writes incrementally. Keep the existing workspace row and test a cutover plus rollback in isolation. Follow the ADR's owner approval gate for production.
+Review the stacked P0-01, P0-02 and P0-03 PRs in order and verify main after authorized integrations. Continue **P0-03** by connecting a durable IndexedDB outbox to the staged API, with atomic change cursor application and a disconnected browser restart/reconnect test. Then verify separate binary transport and thumbnails, a single-writer authority fence and a reversible staged cutover. Apply the P0-02 approval and backup gate before any production cutover.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.
