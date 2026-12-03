@@ -55,3 +55,5 @@
 @media(prefers-reduced-motion:reduce){.motion-page.page-enter,.form-section-body{animation:none!important}.m-root button[data-motion=press],.form-choice,.form-section-toggle,.form-number-step,.asset-select-option{transition:none!important}.m-root .dock>.dock-pill{transition:none!important}}
 
 @media(max-width:430px){.calc>.two{grid-template-columns:minmax(0,1fr);gap:10px}.editor-sheet .ds-sheet-content{padding-inline:12px}.editor-sheet .ds-sheet-header,.editor-sheet .ds-sheet-footer{padding-inline:14px}}
+
+.editor-basics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.editor-basics>.fieldlabel{grid-column:1/-1}.editor-basics>.animated-select:only-of-type{grid-column:1/-1}.editor-basics .animated-select-trigger{gap:5px;padding:9px 10px;min-height:48px}.editor-basics .animated-select-value{min-width:0;overflow:hidden}.editor-basics .animated-select-value b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.editor-basics .animated-select-trigger>svg{flex:none;width:15px}.editor-hero{padding:9px 12px}.editor-hero>.asset-art{width:62px!important;height:62px!important}
