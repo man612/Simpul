@@ -1,0 +1,26 @@
+// Three-way merge by record ID. Never silently overwrite competing edits.
+const canonical=v=>v===undefined?'undefined':v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(canonical).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';
+export const equal=(a,b)=>canonical(a)===canonical(b);
+export function mergeRecords(base,local,remote){
+ const b=new Map((base||[]).map(r=>[r.id,r])),l=new Map(local.map(r=>[r.id,r])),r=new Map(remote.map(r=>[r.id,r])),out=[],conflicts=[];
+ for(const id of new Set([...r.keys(),...l.keys(),...b.keys()])){
+  const old=b.get(id),mine=l.get(id),theirs=r.get(id);let chosen;
+  if(equal(mine,theirs))chosen=mine;
+  else if(base===null){if(!mine)chosen=theirs;else if(!theirs)chosen=mine;else{chosen=mine;conflicts.push({id,local:mine,remote:theirs,reason:'Data lama tanpa versi dasar'})}}
+  else if(equal(mine,old))chosen=theirs;
+  else if(equal(theirs,old))chosen=mine;
+  else if(mine&&theirs&&old){
+   const fields={};let result={};for(const k of new Set([...Object.keys(old),...Object.keys(mine),...Object.keys(theirs)])){
+    if(k==='updatedAt'){const stamp=[mine[k],theirs[k]].filter(Boolean).sort().at(-1);if(stamp)result[k]=stamp;continue}
+    const a=old[k],x=mine[k],y=theirs[k];if(equal(x,y)||equal(y,a)){if(x!==undefined)result[k]=x}
+    else if(equal(x,a)){if(y!==undefined)result[k]=y}
+    else{fields[k]={local:x,remote:y};if(x!==undefined)result[k]=x}
+   }
+   chosen=result;if(Object.keys(fields).length)conflicts.push({id,local:mine,remote:theirs,merged:result,fields,reason:'Kolom yang sama diubah di dua tempat'});
+  }else{chosen=mine;conflicts.push({id,local:mine??null,remote:theirs??null,reason:'Perubahan bertabrakan dengan penghapusan'})}
+  if(chosen)out.push(chosen)
+ }return {data:out,conflicts};
+}
+export function resolveRecord(data,conflict,choice){let chosen=choice==='local'?conflict.local:conflict.remote;if(conflict.fields&&conflict.merged){chosen={...conflict.merged};for(const [key,v] of Object.entries(conflict.fields)){if(v[choice]===undefined)delete chosen[key];else chosen[key]=v[choice]}}return [...data.filter(r=>r.id!==conflict.id),...(chosen?[chosen]:[])]}
+
+

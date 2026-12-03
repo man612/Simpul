@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.env
+android
+*.log
+
+docs/backup-*
+docs/*.png

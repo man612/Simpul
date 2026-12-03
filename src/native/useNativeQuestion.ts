@@ -1,0 +1,1 @@
+export function useNativeQuestion(_asking:boolean,_question:unknown,_answer:(yes:boolean)=>void){return true}

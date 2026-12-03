@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.env
+*.log
+android/.gradle/
+
+docs/backup-*/
+
+# Local-only snapshots, diagnostics, and credentials
+/docs/
+!/docs/
+/docs/*
+!/docs/INDUSTRIAL-MOTION.md
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+*.sqlite*
+*.db
+*.sql
+android/app/build/
+android/app/src/main/assets/public/
+android/local.properties
+android/capacitor-cordova-android-plugins/

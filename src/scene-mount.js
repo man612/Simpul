@@ -1,0 +1,11 @@
+// Automatic support is a visual estimate. Never change recorded x/y or fabricate surveyed geometry.
+const ceiling=new Set(['bullet','dome','ptz','turret','ap','smoke','heat','speaker']);
+const racks=new Set(['switch','patch','recorder','pabx','amp','ups','server']);
+const wall=new Set(['outlet','nurse','pull','lamp','firepanel','callpoint','sounder','module','reader','lock','exit','sensor']);
+const desk=new Set(['phone','station','router','fiber','pc','laptop','printer','monitor','modem','power']);
+export const mountOptions=[['auto','Otomatis (perkiraan)'],['ceiling','Plafon'],['wall','Dinding'],['rack','Rack / kabinet'],['desk','Meja / rak'],['floor','Lantai'],['unknown','Belum diketahui']];
+export function mountType(d,key){return mountOptions.some(([k])=>k===d.mountType)&&d.mountType!=='auto'?d.mountType:ceiling.has(key)?'ceiling':racks.has(key)?'rack':wall.has(key)?'wall':desk.has(key)?'desk':'unknown'}
+export function mountHeight(d,type){const v=Number(d.height);if(d.height!==''&&d.height!=null&&Number.isFinite(v)&&v>=0&&v<=100)return v;return ({ceiling:2.8,wall:1.4,rack:1.2,desk:.75,floor:0,unknown:0})[type]||0}
+export function mountLabel(d,key){const type=mountType(d,key);return mountOptions.find(([k])=>k===type)?.[1]||'Belum diketahui'}
+export function nearestWall(x,z,floor,rooms){const w=Number(floor.width)||20,h=Number(floor.height)||14,at=p=>[(p[0]/100-.5)*w,(p[1]/100-.5)*h];const source=floor.walls?.length?floor.walls.map(s=>({a:s.a,b:s.b,height:Number(s.height)||2.8,thickness:Number(s.thickness)||.15,explicit:true,openings:s.openings||[]})):rooms.flatMap(r=>{const [a,b,c,d]=r.bounds;return [[[a,b],[a+c,b]],[[a,b],[a,b+d]],[[a+c,b],[a+c,b+d]],[[a,b+d],[a+c*.36,b+d]],[[a+c*.64,b+d],[a+c,b+d]]].map(([a,b])=>({a,b,height:2.8,thickness:.15,explicit:false,openings:[]}))});let best=null;for(const s of source){const a=at(s.a),b=at(s.b),dx=b[0]-a[0],dz=b[1]-a[1],len2=dx*dx+dz*dz;if(len2<.00001)continue;const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/len2));if(s.openings.some(o=>Math.abs(t-o.offset)*Math.sqrt(len2)<o.width/2))continue;const px=a[0]+dx*t,pz=a[1]+dz*t,dist=Math.hypot(px-x,pz-z);if(!best||dist<best.dist){const len=Math.sqrt(len2),nx=-dz/len,nz=dx/len,side=(x-px)*nx+(z-pz)*nz>=0?1:-1;best={x:px,z:pz,dist,nx:nx*side,nz:nz*side,...s}}}return best}
+

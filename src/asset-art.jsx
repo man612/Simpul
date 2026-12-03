@@ -1,0 +1,6 @@
+import React from 'react';
+import {assetKey} from './equipment-catalog';
+import {Box} from 'lucide-react';
+export function AssetArt({record,name,size=58,className=''}){const k=name||assetKey(record);return <span className={'asset-art '+className} style={{width:size,height:size}}><img src={'/equipment/'+k+'.webp'} alt="" draggable="false" loading="lazy" onError={e=>{e.currentTarget.style.visibility='hidden';e.currentTarget.parentElement.classList.add('asset-missing')}}/><Box size={Math.min(size*.45,24)} className="asset-fallback"/></span>}
+export const toolInfo=[['kabel','Kebutuhan kabel','spool','Jumlah tarikan, cadangan dan box'],['cctv','Penyimpanan CCTV','hdd','Kapasitas rekaman dan bandwidth'],['poe','Daya PoE','switch','Budget daya seluruh perangkat'],['ohm','Hukum Ohm','meter','Tegangan, arus dan resistansi'],['ups','Durasi UPS','battery','Perkiraan waktu cadangan daya'],['drop','Penurunan tegangan','cable','Rugi tegangan pada jalur'],['subnet','Subnet IPv4','router','Rentang alamat dan subnet mask'],['rj45','Urutan kabel RJ45','rj45','Susunan pin T568A dan T568B']];
+export const systemAssets={cctv:'bullet',lan:'switch',pabx:'phone',nurse:'nurse',fire:'firepanel',access:'reader',audio:'speaker',gps:'gps',computer:'pc',other:'sensor'};

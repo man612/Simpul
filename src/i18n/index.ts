@@ -1,0 +1,1 @@
+const labels:Record<string,string>={'common.unsavedTitle':'Perubahan belum disimpan','common.unsavedMessage':'Buang perubahan?','common.discard':'Buang','common.keepEditing':'Lanjutkan'};export function useTranslation(){return {t:(key:string)=>labels[key]??key}}

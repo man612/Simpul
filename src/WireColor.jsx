@@ -1,0 +1,9 @@
+import React,{useState} from 'react';
+import {motion,AnimatePresence} from 'motion/react';
+import {Check,Palette} from 'lucide-react';
+import MSheet from './mobile/components/MSheet';
+import {SheetFrame,SheetHeading} from './SheetFrame';
+import {selectionHaptic} from './native/haptics';
+import {spring} from './motion-system';
+const palette=[['Oranye','#f48b30'],['Hijau','#329e65'],['Biru','#3978cb'],['Cokelat','#86563e'],['Merah','#d6273b'],['Hitam','#111111'],['Putih','#fafafa'],['Kuning','#e8a13a'],['Abu-abu','#888888'],['Ungu','#7966ac'],['Merah muda','#d75c92'],['Toska','#26a4a0']];
+export default function WireColor({value,onChange,index}){const [open,setOpen]=useState(false);return <><motion.button type="button" data-motion="press" aria-label={'Ganti warna konduktor '+(index+1)} aria-haspopup="dialog" aria-expanded={open} whileTap={{scale:.94}} className="wirecolor" style={{backgroundColor:value}} onClick={()=>setOpen(true)}/><MSheet open={open} onClose={()=>setOpen(false)} variant="card" ariaLabel="Warna konduktor" className="ds-framed"><SheetFrame header={<SheetHeading title="Warna konduktor" subtitle={'Konduktor '+(index+1)}/> }><div className="wire-palette">{palette.map(([name,color])=><motion.button layout="position" type="button" key={color} data-motion="press" whileTap={{scale:.94}} aria-pressed={value===color} className={'palette-item '+(value===color?'selected':'')} onClick={()=>{selectionHaptic();onChange(color);setOpen(false)}}><span className="palette-swatch" style={{backgroundColor:color}}><AnimatePresence initial={false}>{value===color&&<motion.span initial={{scale:.55,opacity:0}} animate={{scale:1,opacity:1}} exit={{scale:.55,opacity:0}} transition={spring}><Check size={17}/></motion.span>}</AnimatePresence></span><span>{name}</span></motion.button>)}</div></SheetFrame></MSheet></>}

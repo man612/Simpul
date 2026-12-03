@@ -1,0 +1,1 @@
+Langkah incorporates unmodified TREK mobile UI source from https://github.com/liketrek/TREK (AGPL-3.0). Original copyright and notices remain with TREK contributors. Langkah changes and integration are provided under AGPL-3.0. No TREK brand or logo is used. See LICENSE. Native integration adapters are independently written.

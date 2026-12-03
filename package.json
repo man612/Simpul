@@ -1,0 +1,46 @@
+{
+  "name": "simpul",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/generate-viewer-meshes.mjs",
+    "dev": "vite --host 0.0.0.0",
+    "prebuild": "node scripts/generate-viewer-meshes.mjs",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "android:sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@fastify/static": "^8.0.0",
+    "@fontsource/geist-sans": "^5.2.0",
+    "@fontsource/poppins": "^5.2.0",
+    "drizzle-orm": "^0.45.0",
+    "dxf-parser": "1.1.2",
+    "fastify": "^5.0.0",
+    "idb": "^8.0.0",
+    "lucide-react": "^0.577.0",
+    "motion": "^12.0.0",
+    "pg": "^8.16.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "0.185.1",
+    "web-ifc": "0.0.77"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}
+

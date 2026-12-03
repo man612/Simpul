@@ -1,0 +1,20 @@
+import {useEffect} from 'react';
+// Desktop drag scrolling is complementary to native touch and wheel scrolling.
+// Only scroll containers claim a drag; inputs and drawing surfaces keep ownership.
+export function useMouseScroll(){useEffect(()=>{
+ let drag=null,suppressUntil=0,frame=0;
+ const skip='input,textarea,select,[contenteditable],a,[data-sheet-grab],[data-no-scroll-drag],.v-viewport,.v-3d,.mapwrap svg,.eng-wires,.pre,.calendargrid,.numberfield';
+ const rail='.chips';
+ function down(e){if(e.pointerType!=='mouse'||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const t=e.target instanceof Element?e.target:null;if(!t||t.closest(skip)||!t.closest('.m-root, .game-sheet-inner, .ds-sheet-scroll'))return;
+  const h=t.closest(rail);const v=[...document.querySelectorAll('.ds-sheet-scroll,.game-sheet-inner,.v-immersive,.workspace-side')].filter(el=>el.contains(t)&&el.scrollHeight>el.clientHeight+2&&['auto','scroll'].includes(getComputedStyle(el).overflowY)).sort((a,b)=>a.contains(b)?1:b.contains(a)?-1:0)[0];const doc=document.scrollingElement;const sc=v||doc;const vertical=!!sc&&sc.scrollHeight>sc.clientHeight+2&&(v||document.body.style.overflow!=='hidden');const horizontal=h&&h.scrollWidth>h.clientWidth+2;if(!vertical&&!horizontal)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,h:horizontal?h:null,v:vertical?sc:null,axis:null,claimed:false};suppressUntil=0}
+ function move(e){if(!drag||drag.id!==e.pointerId)return;const d=drag,dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.claimed){if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;d.axis=Math.abs(dx)>Math.abs(dy)*1.1?'x':'y';d.el=d.axis==='x'?d.h:d.v;if(!d.el){drag=null;return}d.claimed=true;d.start=d.axis==='x'?d.el.scrollLeft:d.el.scrollTop;d.el.classList.add('mouse-scroll-active');document.documentElement.classList.add('mouse-scroll-active');try{d.el.setPointerCapture(e.pointerId)}catch{}window.getSelection()?.removeAllRanges()}
+ e.preventDefault();e.stopPropagation();cancelAnimationFrame(frame);const value=d.start-(d.axis==='x'?dx:dy);if(d.axis==='x')d.el.scrollLeft=value;else d.el.scrollTop=value}
+ function end(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!d.claimed)return;suppressUntil=performance.now()+350;d.el.classList.remove('mouse-scroll-active');document.documentElement.classList.remove('mouse-scroll-active');try{if(d.el.hasPointerCapture(e.pointerId))d.el.releasePointerCapture(e.pointerId)}catch{}e.stopPropagation()}
+ function click(e){if(performance.now()<suppressUntil&&e.detail!==0){suppressUntil=0;e.preventDefault();e.stopImmediatePropagation()}}
+ function wheel(e){const t=e.target instanceof Element?e.target:null,h=t?.closest(rail);if(!h||e.ctrlKey||e.metaKey||h.scrollWidth<=h.clientWidth+2)return;const dx=e.deltaX,dy=e.deltaY;const delta=Math.abs(dx)>Math.abs(dy)?dx:dy*(e.deltaMode===1?16:e.deltaMode===2?h.clientWidth:1);if(!delta)return;const next=Math.max(0,Math.min(h.scrollWidth-h.clientWidth,h.scrollLeft+delta));if(Math.abs(next-h.scrollLeft)>.5){e.preventDefault();h.scrollLeft=next}}
+ function nativeDrag(e){if(drag)e.preventDefault()}
+ function blur(){if(drag?.claimed){drag.el.classList.remove('mouse-scroll-active');document.documentElement.classList.remove('mouse-scroll-active')}drag=null}
+ document.addEventListener('pointerdown',down,true);document.addEventListener('pointermove',move,{capture:true,passive:false});document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);document.addEventListener('click',click,true);document.addEventListener('wheel',wheel,{passive:false});document.addEventListener('dragstart',nativeDrag,true);window.addEventListener('blur',blur);
+ return()=>{blur();cancelAnimationFrame(frame);document.removeEventListener('pointerdown',down,true);document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);document.removeEventListener('click',click,true);document.removeEventListener('wheel',wheel);document.removeEventListener('dragstart',nativeDrag,true);window.removeEventListener('blur',blur)}
+ },[])}
+

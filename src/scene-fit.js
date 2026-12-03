@@ -1,0 +1,3 @@
+import * as T from 'three';
+// Project the eight world-space bounding box corners onto the camera axes.
+export function fitProjection(camera,bounds,aspect,padding=1.12){const center=bounds.getCenter(new T.Vector3());camera.updateMatrixWorld(true);const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0),up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);let x=0,y=0;for(const a of [bounds.min.x,bounds.max.x])for(const b of [bounds.min.y,bounds.max.y])for(const c of [bounds.min.z,bounds.max.z]){const p=new T.Vector3(a,b,c).sub(center);x=Math.max(x,Math.abs(p.dot(right)));y=Math.max(y,Math.abs(p.dot(up)))}return Math.max(.015,y,x/Math.max(.01,aspect))*padding}
