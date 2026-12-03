@@ -1,6 +1,6 @@
 # Current status — update at the end of every implementation session
 
-As of 2026-12-03, two of 27 roadmap packages have verified deliverables on review branches. P0-01 is verified on branch `codex/p0-01-test-baseline` in [PR #1](https://github.com/man612/Simpul/pull/1). Its base is main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. The historical source audit is based on `5468fd5e9b81fd2654440d418b3e282edccd736c`. P0-02 is verified in [PR #2](https://github.com/man612/Simpul/pull/2), stacked on the P0-01 branch. P0-03 is in progress on `codex/p0-03-record-sync-storage`, stacked on P0-02. Integration to main is pending.
+As of 2026-12-03, two of 27 roadmap packages have verified deliverables on review branches. P0-01 is verified on branch `codex/p0-01-test-baseline` in [PR #1](https://github.com/man612/Simpul/pull/1). Its base is main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. The historical source audit is based on `5468fd5e9b81fd2654440d418b3e282edccd736c`. P0-02 is verified in [PR #2](https://github.com/man612/Simpul/pull/2), stacked on the P0-01 branch. P0-03 is in progress in [PR #3](https://github.com/man612/Simpul/pull/3), stacked on P0-02. Integration to main is pending.
 
 ## Observed working baseline
 React/Vite PWA, Capacitor Android scaffold, Fastify/Drizzle/PostgreSQL 17 local via Podman; IndexedDB snapshot and three-way conflict merge. 17 record kinds, 10 systems, 64 local WebP illustrations, 2D plan, 3D viewer, rack, cable routes, wiring, topology, camera coverage estimates, 8 toolbox entries, CSV/JSON, QR labels, conditional forms, project/location context, Langkah/Industrial Soft light/dark. DXF line/polyline, GLB and partial IFC geometry import exist with limitations. Main bootstrap modularized, separate app pages/overlays, record editor/detail/browser, tools, wiring. These are not exhaustive feature certifications.
@@ -32,7 +32,7 @@ The pre-P0-01 regression covered viewports 320x568, 390x844, 1280x900, asset fal
 
 - [Staged PostgreSQL contract](decisions/P0-03-record-sync-storage.md) covers record versions, atomic operations, delta reads, tombstones, replay and SHA-256-addressed file bytes. The existing app continues to use the legacy workspace API while client integration is pending.
 - `npm run test:sync-db -- --engine=docker` passed on PostgreSQL 17.12 with 1,171 synthetic records. Checks covered interrupted staging and writes, retry, concurrency, conflicts, reconnect, complete cursor replay, file deduplication and backup/restore into a second disposable database. The staged request for one note edit was 379 bytes versus 801,240 bytes for the full fixture array.
-- Node tests (12/12), the P0-02 synthetic migration rehearsal, and the Vite/PWA build also passed. The existing Vite large-chunk warning remains. No production data or container was used for these checks.
+- Node tests (12/12), `npm run test:migration`, `npm run build`, `npm run test:db -- --engine=docker --browser` and `npm run test:ui` also passed on Linux. The existing Vite large-chunk warning remains. No production data or container was used for these checks.
 
 ## Next actionable work
 
