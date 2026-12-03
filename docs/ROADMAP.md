@@ -2,11 +2,13 @@
 
 Status vocabulary: OPEN / IN PROGRESS / BLOCKED / VERIFIED (with actual tests/commit). Items without an explicit status are OPEN. Keep IDs stable, update status and evidence per session. Work in coherent end-to-end slices, not feature placeholders; plan full product but don't attempt a risky big-bang rewrite. P0 first unless owner explicitly prioritizes a task; note dependencies. Every item includes light/dark mobile/desktop states, accessibility, data migration/recovery where relevant, and regression checks per AGENTS.
 
+Two of 27 work packages have verified deliverables on review branches. P0 has eight packages. P0-01 covers the test baseline and P0-02 covers the data contract and recovery rehearsal. P0-03 starts implementation of incremental storage and sync. See [current status](STATUS.md).
+
 ## P0 — reliability, performance, correct geometry, Android
 | ID | Scope / dependency | Acceptance |
 |---|---|---|
 | P0-01 | Portable test harness + baseline profiling | VERIFIED in PR [#1](https://github.com/man612/Simpul/pull/1). Linux/Windows build and browser suite, isolated PostgreSQL 17 integration on Linux, repeated production-build profiles with synthetic fixtures. [Commands](DEVELOPMENT.md) and [measured baseline](PERFORMANCE-BASELINE.md) document the metrics, environment and skips. Field INP, React commits, physical Android and GPU timings remain separate measurements. |
-| P0-02 | Data contract and migration ADR; before P0-03/P1-03 | inventory all 17 record kinds, relationships and binary fields; domain schema/provenance, deterministic migration/rollback, ID/unknown field preservation, no name merging, fixtures and validation; owner approval for live migration. |
+| P0-02 | Data contract and migration ADR; before P0-03/P1-03 | VERIFIED on `codex/p0-02-data-contract`. [ADR and rehearsal](decisions/P0-02-workspace-data-contract.md) inventory 17 kinds, preserve IDs, unknown fields and bytes, and report unresolved relationships. A synthetic round-trip verifies deterministic recovery. The additive SQL migration and live cutover remain P0-03 work. |
 | P0-03 | Incremental server/local storage and sync (P0-02) | per-record read/write/version, atomic operations, durable outbox/delta cursor, replay/tombstones/conflicts, separate binary store/thumbnail, tested backups and restore; one record change does not upload full dataset; interrupted migration and reconnect tests. |
 | P0-04 | Durable drafts and explicit sync state (coordinate P0-03) | reopen draft after forced close/offline; saved locally vs synced vs conflict clearly visible; preserve inactive spec values, recover quota/network errors; no silent data loss. |
 | P0-05 | Correct scale and shared coordinate math | 30x10 / 10x30 floor physical ratio, background not distorted, known-distance calibration, legacy point preservation, route lengths test; uncalibrated data clearly flagged. |

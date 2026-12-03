@@ -1,5 +1,13 @@
 # Session handoff — append newest session entries
 
+## 2026-12-03 — P0-02 workspace data contract and migration rehearsal
+
+- Main verified at `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. Branch `codex/p0-02-data-contract` starts on the open P0-01 review branch at `ea5a3ef82fd5be956fee43ea195ad70dd8086669` to reuse its synthetic fixtures and validation. P0-01 CI passed Linux and Windows. Both changes await integration.
+- Added [data contract ADR](decisions/P0-02-workspace-data-contract.md), deterministic in-memory staging and restoration in `scripts/migration/`, and synthetic fixture/edge-case tests in `tests/`. The ADR inventories all legacy kinds and specifies staging, cutover authority, client reconciliation and rollback. Same-name sites retain distinct IDs. Known file slots use shared hashes while their headers and attachment metadata stay attached to each original record.
+- `npm test` passed 12 tests on Linux with Node 24.22.3. `npm run test:migration` restored 1,171 records, with 3,254 inspected links, 76 file links and 58 blobs. Four existing synthetic sites lacked an explicit parent. `npm run build` passed with the existing Vite large-chunk warning. `npm run test:db -- --engine=docker --browser` passed on disposable PostgreSQL 17.12 and verified exact recovery of its serialized workspace row.
+- No application runtime or schema migration was needed. The rehearsal holds test data in memory. SQL cutover, PostgreSQL backup recovery, and production data inspection are deferred to the corresponding roadmap packages.
+- Next action after review and integration. Start **P0-03** on latest main by adding and testing the record table and change log on isolated PostgreSQL. Establish parity with the legacy workspace row, prove interruption and retry behavior, then implement incremental APIs and the local outbox.
+
 ## 2026-12-03 — P0-01 portable regression and performance baseline
 
 - Base main `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. Implementation `b6727a67629d33a3d5aeed176e5fbb5aa061795b` and optional trace `e36f260bb8ec3d9f02c1e0bec1d2ff7711d519f5`. Branch `codex/p0-01-test-baseline`, [PR #1](https://github.com/man612/Simpul/pull/1). Integration to main is pending.

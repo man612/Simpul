@@ -7,6 +7,7 @@ import { memoryWorkspace, startTestApp } from './runtime.mjs';
 import { testWorkspaceApi } from './api.mjs';
 import { withPostgres } from './postgres.mjs';
 import { postgresWorkspace } from '../server/postgres-workspace.mjs';
+import { planWorkspace, restoreWorkspace } from '../scripts/migration/workspace-plan.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const [mode, ...args] = process.argv.slice(2);
@@ -58,7 +59,11 @@ async function main() {
       const reconnect = newPool();
       try {
         const reopened = await postgresWorkspace(reconnect);
-        assert.deepEqual(JSON.parse(JSON.stringify(await reopened.read())), saved);
+        const persisted = JSON.parse(JSON.stringify(await reopened.read()));
+        assert.deepEqual(persisted, saved);
+        const { manifest } = planWorkspace(persisted);
+        assert.deepEqual(restoreWorkspace(JSON.parse(JSON.stringify(manifest))), persisted);
+        console.log('MIGRATION REHEARSAL PASS: recovered the serialized PostgreSQL workspace row');
         console.log('POSTGRES PASS: persisted data and revision through a new connection and repeated initialization');
       } finally {
         await reconnect.end();
