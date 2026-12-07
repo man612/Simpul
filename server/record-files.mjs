@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { base64PrefixPattern, fileHashPattern, fileSlots, fileOwner } from '../src/record-sync/file-layout.js';
+import { base64PrefixPattern, fileHashPattern, fileSlots, fileOwner } from '../shared/contracts/record-sync.js';
 
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 export const isJsonObject = value =>

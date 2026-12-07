@@ -8,7 +8,7 @@ import { memoryWorkspace, startTestApp } from './runtime.mjs';
 import { testWorkspaceApi } from './api.mjs';
 import { withPostgres } from './postgres.mjs';
 import { postgresWorkspace } from '../server/postgres-workspace.mjs';
-import { planWorkspace, restoreWorkspace } from '../scripts/migration/workspace-plan.mjs';
+import { planWorkspace, restoreWorkspace } from '../server/migration/workspace-plan.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const [mode, ...args] = process.argv.slice(2);

@@ -4,7 +4,7 @@ import { postgresWorkspace } from '../server/postgres-workspace.mjs';
 import { installRecordSyncSchema } from '../server/record-sync-schema.mjs';
 import { postgresRecordSync } from '../server/record-sync.mjs';
 import { recordSyncRoutes } from '../server/record-sync-api.mjs';
-import { planWorkspace } from '../scripts/migration/workspace-plan.mjs';
+import { planWorkspace } from '../server/migration/workspace-plan.mjs';
 import { migrationFixture } from './migration-fixture.mjs';
 
 const encode = value => JSON.parse(JSON.stringify(value));

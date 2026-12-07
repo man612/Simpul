@@ -1,4 +1,4 @@
-import { base64PrefixPattern, fileHashPattern, fileSlots, fileOwner } from './file-layout.js';
+import { base64PrefixPattern, fileHashPattern, fileSlots, fileOwner } from '../../shared/contracts/record-sync.js';
 
 export const filePath = hash => '/api/records/files/' + hash;
 

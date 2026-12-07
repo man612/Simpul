@@ -1,3 +1,7 @@
+// Cross-runtime wire contract. No browser, Node, React or provider dependency.
+// Changes to these values require client/server compatibility review.
+export const batchLimit = 100;
+
 export const fileHashPattern = /^[a-f0-9]{64}$/;
 export const base64PrefixPattern = /^data:[^,]*;base64,$/i;
 
