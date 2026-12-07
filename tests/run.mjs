@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readdir } from 'node:fs/promises';
+import { browserRegressions as regression, browserRegressionPath } from './browser-regressions.mjs';
 import { fixture } from './fixtures.mjs';
 import { memoryWorkspace, startTestApp } from './runtime.mjs';
 import { testWorkspaceApi } from './api.mjs';
@@ -11,13 +12,13 @@ import { planWorkspace, restoreWorkspace } from '../scripts/migration/workspace-
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const [mode, ...args] = process.argv.slice(2);
-const regression = ['refined-ui-test.cjs', 'industrial-motion-test.cjs', 'technical-test.cjs', 'palette-test.cjs'];
+
 
 function legacy(script, server, scriptArgs = []) {
   console.log('Running', script, 'with', server.database);
   return new Promise((resolve, reject) => {
     const scriptPath = regression.includes(script)
-      ? fileURLToPath(new URL('./browser-regressions/' + script, import.meta.url))
+      ? browserRegressionPath(script)
       : script;
     const child = spawn(process.execPath, [scriptPath, ...scriptArgs], {
       cwd: root,

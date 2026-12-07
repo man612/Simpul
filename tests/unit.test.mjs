@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { browserRegressions, browserRegressionPath } from './browser-regressions.mjs';
 import { catalog } from '../src/equipment-catalog.js';
 import { access, readdir } from 'node:fs/promises';
 import { mergeRecords, resolveRecord } from '../src/sync-merge.js';
@@ -47,13 +47,20 @@ test('delete/edit and divergent legacy snapshots surface conflicts', () => {
 });
 
 test('legacy scripts refuse standalone or external targets before a browser or API request', () => {
-  const script = new URL('../refined-ui-test.cjs', import.meta.url);
+  const script = browserRegressionPath('refined-ui-test.cjs');
   for (const origin of ['', 'https://example.invalid', 'http://127.0.0.1:4290/path']) {
-    const result = spawnSync(process.execPath, [fileURLToPath(script)], {
+    const result = spawnSync(process.execPath, [script], {
       env: { ...process.env, SIMPUL_TEST_ORIGIN: origin, SIMPUL_TEST_TOKEN: 'test' },
       encoding: 'utf8',
     });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /harness-owned test server is required/);
   }
+});
+
+
+test('registered browser regressions exist and use the isolated runner helper', async () => {
+  assert.equal(new Set(browserRegressions).size, browserRegressions.length);
+  await Promise.all(browserRegressions.map(name => access(browserRegressionPath(name))));
+  assert.throws(() => browserRegressionPath('../seed-demo.mjs'), /Unknown browser regression/);
 });
