@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node server/index.mjs",
     "android:sync": "npm run build && cap sync android",
-    "test": "node --test tests/unit.test.mjs tests/migration.test.mjs tests/record-sync-model.test.mjs tests/architecture.test.mjs tests/domain.test.mjs",
+    "test": "npm run typecheck:contracts && node --test tests/unit.test.mjs tests/migration.test.mjs tests/record-sync-model.test.mjs tests/architecture.test.mjs tests/domain.test.mjs",
     "test:ui": "node tests/run.mjs ui",
     "test:db": "node tests/run.mjs db",
     "test:legacy": "node tests/run.mjs legacy",
@@ -21,7 +21,8 @@
     "test:sync-browser": "node tests/run.mjs sync-browser",
     "test:sync-cutover": "node tests/run.mjs sync-cutover",
     "test:architecture": "node --test tests/architecture.test.mjs",
-    "test:domain": "node --test tests/domain.test.mjs"
+    "test:domain": "node --test tests/domain.test.mjs",
+    "typecheck:contracts": "tsc --project tsconfig.contracts.json"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",

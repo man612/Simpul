@@ -2,7 +2,12 @@ import { num } from './numbers.js';
 
 // Pure calculations. Units and legacy rounding/coercion are unchanged.
 // P2-05 owns future formula and validation improvements, not this refactor.
+/**
+ * @param {string} tool
+ * @param {{ ip: string, [key: string]: string | number | undefined }} values
+ */
 export function calculateTool(tool, values) {
+  /** @param {string} key */
   const n = key => num(values[key]);
   switch (tool) {
     case 'kabel': {
@@ -47,6 +52,7 @@ export function calculateTool(tool, values) {
       const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
       const network = (ip & mask) >>> 0;
       const broadcast = (network | ~mask) >>> 0;
+      /** @param {number} x */
       const show = x => [24, 16, 8, 0].map(s => (x >>> s) & 255).join('.');
       return {
         kind: tool, valid: true, prefix,
