@@ -47,6 +47,10 @@ function moduleReferences(path, code) {
 }
 
 function boundaryViolation(layer, specifier, file) {
+  // Vite resolves this exact existing IFC WASM asset to a URL, not a server module.
+  // Retain the tested asset location until a synthetic IFC fixture can verify package-export migration.
+  if (layer === 'src' && posix(relative(root, file)) === 'src/ifc-import.js'
+      && specifier === '../node_modules/web-ifc/web-ifc.wasm?url') return null;
   if (!specifier.startsWith('.')) {
     if (layer === 'shared') return 'shared contract imports external/runtime package';
     if (layer === 'src' && /^(?:node:|pg(?:\/|$)|fastify(?:\/|$)|@fastify\/|drizzle-orm\/node-postgres|sharp(?:\/|$))/.test(specifier)) {
@@ -84,6 +88,11 @@ test('module reference scanner sees imports, re-exports, literal dynamic imports
   assert.ok(boundaryViolation('server', '../src/x.js', server));
   assert.ok(boundaryViolation('server', '../scripts/x.mjs', server));
   assert.equal(boundaryViolation('src', '../shared/x.js', client), null);
+  const ifc = resolve(root, 'src', 'ifc-import.js');
+  const wasm = '../node_modules/web-ifc/web-ifc.wasm?url';
+  assert.equal(boundaryViolation('src', wasm, ifc), null);
+  assert.ok(boundaryViolation('src', wasm, client));
+  assert.ok(boundaryViolation('src', '../node_modules/pg/index.js', ifc));
 });
 
 test('client, server and shared contracts do not cross forbidden runtime boundaries', async () => {

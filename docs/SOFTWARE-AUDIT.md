@@ -33,3 +33,7 @@ The following public primary references or original design papers were checked 2
 
 ## Evidence limits and next decisions
 No complete dependency graph/cycle list, line coverage, full type-check, formatting/lint adoption, security threat model, real Android/120Hz, owner Windows Podman, database cutover or provider migration drill was run in this session. New architecture gate covers direct literal imports, not full transitive resolution. Post-merge prior code CI is green; final PR #6 results must be inspected separately. Need actual node/CI outputs for new architecture tests and any missing imports. Broader refactors should be based on characterization tests and P0-01 comparable measurements, not file-size rankings. Do not pick Firebase/Clerk/VPS/storage provider, introduce npm workspaces, or rewrite source until concrete need and approved task. See engineering roadmap for staged acceptance.
+
+
+### Boundary gate result
+Combined CI 47787622114 flagged `src/ifc-import.js` importing a dependency WASM asset via `?url`. This is a Vite URL import, not a server runtime dependency (https://vite.dev/guide/assets.html#explicit-url-imports). Keep the existing asset resolution until the missing synthetic IFC fixture can prove a replacement; allow only that exact import in that exact file, with negative tests. Other direct node_modules paths remain prohibited. No IFC behavior change or blanket exemption.
