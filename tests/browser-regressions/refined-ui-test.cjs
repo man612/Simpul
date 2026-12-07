@@ -1,4 +1,4 @@
-const { origin, verifyTestServer, launchBrowser } = require("./tests/legacy.cjs");
+const { origin, verifyTestServer, launchBrowser } = require("../legacy.cjs");
 const fs = require("fs"),
   assert = require("node:assert/strict");
 const url = origin,

@@ -1,6 +1,6 @@
 # Start here — Simpul continuity pack
 
-Updated 2026-12-03. Approved direction from the product owner following the deep product audit. This pack is a specification and operating contract, not a claim of implementation.
+Updated 2026-12-07. Approved direction from the product owner following the deep product audit. This pack is a specification and operating contract, not a claim of implementation.
 
 ## First 10 minutes
 Read root AGENTS.md, STATUS, ROADMAP, then the domain spec relevant to your task. Read HANDOFF for history. Inspect actual HEAD and code. Choose a task by ID, reproduce current behavior, state acceptance, implement/test, and update handoff. Never reconstruct the app from chat alone.
@@ -13,7 +13,11 @@ Read root AGENTS.md, STATUS, ROADMAP, then the domain spec relevant to your task
 | [ARCHITECTURE](ARCHITECTURE.md) | Storage, domain identity, sync, migration, Android, security |
 | [ENGINEERING](ENGINEERING.md) | Spatial model, topology, catalog, calculation and test semantics |
 | [RESEARCH-AUDIT](RESEARCH-AUDIT.md) | Historical code findings, references, confidence |
-| [ROADMAP](ROADMAP.md) | Ordered work packages, dependencies and acceptance |
+| [ROADMAP](ROADMAP.md) | Master work register, stable IDs, shared acceptance and evidence |
+| [Product roadmap](roadmaps/PRODUCT.md) | Product feature/workflow track; deferred during code maintenance |
+| [Software engineering roadmap](roadmaps/SOFTWARE-ENGINEERING.md) | Engineering epics and dependency-ordered maintenance tasks |
+| [SOFTWARE-ENGINEERING](SOFTWARE-ENGINEERING.md) | Code, architecture, portability and quality standards |
+| [SOFTWARE-AUDIT](SOFTWARE-AUDIT.md) | Current source observations, research and remaining uncertainty |
 | [DEVELOPMENT](DEVELOPMENT.md) | Cloud/local build and test instructions |
 | [HANDOFF](HANDOFF.md) | Append session evidence and next steps |
 | [PROJECT-HUB](PROJECT-HUB.md) | Project instructions, new chat and Codex prompts |

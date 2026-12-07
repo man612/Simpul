@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { planWorkspace, restoreWorkspace } from '../scripts/migration/workspace-plan.mjs';
+import { planWorkspace, restoreWorkspace } from '../server/migration/workspace-plan.mjs';
 import { migrationFixture } from './migration-fixture.mjs';
 
 if (process.argv.length !== 2) throw new Error('The rehearsal accepts only the built-in synthetic fixture.');

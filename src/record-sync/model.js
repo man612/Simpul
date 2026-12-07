@@ -1,6 +1,7 @@
 import { equal, mergeRecords } from '../sync-merge.js';
 
-export const batchLimit = 100;
+import { batchLimit } from '../../shared/contracts/record-sync.js';
+export { batchLimit };
 const list = record => record === null ? [] : [record];
 
 export function mergePending(pending, remote) {

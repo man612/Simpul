@@ -46,7 +46,7 @@ Documentation can link to equipment in another project through a shared physical
 
 ## Reversible staging format
 
-`scripts/migration/workspace-plan.mjs` plans and restores JSON in memory. The version 2 staging manifest contains original top-level metadata, ordered records, extracted file links, SHA-256-keyed blobs, and the canonical source digest. Version 2 here identifies the rehearsal format. UI backup remains version 1.
+`server/migration/workspace-plan.mjs` (originally `scripts/migration/workspace-plan.mjs`, relocated during ENG-24.1) plans and restores JSON in memory. The version 2 staging manifest contains original top-level metadata, ordered records, extracted file links, SHA-256-keyed blobs, and the canonical source digest. Version 2 here identifies the rehearsal format. UI backup remains version 1.
 
 The only extracted slots are `attachments[i].url`, floor `background`, and floor/device `modelGLB`. Reassemble each Base64 data URL with its original header and canonical encoded bytes. Preserve empty, external, malformed, percent-encoded and unsupported variants in place and report the unexpected nonempty values. Keep IFC-to-GLB and DXF-derived metadata on the floor. The original IFC or DXF can be recovered only when separately stored, for example as an attachment. Other binary-like or future fields remain opaque JSON, and URLs are never fetched.
 

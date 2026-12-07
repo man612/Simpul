@@ -18,7 +18,7 @@ Read this file, then [docs/START-HERE.md](docs/START-HERE.md), [docs/STATUS.md](
 ## Engineering workflow for every session
 1. Check branch/HEAD, git status, docs status and task IDs. Read relevant code and existing tests. Do not overwrite other work or use force push/reset/clean.
 2. Confirm behavior by inspecting source, reproducing or profiling. Decide smallest coherent vertical slice from roadmap, with explicit acceptance criteria and dependencies. Research primary docs and implementation for unfamiliar technical issues, record URLs/version and limitations.
-3. Keep UI, domain rules, repository/storage, platform adapters separate. Pure engineering functions and deterministic tests; no monolithic App or copy-pasted parallel design systems. Avoid gratuitous dependencies and refactors.
+3. Keep UI, domain rules, repository/storage, platform adapters separate. Pure engineering functions and deterministic tests; no monolithic App or copy-pasted parallel design systems. Avoid gratuitous dependencies and refactors. Read docs/SOFTWARE-ENGINEERING.md for boundary rules. Keep client/server/shared dependency boundaries enforced by `npm run test:architecture`; do not bypass this test. During the owner-prioritized maintenance phase, preserve all user-visible behavior and defer new product functionality.
 4. Implement real behavior end-to-end; verify error, empty, loading, offline and conflict states. Never replace working engineering with decorative mockups. Use existing assets, don't claim screenshot/prototype is running app.
 5. Run applicable checks in docs/DEVELOPMENT.md; build, unit/integration/interaction regression, viewport and accessibility checks, performance traces when relevant. Record actual commands, environment, failures and skips; don't claim Android/120 FPS without physical tests.
 6. Update docs/STATUS.md and relevant roadmap IDs, add a dated handoff entry in docs/HANDOFF.md. Record base SHA, commits/PR, changed files, migrations, tests, metrics, known blockers and next step. Keep baseline audit historical; update current status, not historical measurements.
@@ -31,7 +31,9 @@ Read this file, then [docs/START-HERE.md](docs/START-HERE.md), [docs/STATUS.md](
 - Data, offline, security and migration: docs/ARCHITECTURE.md
 - Engineering geometry, topology, calculators, evidence: docs/ENGINEERING.md
 - Research and code audit: docs/RESEARCH-AUDIT.md
-- Roadmap with task IDs and acceptance: docs/ROADMAP.md
+- Master roadmap, canonical task status and acceptance: docs/ROADMAP.md
+- Separate tracks: docs/roadmaps/PRODUCT.md and docs/roadmaps/SOFTWARE-ENGINEERING.md
+- Required software engineering standards and current audit: docs/SOFTWARE-ENGINEERING.md, docs/SOFTWARE-AUDIT.md
 - Build, testing, performance and Codex environment: docs/DEVELOPMENT.md
 - Current state and handoff: docs/STATUS.md, docs/HANDOFF.md
 - Copy-ready ChatGPT Project/Codex prompts: docs/PROJECT-HUB.md

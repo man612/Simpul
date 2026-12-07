@@ -1,9 +1,8 @@
-import { fingerprintJson, planWorkspace } from '../scripts/migration/workspace-plan.mjs';
+import { fingerprintJson, planWorkspace } from './migration/workspace-plan.mjs';
 import { restoreRecordFiles, separateRecordFiles, sha256, validateFileLinks } from './record-files.mjs';
-import { fileHashPattern } from '../src/record-sync/file-layout.js';
+import { batchLimit, fileHashPattern } from '../shared/contracts/record-sync.js';
 import { thumbnailFor } from './record-thumbnail.mjs';
 import { workspaceBodyLimit, workspaceRecordLimit } from './workspace-limits.mjs';
-import { batchLimit } from '../src/record-sync/model.js';
 
 const workspaceId = 'local';
 const maxCounter = 2147483647;

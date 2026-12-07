@@ -1,10 +1,10 @@
-import { kinds } from '../../src/model.js';
+import { legacyRecordKinds } from '../../shared/contracts/record-kinds.js';
 
 const contextFields = { projectId: ['project'], siteId: ['site'], floorId: ['floor'], roomId: ['room'] };
 const location = ['location', 'site'];
 const device = ['device'];
 
-export const legacyKinds = Object.keys(kinds);
+export const legacyKinds = [...legacyRecordKinds];
 const knownKinds = new Set(legacyKinds);
 
 // Only fields with concrete ID semantics in the legacy editor or context index are listed.

@@ -1,4 +1,4 @@
-import { isJsonObject, restoreRecordFiles, separateRecordFiles, sha256 } from '../../server/record-files.mjs';
+import { isJsonObject, restoreRecordFiles, separateRecordFiles, sha256 } from '../record-files.mjs';
 import { inspectRelationships } from './legacy-contract.mjs';
 
 function ordered(value) {

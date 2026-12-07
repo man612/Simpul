@@ -38,6 +38,12 @@ android/.idea/
 !/docs/RESEARCH-AUDIT.md
 !/docs/ROADMAP.md
 !/docs/DEVELOPMENT.md
+!/docs/SOFTWARE-ENGINEERING.md
+!/docs/SOFTWARE-AUDIT.md
+!/docs/roadmaps/
+/docs/roadmaps/*
+!/docs/roadmaps/PRODUCT.md
+!/docs/roadmaps/SOFTWARE-ENGINEERING.md
 !/docs/PERFORMANCE-BASELINE.md
 !/docs/PROJECT-HUB.md
 !/docs/UI-REFINEMENT.md

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { legacyKinds } from '../scripts/migration/legacy-contract.mjs';
-import { planWorkspace, restoreWorkspace } from '../scripts/migration/workspace-plan.mjs';
+import { legacyKinds } from '../server/migration/legacy-contract.mjs';
+import { planWorkspace, restoreWorkspace } from '../server/migration/workspace-plan.mjs';
 import { migrationFixture } from './migration-fixture.mjs';
 
 const note = (id, extra = {}) => ({ id, name: id, kind: 'note', ...extra });
