@@ -1,18 +1,35 @@
-# Delivery roadmap — approved direction, not completed work
+# Master delivery roadmap — shared execution register
+
+## Two development tracks
+
+- [Product development](roadmaps/PRODUCT.md): technician outcomes, workflows, interaction and field engineering. Feature work is deferred during the current software maintenance phase.
+- [Software engineering](roadmaps/SOFTWARE-ENGINEERING.md): repository, code quality, portability, security, correctness, tests, operations and long-term maintenance. Current priority.
+- [Software engineering standards](SOFTWARE-ENGINEERING.md) and [evidence audit](SOFTWARE-AUDIT.md): technical rules, staged refactor plan and research.
+
+The two track documents are planning views and epic IDs, not duplicate execution registers. This master retains all 27 original P0–P4 work package IDs, dependencies and acceptance requirements. Keep canonical implementation status/evidence here and in STATUS. New engineering-specific work uses stable ENG child IDs defined in the engineering track. Never mark an epic complete just because one child passed. No new features during the maintenance phase unless owner explicitly changes the priority.
 
 Status vocabulary: OPEN / IN PROGRESS / BLOCKED / VERIFIED (with actual tests/commit). Items without an explicit status are OPEN. Keep IDs stable, update status and evidence per session. Work in coherent end-to-end slices, not feature placeholders; plan full product but don't attempt a risky big-bang rewrite. P0 first unless owner explicitly prioritizes a task; note dependencies. Every item includes light/dark mobile/desktop states, accessibility, data migration/recovery where relevant, and regression checks per AGENTS.
 
-Three of 27 work packages have verified deliverables integrated into main via PR #5 (2026-12-07). The owner has prioritized repository structure and software maintainability before new features. P0-06 architecture cleanup is the current engineering focus; product scope and all existing task IDs remain unchanged. P0 has eight packages. P0-01 covers the test baseline and P0-02 covers the data contract and recovery rehearsal. P0-03 covers record sync, offline persistence, separate files and a reversible workspace switch verified on an isolated cluster. See [current status](STATUS.md).
+Three of 27 packages have verified deliverables integrated via PR #5 at `daead40a`. [Post-merge main CI](https://github.com/man612/Simpul/actions/runs/47785180614) passed. Verification has scope limits: it is not proof of every acceptance requirement, a live cutover, or physical device results. The complete original acceptance text for P0-01–03 is retained below rather than replaced by summaries.
+
+| Package | Evidence and remaining gates |
+|---|---|
+| P0-01 | VERIFIED DELIVERABLES: [PR #1](https://github.com/man612/Simpul/pull/1), Linux/Windows build/UI and Linux PostgreSQL; [measured baseline](PERFORMANCE-BASELINE.md). Field INP, React commit instrumentation, Windows Podman DB and physical GPU/Android measurements remain unverified. |
+| P0-02 | VERIFIED DELIVERABLES: [PR #2](https://github.com/man612/Simpul/pull/2), [migration ADR](decisions/P0-02-workspace-data-contract.md), synthetic round-trip. Live migration approval and local backup/restore still required. |
+| P0-03 | VERIFIED DELIVERABLES: [PR #5](https://github.com/man612/Simpul/pull/5), [sync and cutover](decisions/P0-03-record-sync-storage.md), isolated server/client/attachment/restart/rollback tests. No actual owner-data cutover. |
+| P0-06 | IN PROGRESS: [maintenance PR #6](https://github.com/man612/Simpul/pull/6). Browser-test layout, common record contracts, runtime boundaries and roadmap separation are initial slices; full performance/architecture acceptance is open. |
+
+See [current status](STATUS.md) for current limitations.
 
 ## P0 — reliability, performance, correct geometry, Android
 | ID | Scope / dependency | Acceptance |
 |---|---|---|
-| P0-01 | Portable test harness + baseline profiling | VERIFIED in PR [#1](https://github.com/man612/Simpul/pull/1). Linux/Windows build and browser suite, isolated PostgreSQL 17 integration on Linux, repeated production-build profiles with synthetic fixtures. [Commands](DEVELOPMENT.md) and [measured baseline](PERFORMANCE-BASELINE.md) document the metrics, environment and skips. Field INP, React commits, physical Android and GPU timings remain separate measurements. |
-| P0-02 | Data contract and migration ADR; before P0-03/P1-03 | VERIFIED in PR [#2](https://github.com/man612/Simpul/pull/2). [ADR and rehearsal](decisions/P0-02-workspace-data-contract.md) inventory 17 kinds, preserve IDs, unknown fields and bytes, and report unresolved relationships. A synthetic round-trip verifies deterministic recovery. The additive SQL migration and live cutover remain P0-03 work. |
-| P0-03 | Incremental server/local storage and sync (P0-02) | VERIFIED in [PR #5](https://github.com/man612/Simpul/pull/5). [Storage, offline client, and cutover](decisions/P0-03-record-sync-storage.md) verify per-record edits, file transfer and thumbnails, conflict and retry, browser restart, legacy-state reconciliation, single-writer enforcement, backup restore and rollback. Live deployment awaits the owner gate. |
+| P0-01 | Portable test harness + baseline profiling | npm ci/build on clean Linux and Windows; isolated synthetic DB; portable Playwright/browser paths, fail real errors; repeat cold/warm navigation, form, drag, sync, 2D/3D traces with fixture sizes; record baseline p50/p95/max, INP separately, long tasks, memory, render count; no production mutation. |
+| P0-02 | Data contract and migration ADR; before P0-03/P1-03 | inventory all 17 record kinds, relationships and binary fields; domain schema/provenance, deterministic migration/rollback, ID/unknown field preservation, no name merging, fixtures and validation; owner approval for live migration. |
+| P0-03 | Incremental server/local storage and sync (P0-02) | per-record read/write/version, atomic operations, durable outbox/delta cursor, replay/tombstones/conflicts, separate binary store/thumbnail, tested backups and restore; one record change does not upload full dataset; interrupted migration and reconnect tests. |
 | P0-04 | Durable drafts and explicit sync state (coordinate P0-03) | reopen draft after forced close/offline; saved locally vs synced vs conflict clearly visible; preserve inactive spec values, recover quota/network errors; no silent data loss. |
 | P0-05 | Correct scale and shared coordinate math | 30x10 / 10x30 floor physical ratio, background not distorted, known-distance calibration, legacy point preservation, route lengths test; uncalibrated data clearly flagged. |
-| P0-06 | Performance and architecture cleanup (P0-01 baseline) | IN PROGRESS — initial test layout cleanup proposed; CI verification pending. Profile actual bottlenecks; incremental 3D, label spatial index, virtual lists, memo/worker only justified, CSS and modules split by domain; repeat same traces, compare metrics incl tail stalls, no regression in motion/drag/asset fallback. |
+| P0-06 | Performance and architecture cleanup (P0-01 baseline) | profile actual bottlenecks; incremental 3D, label spatial index, virtual lists, memo/worker only justified, CSS and modules split by domain; repeat same traces, compare metrics incl tail stalls, no regression in motion/drag/asset fallback. |
 | P0-07 | Android offline-capable deployment (P0-03/08) | configurable secure endpoint + local SQLite adapter, APK build, offline restart/sync tested; physical 60/120Hz test with device details, not software-render claim. |
 | P0-08 | Security/recovery baseline (before any remote access) | threat model, secure auth/authorization if remote, TLS, schema/file validation, no secrets or data leaks, restore drill on isolated DB, no public localhost service. |
 

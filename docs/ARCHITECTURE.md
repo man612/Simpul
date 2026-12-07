@@ -1,7 +1,7 @@
 # Target architecture, data integrity and offline deployment
 
 ## Current vs target
-Current server/index.mjs uses one workspace row (id local, revision, data JSONB), GET/PUT full array; Fastify 25 MiB limit, duplicate IDs check. store.js persists snapshot in IndexedDB kv. workspace.js serializes commits and merges snapshots, retries conflicts; sync-merge.js canonical compares record fields. Attachments and GLB/denah embedded data URLs. This is working prototype, not target. Preserve existing conflict semantics and records. Profile before attributing all lag to storage.
+The default owner deployment remains the legacy whole-workspace path: `server/postgres-workspace.mjs` uses one JSONB row and `/api/workspace` reads/writes the array; `src/store.js` and `src/workspace.js` maintain the IndexedDB snapshot and optimistic conflicts. P0-01–03 are integrated at `daead40a` and tested on isolated PostgreSQL/Chromium. The staged per-record implementation lives in `server/record-sync*.mjs` and `src/record-sync/`, with a durable outbox, versioned records, bounded change feed, separate PostgreSQL bytea blobs/thumbnails and reversible operator cutover. See [the precise verified contract](decisions/P0-03-record-sync-storage.md). Normal deployment selects the server mode; it does not auto-activate the new schema. Production transition is not verified or authorized. Preserve both paths and the conflict/rollback semantics; do not equate per-record JSONB storage with the future relational domain model. Profile before attributing lag to storage.
 
 Target PostgreSQL relational core + flexible JSONB specs per record; local per-record IndexedDB web / SQLite Android (adapter, not replacing PostgreSQL); incremental sync; binary storage separated. Keep server API behind Fastify, no direct database credentials in client. Single user initially, designed to extend safely. Avoid big-bang rewrite.
 
@@ -25,3 +25,6 @@ Current Start-Simpul.ps1 publishes only 127.0.0.1:4290 on Windows; Capacitor web
 
 ## Code boundaries
 app navigation/providers; design-system tokens/components/motion/a11y (existing src/mobile preserved); features home/projects/locations/assets/records/inspections/maintenance/library/reports/tools; engineering plan2d/scene3d/topology/cabling/rack/wiring/calculators/measurements pure logic; data repositories/migrations/local-db/sync/validation; platform camera/files/scanner/haptics. Incrementally split context-ui, visual-workspace, visual-3d, form-logic. No refactor solely to move files. Keep domain validation in server and client shared rules where possible. Pure calculations tested without React; use typed contracts or gradual TypeScript/JSDoc. Avoid premature state framework rewrite; profile and isolate subscriptions.
+
+
+For source layout, provider-independent boundaries and executable quality rules, see [software engineering standards](SOFTWARE-ENGINEERING.md). This architecture document remains canonical for data semantics, migration, sync and platform constraints.

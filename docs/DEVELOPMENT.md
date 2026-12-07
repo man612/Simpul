@@ -70,3 +70,8 @@ See [Playwright browser management](https://playwright.dev/docs/browsers), [Podm
 
 ## Git / handoff
 Before work check latest main and status, choose task ID. Branch/PR from latest main, avoid concurrent edits to migration files, report conflicts. Review diff, test results and user-facing change. Commit, update STATUS and append HANDOFF; merge via authorized workflow, verify remote main SHA. If cloud creates branch/PR only, say main not merged. Owner can use local git fetch origin; git merge --ff-only origin/main on clean tracked main (preserve untracked files); never force pull. Rebuild local Podman for runtime changes after merge; documentation-only changes need no restart.
+
+
+## Source architecture checks
+
+`npm run test:architecture` is included in `npm test`. The first gate parses JS/JSX/TS/TSX/MJS/CJS using the existing TypeScript dependency and verifies direct literal imports across `src/`, `server/` and `shared/` plus cross-runtime record kinds and limits. It checks import/re-export/literal dynamic import/require, not computed imports, arbitrary alias resolution, full cycle detection, or full type checking. Keep shared code runtime-neutral. See [software engineering standards](SOFTWARE-ENGINEERING.md). No new npm dependency was added for this gate.

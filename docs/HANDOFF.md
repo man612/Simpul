@@ -1,5 +1,12 @@
 # Session handoff — append newest session entries
 
+## 2026-12-07 — software engineering foundation and roadmap split
+
+- Base main `daead40ac271c6f1fb36cd4c8d1a38e50ed8090f`; [main CI](https://github.com/man612/Simpul/actions/runs/47785180614) passed. Working on [PR #6](https://github.com/man612/Simpul/pull/6), no new product feature. First layout CI failed because an existing safety check still pointed at the old root script. Fixed in `df176785`; unit and build passed on Linux/Windows, full run not yet concluded when inspected. No assertions removed.
+- Commit `09c00568` extracts shared wire rules and legacy kinds, moves server migration helpers into server, and adds AST-based runtime boundary checks to npm test with the already installed TypeScript compiler. Data shapes, IDs/order, batch limit, hashing, API URLs, migration SQL, UI, dependencies and local deployment are intended unchanged. No live database changes. Fresh final-head CI required.
+- Docs: canonical ROADMAP acceptance restored from the original pack for P0-01/02/03, evidence kept separate. Product/software track documents, standards and source audit added; update reading map, allowlist, ARCHITECTURE and status. See SOFTWARE-AUDIT.md for concrete observations, external reference URLs and limits. Keep the original 27 IDs; do not claim all 24 engineering epics implemented.
+- Next: complete CI, merge reviewed maintenance PR, then small ENG-01.2/02.1/04/05/15 tasks. Do not start provider installation or product-feature work. No physical-device or Podman-owner tests or live migration were run in this session.
+
 ## 2026-12-07 — integrate foundations; begin repository maintenance
 
 - First cleanup CI [run 47785693536](https://github.com/man612/Simpul/actions/runs/47785693536) failed on Linux and Windows because the standalone-safety unit test still referenced the old root path. Fixed by centralizing the four regression names and paths in `tests/browser-regressions.mjs`, using that resolver in the runner and safety test, and adding a test for existing paths and rejected unknown names. No assertion weakened or tests skipped. New CI required before integration.
