@@ -1,0 +1,43 @@
+name: Simpul tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Build and browser tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - if: runner.os == 'Windows'
+        run: npx playwright install chromium
+      - run: npm run test:ui
+      - if: runner.os == 'Linux'
+        run: npm run test:db -- --engine=docker --browser
+      - if: runner.os == 'Linux'
+        run: npm run test:sync-db -- --engine=docker
+      - if: runner.os == 'Linux'
+        run: npm run build:record-sync-test && npm run test:sync-browser -- --engine=docker
+      - if: runner.os == 'Linux'
+        run: npm run test:sync-cutover -- --engine=docker
+      - if: runner.os == 'Linux'
+        run: npm run test:perf -- --samples=1

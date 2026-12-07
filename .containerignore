@@ -15,3 +15,5 @@ docs/
 *.key
 *.jks
 *.keystore
+
+test-results/

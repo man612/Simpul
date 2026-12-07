@@ -1,10 +1,11 @@
-import Fastify from 'fastify';import staticPlugin from '@fastify/static';import pg from 'pg';import {drizzle} from 'drizzle-orm/node-postgres';import {pgTable,text,integer,jsonb,timestamp} from 'drizzle-orm/pg-core';import {eq,and} from 'drizzle-orm';import path from 'node:path';import {fileURLToPath} from 'node:url';
-const pool=new pg.Pool({connectionString:process.env.DATABASE_URL});const db=drizzle(pool);const table=pgTable('workspace',{id:text('id').primaryKey(),revision:integer('revision').notNull(),data:jsonb('data').notNull(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull()});
-await pool.query("CREATE TABLE IF NOT EXISTS workspace (id text PRIMARY KEY,revision integer NOT NULL,data jsonb NOT NULL,updated_at timestamptz NOT NULL DEFAULT now())");
-await pool.query("INSERT INTO workspace(id,revision,data) VALUES('local',0,'[]') ON CONFLICT DO NOTHING");
-const app=Fastify({logger:true,bodyLimit:25*1024*1024});app.get('/api/health',async()=>{await pool.query('SELECT 1');return {ok:true,database:'postgresql'}});
-app.get('/api/workspace',async(req,reply)=>{const [row]=await db.select().from(table).where(eq(table.id,'local'));reply.header('Cache-Control','no-store');return row});
-app.put('/api/workspace',{schema:{body:{type:'object',required:['revision','data'],additionalProperties:false,properties:{revision:{type:'integer',minimum:0},data:{type:'array',maxItems:20000,items:{type:'object',required:['id','kind','name'],properties:{id:{type:'string'},kind:{type:'string'},name:{type:'string'}}}}}}}},async(req,reply)=>{const {revision,data}=req.body;if(new Set(data.map(x=>x.id)).size!==data.length)return reply.code(400).send({error:'duplicate id'});const [row]=await db.update(table).set({revision:revision+1,data,updatedAt:new Date()}).where(and(eq(table.id,'local'),eq(table.revision,revision))).returning();if(!row)return reply.code(409).send({error:'revision conflict'});reply.header('Cache-Control','no-store');return row});
-await app.register(staticPlugin,{root:path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist')});app.setNotFoundHandler((req,reply)=>req.url.startsWith('/api/')?reply.code(404).send({error:'not found'}):reply.sendFile('index.html'));await app.listen({host:'0.0.0.0',port:4290});
+import pg from 'pg';
+import { createApp } from './app.mjs';
+import { postgresRecordSync } from './record-sync.mjs';
+import { postgresWorkspace } from './postgres-workspace.mjs';
 
-
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const workspace = await postgresWorkspace(pool);
+const { rows: [schema] } = await pool.query("SELECT to_regclass('workspace_record_state') IS NOT NULL AS installed");
+const recordSync = schema.installed ? postgresRecordSync(pool) : undefined;
+const app = await createApp(workspace, { logger: true, recordSync });
+await app.listen({ host: '0.0.0.0', port: 4290 });

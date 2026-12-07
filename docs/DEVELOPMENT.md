@@ -6,11 +6,43 @@ Node 24 is used by Containerfile; npm lockfile authoritative. Scripts: npm ci --
 ## Windows owner environment
 F:\PROJECTS\Simpul. Use Podman CLI, not Docker Desktop. Start Podman machine if needed; podman build -t localhost/simpul:0.1 . ; powershell -ExecutionPolicy Bypass -File .\Start-Simpul.ps1. App http://127.0.0.1:4290, containers simpul-app and simpul-db, network simpul-net, volume simpul-db-data. Existing script generates local .env password if absent and replaces app container, not DB volume. Never remove volume or reset real data; no public port. Before deployment verify git status/HEAD and backup with recovery procedure if migration. Tag prior image for rollback. Do not commit generated dist, local logs, .env, backup or customer data.
 
-## Codex Cloud environment
-Select private man612/Simpul repository, latest main as base, connected GitHub access. Environment should use Node 24 (or compatible lockfile-supported version), setup command npm ci --no-audit --no-fund. Run npm run build first. Cloud has no F: drive, local Podman volume, Windows browser exe or physical Android by default. Don't invent access. If dependencies/network unavailable report actual errors. Cloud agent may use a provisioned PostgreSQL 17 service or isolated test container if supported; no production DB. Example with Podman when available: create unique disposable test container name and random password, loopback-only port, use DATABASE_URL pointing at it, npm start in test environment; seed synthetic fixtures only. If no Podman/Postgres, unit/build/DOM mock tests are still useful, clearly mark DB integration skipped. Do not substitute a different production database. Do not make external network requests from generated test fixtures.
+## Portable test commands
 
-## Existing tests and portability
-Root scripts include context-live-test.cjs, refined-ui-test.cjs, industrial-motion-test.cjs, engineering-test.cjs, scene-test.cjs, mount-ui-test.cjs, interaction-test.cjs, etc. Some assume Windows sibling repos' Playwright, Edge path and fixed :4290; inspect before running. Some write/remove synthetic fixtures against API. No npm test script or declared Playwright dependency at baseline. Never run fixture/cleanup scripts against production blindly. P0-01: add pinned test dependencies, isolated temp DB/fixture, configurable base URL/browser, portable runner, deterministic pure node tests and CI. Keep fixture IDs scoped, cleanup only owned synthetic data; no testing against private customer data. Existing scripts can be adapted rather than discarded.
+Run from the repository root on Node 24. The same npm commands work from Bash and PowerShell.
+
+```sh
+npm ci --no-audit --no-fund
+npm test
+npm run build
+npx playwright install chromium
+npm run test:ui
+```
+
+Use `npx playwright install --with-deps chromium` on Linux CI images that need Chromium's system dependencies. Playwright 1.65.2 and its Chromium revision are pinned through the npm lockfile. To use a compatible system Chromium when the pinned binary is unavailable, set `SIMPUL_CHROMIUM_EXECUTABLE` to its absolute path in the shell and record the browser version. A requested suite fails if the browser cannot launch. Record browser tests as skipped if the environment cannot supply one.
+
+- `npm test` runs Node tests for the catalog, fixtures, three-way merge, refusal of unsafe browser targets, and migration/recovery edge cases. `npm run test:migration` rehearses the [P0-02 workspace contract](decisions/P0-02-workspace-data-contract.md) against the built-in 17-kind synthetic fixture.
+- `npm run test:ui` exercises the production build and actual Fastify API with a fresh in-memory fixture for each legacy browser script. It verifies UI save, CCTV form validation, fallback and delivery for 64 assets, project and tools navigation, modal nesting and draft/discard, dark theme, reduced motion, drag and plan pan, wiring palette, batch ports and conflict resolution. The offline reload test blocks the API while serving the app shell, to exercise IndexedDB. PWA offline shell caching is outside that test.
+- `npm run test:legacy -- industrial-motion-test.cjs 390` runs a named root test against a runner-owned fixture. The default verified browser suite uses `refined-ui-test.cjs`, `industrial-motion-test.cjs`, `technical-test.cjs` and `palette-test.cjs`. Other root scripts are historical diagnostics with selector and fixture assumptions. IFC import skips until a repository-owned synthetic `tests/fixtures/example.ifc` exists. Legacy screenshots are ignored in `docs/`. Asset renders go into ignored `test-results/generated-assets/`.
+- [.github/workflows/test.yml](../.github/workflows/test.yml) runs install, unit, build and browser checks on Linux and Windows. Linux also runs PostgreSQL with browser save and a one-sample profile to smoke-test the scenarios.
+
+## Isolated PostgreSQL integration
+
+Run either command after the build. Start the Podman machine first on Windows if needed.
+
+```sh
+npm run test:db -- --engine=podman --browser
+npm run test:db -- --engine=docker --browser
+```
+
+The runner generates a unique container name, label and credentials, starts a digest-pinned PostgreSQL 17 image with a temporary filesystem for PGDATA, and binds to an engine-assigned `127.0.0.1` port. The Fastify listener has its own OS-assigned loopback port. The only connection is constructed from the new container's port and generated credentials. The runner expects revision zero and empty data before seeding. It ignores inherited `DATABASE_URL`, the project's `.env`, and existing DB names, networks, containers and volumes. Legacy scripts verify a per-run server token before performing actions. There is no external URL, database or fixture import option.
+
+Browser saves use the real app and PostgreSQL repository. The API checks invalid records, duplicate IDs, concurrent revision rejection, unknown field preservation and readback. A fresh PostgreSQL connection and repeated schema initialization verify persistence. The same check stages and reconstructs the serialized PostgreSQL workspace row in memory. Omit `--browser` for API-only verification with an explicit browser skip. If the engine or isolated database is unavailable, run the unit and in-memory browser suites and record PostgreSQL as skipped. A requested PostgreSQL run fails when provisioning or a test fails.
+
+The run removes only its own container. After an uncatchable interruption, use `podman ps -a --filter name=simpul-test-` or the equivalent Docker command to identify the exact leftover test container for that run before removing that ID. Keep `Start-Simpul.ps1`, the owner's volume `simpul-db-data` and the standalone `seed-demo.mjs --apply` command outside the test procedure.
+
+## Incremental record storage rehearsal
+
+Run `npm run test:sync-db -- --engine=docker` or replace the engine with `podman`. The runner uses a disposable PostgreSQL instance and a dedicated staging API. It seeds synthetic records, injects transaction failures, checks record parity and reconnect from a change cursor, then restores a PostgreSQL dump into a separate database in the same container and verifies another write. The Linux CI matrix runs the same suite. Run `npm run build:record-sync-test` and `npm run test:sync-browser -- --engine=docker` to verify the staged UI, offline PWA shell, durable outbox, lost-response replay and conflict resolution with persistent Chromium. The isolated runner supplies a temporary browser profile and database. After the normal build, run `npm run test:sync-cutover -- --engine=docker` to exercise separate file transfers and thumbnails, queued legacy browser changes, single-writer switching and rollback. These commands create their own test cluster. See [the staged API and storage contract](decisions/P0-03-record-sync-storage.md).
 
 ## Test matrix
 - Build, static imports, no missing assets (catalog key -> file -> HTTP image, load/failure fallback), unit functions and validation.
@@ -21,7 +53,20 @@ Root scripts include context-live-test.cjs, refined-ui-test.cjs, industrial-moti
 - Security/accessibility: actual contrast, target size, focus/drag alternatives, no secrets, auth/access scope for remote, validated imports and privacy.
 
 ## Performance method
-Use identical fixture, browser/device, version, viewport, network/cache, rendering mode and interaction sequence for comparisons; record cold/warm repeated samples (e.g. >=20 where practical), p50/p95/max and sample counts. Distinguish rAF interval, frame work, input latency/INP, React commit, long task and GPU metrics. Chrome Performance/React Profiler/WebView debugging; trace storage JSON parse/serialize, render/mount, image decode, layout, 3D build/draw/label work. 60Hz 16.67ms, 120Hz 8.33ms budgets; test physical refresh/thermal conditions. Target responsive immediate feedback, no visible jank; INP <=200ms p75 is web metric target, not frame FPS. A performance claim requires environment and evidence, compare tail latency too. Don't optimize by hiding controls or dropping functionality. Preserve reduced-motion and motion rules.
+
+```sh
+npm run test:perf -- --engine=docker --samples=20 --trace
+npm run test:perf -- --engine=podman --samples=20
+npm run test:perf -- --samples=20
+```
+
+With no engine, the profile uses the in-memory repository. Keep the backend fixed for comparisons. The fixture contains 1,170 existing synthetic demo records plus 5,000 deterministic notes. The report records the fixture count, size and hash. Each iteration creates a new Chromium context at 390×844, DPR 1, normal motion, and blocks service workers. It performs a fresh navigation and then reloads the same page with that context's HTTP cache and IndexedDB retained. Browser processes and OS caches may be warm. The fixed interaction sequence asserts that the UI or model actually changed. It covers projects and workspace navigation, editor and nested picker, drag, large list open/search/pagination, plan pan/zoom, scene creation/orbit/zoom/selection, and save through a successful workspace PUT. Each run discards one warmup. Optional `--trace` records the discarded warmup as a Chrome Performance trace, leaving measured iterations free of tracing.
+
+The runner saves raw samples and the summary in ignored `test-results/`. Use the same commit/build procedure, backend, fixture, browser, hardware, viewport, flags and sample count for comparison. Each sample measures the driver round trip to an asserted state and records frame gaps during the action plus a 400 ms settling window. The report includes nearest-rank p50/p95/max, sample counts, the distribution of each action's worst rAF gap, Long Tasks (≥50 ms), Event Timing interaction IDs (max duration per ID, minimum threshold 16 ms), CDP script/layout work, DOM nodes and JS heap snapshots. Scene samples include rebuild count, pins and draw calls/triangles reported by the viewer.
+
+Driver readiness includes Playwright waits, scripted pointer steps and the short-drag hold. rAF intervals reflect frame pacing in this browser. Event Timing is a local diagnostic, separate from field INP. Long Tasks and Event Timing are reported only when supported. JS heap excludes GPU memory. Production build React commit counts, hardware GPU timings, and physical Android/refresh-rate measurements require separate instrumentation or equipment. The profile uses SwiftShader for repeatable software WebGL. If WebGL2 is unavailable, it verifies the app fallback and explicitly skips 3D measurements. See [the recorded baseline](PERFORMANCE-BASELINE.md).
+
+See [Playwright browser management](https://playwright.dev/docs/browsers), [Podman create](https://docs.podman.io/en/latest/markdown/podman-create.1.html), [Chrome DevTools Performance](https://developer.chrome.com/docs/devtools/performance/), [Event Timing](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming), [INP](https://web.dev/articles/inp).
 
 ## Git / handoff
 Before work check latest main and status, choose task ID. Branch/PR from latest main, avoid concurrent edits to migration files, report conflicts. Review diff, test results and user-facing change. Commit, update STATUS and append HANDOFF; merge via authorized workflow, verify remote main SHA. If cloud creates branch/PR only, say main not merged. Owner can use local git fetch origin; git merge --ff-only origin/main on clean tracked main (preserve untracked files); never force pull. Rebuild local Podman for runtime changes after merge; documentation-only changes need no restart.
