@@ -1,5 +1,12 @@
 # Session handoff — append newest session entries
 
+## 2026-12-07 — integrate foundations; begin repository maintenance
+
+- Main advanced from `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b` to `daead40ac271c6f1fb36cd4c8d1a38e50ed8090f` via [PR #5](https://github.com/man612/Simpul/pull/5). Integrated all 11 commits (85 changed files) without squashing or losing history. GitHub tree `5e882247aeb2ce1bd6e5ec3735cd78021e406026` exactly matches the final tested head. [Prior CI](https://github.com/man612/Simpul/actions/runs/47231475201) passed Linux and Windows; PR #3's earlier PostgreSQL browser failure reported `net::ERR_NETWORK_CHANGED`. Fresh main CI was in progress when recorded.
+- PR #1 was automatically merged. PRs #2–#4 were closed as superseded only after their commit ancestry was verified; all five original branches are retained. No live migration, activation, deployment, database access or physical Android test.
+- Owner explicitly prioritizes software engineering cleanup over feature development. First P0-06 maintenance slice moves the four active browser regression scripts into `tests/browser-regressions/` with the existing shared helper and unchanged assertions. The runner resolves the same CLI names, preserving repository-root working directory and synthetic fixtures. Other historical diagnostics stay in place until individually audited. No product source or dependencies changed in this slice.
+- Proposed cleanup must pass Linux/Windows CI before merge. Next: inspect module coupling and path conventions, then plan small refactors based on actual code and measured baseline. Do not resume product-feature work without owner direction; retain existing P0-04 and other acceptance criteria.
+
 ## 2026-12-03 — P0-03 verification complete on the review stack
 
 - Main stayed at `1f541a0b4dddf54e99ab0143041d5b72ea8c3b6b`. This branch `codex/p0-03-complete` starts on offline outbox [PR #4](https://github.com/man612/Simpul/pull/4) at `6be0aa054dcc845059e694319dc953c2b7e79ee5`. Implementation `6bacf40435a128b44f097c5ec00e846b088869cd` is in [PR #5](https://github.com/man612/Simpul/pull/5).

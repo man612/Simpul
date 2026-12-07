@@ -16,7 +16,10 @@ const regression = ['refined-ui-test.cjs', 'industrial-motion-test.cjs', 'techni
 function legacy(script, server, scriptArgs = []) {
   console.log('Running', script, 'with', server.database);
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [script, ...scriptArgs], {
+    const scriptPath = regression.includes(script)
+      ? fileURLToPath(new URL('./browser-regressions/' + script, import.meta.url))
+      : script;
+    const child = spawn(process.execPath, [scriptPath, ...scriptArgs], {
       cwd: root,
       stdio: 'inherit',
       env: {
@@ -104,7 +107,7 @@ async function main() {
     const [script, ...scriptArgs] = args;
     const known = await readdir(root);
     assert.ok(/^[a-z-]+-(?:test|debug|debug-css)\.cjs$|^render-(?:context-)?assets\.cjs$/.test(script)
-      && known.includes(script), 'Choose an existing root test or diagnostic script');
+      && (regression.includes(script) || known.includes(script)), 'Choose an existing browser regression or root diagnostic script');
     const data = fixture(script === 'smoke-test.cjs' ? 'empty' : 'demo');
     await withTestApp(memoryWorkspace(), data, server => legacy(script, server, scriptArgs));
     return;
