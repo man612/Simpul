@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { browserRegressions, browserRegressionPath } from './browser-regressions.mjs';
+import { browserRegressions, browserRegressionPath, manualBrowserScripts, browserScriptPath, browserScriptFixture } from './browser-regressions.mjs';
 import { catalog } from '../src/equipment-catalog.js';
 import { access, readdir } from 'node:fs/promises';
 import { mergeRecords, resolveRecord } from '../src/sync-merge.js';
@@ -63,4 +63,30 @@ test('registered browser regressions exist and use the isolated runner helper', 
   assert.equal(new Set(browserRegressions).size, browserRegressions.length);
   await Promise.all(browserRegressions.map(name => access(browserRegressionPath(name))));
   assert.throws(() => browserRegressionPath('../seed-demo.mjs'), /Unknown browser regression/);
+});
+
+
+test('manual browser scripts have explicit safe names and preserve fixture selection', async () => {
+  const names = [...browserRegressions, ...manualBrowserScripts];
+  assert.equal(new Set(names).size, names.length);
+  assert.equal(manualBrowserScripts.length, 21);
+  await Promise.all(names.map(name => access(browserScriptPath(name))));
+  assert.deepEqual((await readdir(new URL('./manual/', import.meta.url))).sort(), [...manualBrowserScripts].sort());
+  assert.equal(browserScriptFixture('smoke-test.cjs'), 'empty');
+  assert.equal(browserScriptFixture('ifc-test.cjs'), 'demo');
+  for (const name of ['../seed-demo.mjs', 'align-motion.cjs', 'perf-audit.cjs', 'unregistered-test.cjs']) {
+    assert.throws(() => browserScriptPath(name), /Unknown browser script/);
+  }
+});
+
+test('every relocated manual browser script refuses an untrusted origin', () => {
+  for (const name of manualBrowserScripts) {
+    const result = spawnSync(process.execPath, [browserScriptPath(name)], {
+      env: { ...process.env, SIMPUL_TEST_ORIGIN: 'https://example.invalid', SIMPUL_TEST_TOKEN: 'test' },
+      encoding: 'utf8',
+      timeout: 15000,
+    });
+    assert.equal(result.status, 1, name);
+    assert.match(result.stderr, /harness-owned test server is required/, name);
+  }
 });
