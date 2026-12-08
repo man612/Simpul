@@ -215,8 +215,8 @@ function WorkspaceView({ workspace, notify, toast }) {
     } catch {}
   }
   const scope = React.useMemo(
-    () => data.filter((r) => !project || r.projectId === project),
-    [data, project],
+    () => project ? (idx.rows.get(project) || []) : data.slice(),
+    [idx, data, project],
   );
   function back() {
     if (closeTopOverlay()) return;
