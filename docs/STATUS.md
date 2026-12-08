@@ -114,6 +114,10 @@ PR #11 head `780ed003` passed [CI 47969565648 attempt 2](https://github.com/man6
 
 Master roadmap has 27 work packages: 3 with scoped verified deliverables (P0-01–03), 1 in progress (P0-06), 23 without recorded verified package status. 3/27 = 11.1% with verified deliverables; 24/27 = 88.9% not yet at that milestone. These are not fully complete packages; even P0-01–03 retain device/owner acceptance gates. P0 has 3/8 with scoped verified deliverables, 1 in progress, 4 open. Ordered engineering backlog has 18 child IDs (count ENG-11.1/14.1/19.1 separately): 6 scoped verified, 6 in progress including this unmerged ENG-06.1 slice, 6 open. Equal-weight bookkeeping with 0.5 for in-progress yields 50% for that maintenance backlog only; before this review 47.2%. This is a deliberately rough status proxy, not earned value, actual effort, calendar forecast, or percent of product implemented. Existing user-facing capabilities precede this roadmap. Do not count 24 engineering epics + 18 product epics as extra independent packages; they overlap master acceptance.
 
+### Review correction
+
+PR #12 first CI [47973133025](https://github.com/man612/Simpul/actions/runs/47973133025) failed on both Linux and Windows at npm test: extraction removed spaces between `function` and names in all eight declarations in queries.mjs. Corrected only those declarations, verified exact original query-body parity against main `5b3f06b6`, and syntax-parsed all changed JS modules in an isolated V8 harness (ESM statements removed and import.meta substituted). Full final-head CI still required; no test assertions relaxed.
+
 ## Next actionable work
 
 Check exact final review CI and post-merge main CI; investigate SW startup diagnostics if failure repeats. Continue ENG-06.1 orchestration boundaries and negative/transaction tests, scoped formatter/linter with real registry-backed lock, security/config threat model before auth-provider adapters, comparable performance traces. Keep physical Android, owner migration/cutover and product feature freeze explicit.

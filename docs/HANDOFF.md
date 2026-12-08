@@ -1,5 +1,9 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — PR #12 syntax correction
+
+PR #12 first CI [47973133025](https://github.com/man612/Simpul/actions/runs/47973133025) failed on both Linux and Windows at npm test: extraction removed spaces between `function` and names in all eight declarations in queries.mjs. Corrected only those declarations, verified exact original query-body parity against main `5b3f06b6`, and syntax-parsed all changed JS modules in an isolated V8 harness (ESM statements removed and import.meta substituted). Full final-head CI still required; no test assertions relaxed.
+
 ## 2026-12-08 — integrate PR #11; backend sync boundaries
 
 - PR #11 merged `780ed003` -> `5b3f06b6`; exact tested tree. [CI 47969565648 attempt 2](https://github.com/man612/Simpul/actions/runs/47969565648/attempts/2) passed 56/56 tests, 116 source modules/283 relative refs/zero literal cycles and full applicable Linux/Windows jobs. First Linux failure was SW controller timeout before offline test; retry passed unchanged, no causal diagnosis. Prior main CI 47968945280 passed.
