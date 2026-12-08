@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — integrate PR #7; separate record form domain
+
+- PR #7 merged from `32243c47` to `08a3f560`, exact tree parity verified. [CI 47797727498](https://github.com/man612/Simpul/actions/runs/47797727498): 34/34 tests; 90 modules, 220 relative references, zero local literal-import cycle groups, scoped strict checkJs, Linux/Windows build/UI, Linux DB/sync/cutover/perf. Main CI 47961744051 started; inspect its final result separately.
+- New branch `maintenance/p0-06-record-domain` from current main. `b0980913` extracts eight domain record modules and preserves old exports, context WeakMap identity, metadata and display labels; move UI icon mapping only into model. Add fixed synthetic fixture from old pure code (106 scenarios + 11 transitions), Node tests and zero-cycle gate. `131a9e79` formats three rule modules, without intended semantics change. Isolated JS execution of actual extracted modules matched all 117 fixture cases. Not a substitute for full Node/build/browser/database CI.
+- Source audit and primary refs recorded in SOFTWARE-AUDIT: React state/effects, TS incremental checks, ESLint/Prettier scopes, Three.js disposal, CSS cascade. Actual npm registry unavailable in local container (EAI_AGAIN); no lockfile or dependencies added. Do not claim lint installed. New code's full review CI pending; not merged. Update status and roadmap; no live data/deployment/physical-device tests. Next: complete CI, scoped formatter/lint, then measured visual/3D/CSS refactors. No product expansion.
+
 ## 2026-12-07 — integrate PR #6; isolate field logic and developer tooling
 
 - [PR #6](https://github.com/man612/Simpul/pull/6) merged from tested `a2cf36eb` to `0ec00217`, exact Git tree parity verified; [final PR CI](https://github.com/man612/Simpul/actions/runs/47788066032) and [post-merge main CI](https://github.com/man612/Simpul/actions/runs/47796260406) green. No live data or deployment touched.
