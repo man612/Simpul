@@ -72,3 +72,19 @@ Baseline main `08a3f560` is the exact tested PR #7 tree. PR CI 47797727498 passe
 | Scene support/batch modules already exist; scene batching intentionally excludes interactive/textured meshes. | Preserve existing boundaries; do not replace them with a giant new engine or apply batching indiscriminately. |
 
 Compare with P0-01 baseline on equivalent fixtures/build/device, reporting median and tail stalls, draw calls, triangles, scene rebuild counts and memory where available. Separate software Chromium data from physical Android. No performance improvement, full lint, device test, deployment, or live migration claimed here.
+
+
+## 2026-12-08 — visual boundaries and pin occupancy
+
+Verified PR #8 CI 47962820753: 39/39 tests, 98 modules and 238 relative references, zero local literal cycle groups; main `5a32c1d6` exact tested tree. Reviewed actual visual-workspace, visual-3d, scene support/batch/mesh, main import order, CSS and performance scenario sources. Primary references checked: [React state identity](https://react.dev/learn/preserving-and-resetting-state), [Three.js disposal](https://threejs.org/manual/pages/how-to-dispose-of-objects.html), [Three.js cleanup](https://threejs.org/manual/pages/cleanup.html), [Vite CSS import inlining](https://vite.dev/guide/features.html), [MDN cascade order](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction). Preserve React component positions and keys rather than moving state to a new framework; separate scene construction from effect lifetime while keeping epoch checks. Three.js resources can be shared: disposing a live shared resource or assuming nonzero renderer memory means a leak is incorrect. Existing disposal only collects geometry/material/map; detached generic models, other texture slots and full resource ownership remain to be audited.
+
+Implemented review slice `1095dbdd`: 8 feature view modules and pure plan helpers, existing scene build moved into dedicated function, existing resource traversal extracted. Do not claim scene rebuild reduction yet. Replace per-pin linear occupied.some scan with grid cell width 42: any Euclidean distance strictly below 42 implies the points are in the same or neighboring cells. Keep exact distance predicate, insertion/priority order, and forced selected pin behavior. Isolated execution of actual committed grid function against old linear rule:
+
+| Synthetic fixture | Old distance checks | Grid distance checks | Visible points | Mismatch |
+|---|---:|---:|---:|---:|
+| 2,500 deterministic dense candidates, 1 forced | 313064 | 4973 | 354 | 0 |
+| 900 sparse candidates | 404550 | 3078 | 900 | 0 |
+
+Counts are not a wall-clock benchmark: Map/key allocation overhead, projection, DOM updates, sorting and renderer cost remain. Add perf scenario diagnostic to compare real browser traces after CI. No 120 Hz or physical-device claim.
+
+Original style.css was split at existing top-level comment boundaries, into 10 ordered files. The concatenated source matches original 60,149 characters exactly (FNV variant b4d9ca2706e6a3d5). Vite documents CSS import inlining, but actual bundle output and computed style still require verification. Do not change cascade by introducing layers, dropping overrides or reordering. PostCSS tests validate top-level parse/import order and bootstrap import sequence. Existing Langkah/TREK source, assets, typography, other style sheets unchanged. Seven added test groups; CI pending, no deployment or data/schema changes. Formatter/linter remains pending (no new dependency). Continue real scene lifecycle/profile and scoped CSS regression, not arbitrary line-count targets.
