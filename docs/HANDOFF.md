@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — integrate PR #11; backend sync boundaries
+
+- PR #11 merged `780ed003` -> `5b3f06b6`; exact tested tree. [CI 47969565648 attempt 2](https://github.com/man612/Simpul/actions/runs/47969565648/attempts/2) passed 56/56 tests, 116 source modules/283 relative refs/zero literal cycles and full applicable Linux/Windows jobs. First Linux failure was SW controller timeout before offline test; retry passed unchanged, no causal diagnosis. Prior main CI 47968945280 passed.
+- `maintenance/p0-06-server-boundaries`: `5eb23895` extracts seven modules from sync repository/API, same SQL and transaction order, limits/error identity, write plan and validation. `606a074e` adds seven Node groups and timeout-only SW lifecycle/cache-count diagnostic preserving original failure. Actual extracted transaction/write-plan passed eight isolated fake-client cases; full runtime CI pending. No production schema/data/deploy, dependencies or providers changed.
+- Roadmap accounting in STATUS: 3/27 scoped verified packages, 24 not yet verified; 3/8 scoped P0, one active. 18 engineering child IDs: six scoped verified, six active including unmerged review, six open. Equal-weight half-credit proxy 50% for maintenance list only, not time/effort/product completion. Continue ENG-06.1, formatter/lint, security and physical tests; no new features.
+
 ## 2026-12-08 — integrate PR #10; workspace state and derived data
 
 - PR #10 merged from `0230a9a1` to `f155952d`; exact tree parity. [CI 47967574166](https://github.com/man612/Simpul/actions/runs/47967574166) 52/52 tests, 112 files/272 relative references, zero local literal cycles; all applicable Linux/Windows jobs. Main CI 47968945280 running at check.
