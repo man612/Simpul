@@ -1,160 +1,17 @@
 import { fingerprintJson, planWorkspace } from './migration/workspace-plan.mjs';
-import { restoreRecordFiles, separateRecordFiles, sha256, validateFileLinks } from './record-files.mjs';
-import { batchLimit, fileHashPattern } from '../shared/contracts/record-sync.js';
+import { sha256 } from './record-files.mjs';
+import { fileHashPattern } from '../shared/contracts/record-sync.js';
 import { thumbnailFor } from './record-thumbnail.mjs';
 import { workspaceBodyLimit, workspaceRecordLimit } from './workspace-limits.mjs';
+import { workspaceId, maxBatchSize, fileByteLimit, feedByteBudget } from './record-sync/limits.mjs';
+import { RecordSyncError } from './record-sync/errors.mjs';
+import { transaction } from './record-sync/transaction.mjs';
+import { stateFor, requireStaged, workspaceFor, allRecords, verifyFiles, storeBlobs, storeRecords, hydrate } from './record-sync/queries.mjs';
+import { operationInput, acknowledgement } from './record-sync/operation.mjs';
+import { planWrite } from './record-sync/plan-write.mjs';
 
-const workspaceId = 'local';
-const maxCounter = 2147483647;
-export const maxBatchSize = batchLimit;
-export const fileByteLimit = workspaceBodyLimit;
-const feedByteBudget = 4 * 1024 * 1024;
-
-export class RecordSyncError extends Error {
-  constructor(statusCode, code, detail = {}) {
-    super(code);
-    this.name = 'RecordSyncError';
-    this.statusCode = statusCode;
-    this.detail = { error: code, ...detail };
-  }
-}
-
-async function transaction(pool, run, begin = 'BEGIN') {
-  const client = await pool.connect();
-  let discard = false;
-  try {
-    await client.query(begin);
-    const result = await run(client);
-    await client.query('COMMIT');
-    return result;
-  } catch (error) {
-    try {
-      await client.query('ROLLBACK');
-    } catch {
-      discard = true;
-    }
-    throw error;
-  } finally {
-    client.release(discard);
-  }
-}
-
-async function stateFor(db, lock = false) {
-  const { rows: [state] } = await db.query(`
-    SELECT source_revision AS "sourceRevision", source_hash AS "sourceHash",
-           cursor, next_position AS "nextPosition", retired
-    FROM workspace_record_state WHERE workspace_id = $1
-    ${lock ? 'FOR UPDATE' : ''}
-  `, [workspaceId]);
-  return state;
-}
-
-function requireStaged(state) {
-  if (!state || state.retired) throw new RecordSyncError(409, 'workspace-not-staged');
-  return state;
-}
-
-async function workspaceFor(db, lock = false) {
-  const { rows: [workspace] } = await db.query(`
-    SELECT sync_authority AS mode, revision, sync_rollback_cursor AS "rollbackCursor",
-           sync_rollback_source AS "rollbackSource"
-    FROM workspace WHERE id = $1 ${lock ? 'FOR UPDATE' : ''}
-  `, [workspaceId]);
-  return workspace;
-}
-
-async function allRecords(db) {
-  const { rows } = await db.query(`
-    SELECT record_id AS id, version, position, payload AS record, files
-    FROM workspace_record WHERE workspace_id = $1 ORDER BY position
-  `, [workspaceId]);
-  return rows;
-}
-
-async function verifyFiles(db, blobs, entries) {
-  const hashes = [...new Set(entries.flatMap(entry => entry.files.map(file => file.hash)))];
-  const needed = hashes.filter(hash => !blobs.has(hash));
-  if (!needed.length) return;
-  const { rowCount } = await db.query(`
-    SELECT hash FROM workspace_record_blob
-    WHERE workspace_id = $1 AND hash = ANY($2::text[])
-  `, [workspaceId, needed]);
-  if (rowCount !== needed.length) throw new RecordSyncError(409, 'file-not-uploaded');
-}
-
-async function storeBlobs(db, blobs) {
-  if (!blobs.size) return;
-  await db.query(`
-    INSERT INTO workspace_record_blob (workspace_id, hash, bytes)
-    SELECT $1, hash, decode(base64, 'base64')
-    FROM jsonb_to_recordset($2::jsonb) AS input(hash text, base64 text)
-    ON CONFLICT (workspace_id, hash) DO NOTHING
-  `, [workspaceId, JSON.stringify([...blobs].map(([hash, base64]) => ({ hash, base64 })))]);
-}
-
-async function storeRecords(db, entries) {
-  if (!entries.length) return;
-  await db.query(`
-    INSERT INTO workspace_record (workspace_id, record_id, version, position, payload, files)
-    SELECT $1, id, version, position, record, files
-    FROM jsonb_to_recordset($2::jsonb) AS input(id text, version integer, position integer, record jsonb, files jsonb)
-    ON CONFLICT (workspace_id, record_id) DO UPDATE
-    SET version = EXCLUDED.version, payload = EXCLUDED.payload, files = EXCLUDED.files
-  `, [workspaceId, JSON.stringify(entries)]);
-}
-
-async function hydrate(db, entries) {
-  const hashes = [...new Set(entries.flatMap(entry => entry.files.map(file => file.hash)))];
-  const blobs = new Map();
-  if (hashes.length) {
-    const { rows } = await db.query(`
-      SELECT hash, bytes FROM workspace_record_blob
-      WHERE workspace_id = $1 AND hash = ANY($2::text[])
-    `, [workspaceId, hashes]);
-    for (const { hash, bytes } of rows) blobs.set(hash, bytes.toString('base64'));
-  }
-  const records = restoreRecordFiles(entries, blobs);
-  return entries.map(({ id, version, position }, index) => ({ id, version, position, record: records[index] }));
-}
-
-function operationInput(operation) {
-  const { operationId, changes } = operation ?? {};
-  if (typeof operationId !== 'string' || !operationId.trim() || operationId.length > 128
-      || !Array.isArray(changes) || !changes.length || changes.length > maxBatchSize) {
-    throw new RecordSyncError(400, 'invalid-operation');
-  }
-  const ids = new Set();
-  for (const change of changes) {
-    if (!change || typeof change !== 'object') throw new RecordSyncError(400, 'invalid-change');
-    const { id, expectedVersion, record } = change;
-    if (typeof id !== 'string' || !id.trim() || ids.has(id)
-        || (expectedVersion !== null && (!Number.isInteger(expectedVersion) || expectedVersion <= 0 || expectedVersion > maxCounter))
-        || (record === null ? expectedVersion === null : record?.id !== id
-          || typeof record.kind !== 'string' || !record.kind.trim() || typeof record.name !== 'string')) {
-      throw new RecordSyncError(400, 'invalid-change');
-    }
-    ids.add(id);
-  }
-  try {
-    const json = JSON.stringify(changes);
-    const requestBytes = Buffer.byteLength(json);
-    const requestHash = fingerprintJson(changes);
-    const blobs = new Map();
-    const prepared = changes.map(({ id, expectedVersion, record, files = [] }) => {
-      validateFileLinks(record, files);
-      const separated = record === null ? { record, files: [] } : separateRecordFiles(structuredClone(record), blobs);
-      return { id, expectedVersion, record: separated.record, files: [...files, ...separated.files] };
-    });
-    return { ids: [...ids], requestHash, requestBytes, blobs, prepared };
-  } catch {
-    throw new RecordSyncError(400, 'invalid-change');
-  }
-}
-
-const acknowledgement = (cursor, changes) => ({
-  cursor,
-  versions: changes.map(({ id, version }) => ({ id, version })),
-});
+// Keep existing repository and error exports stable for routes, scripts and tests.
+export { RecordSyncError, maxBatchSize, fileByteLimit };
 
 export function postgresRecordSync(pool, { rehearsal = false } = {}) {
   async function guard(db, lock = false) {
@@ -347,23 +204,7 @@ export function postgresRecordSync(pool, { rehearsal = false } = {}) {
         SELECT record_id AS id, version, position, payload IS NULL AS deleted
         FROM workspace_record WHERE workspace_id = $1 AND record_id = ANY($2::text[])
       `, [workspaceId, ids]);
-      const current = new Map(rows.map(row => [row.id, row]));
-      const conflicts = [];
-      for (const { id, expectedVersion, record } of prepared) {
-        const previous = current.get(id);
-        const version = previous?.version ?? null;
-        if (version !== expectedVersion || (record === null && previous?.deleted)) {
-          conflicts.push({ id, version, deleted: previous?.deleted ?? false });
-        }
-      }
-      if (conflicts.length) throw new RecordSyncError(409, 'record-version-conflict', { conflicts });
-
-      let nextPosition = state.nextPosition;
-      const entries = prepared.map(({ id, expectedVersion, record, files }) => ({
-        id, version: (expectedVersion ?? 0) + 1,
-        position: current.get(id)?.position ?? nextPosition++,
-        record, files,
-      }));
+      const { entries, nextPosition } = planWrite(rows, prepared, state);
       const cursor = state.cursor + 1;
       await verifyFiles(db, blobs, entries);
       await storeBlobs(db, blobs);
