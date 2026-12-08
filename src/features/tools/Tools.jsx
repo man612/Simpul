@@ -1,15 +1,9 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useLayoutEffect,
-  useMemo,
-  useCallback,
-} from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import * as I from "lucide-react";
 import { FormField } from "../../form-controls";
-import { fmt, money, num } from "../../model";
+import { calculateTool } from "../../domain/calculations.js";
+import { formatToolResult } from "./result-text.js";
 import { ToolGallery, ToolHeader } from "../../polished-ui";
 import { AnimatedText, ease } from "../../motion-system";
 import AnimatedHeight from "../../AnimatedHeight";
@@ -43,15 +37,9 @@ export default function Tools({ tool, setTool, onSave }) {
       change={(key, val) => setV((old) => ({ ...old, [key]: val }))}
     />
   );
-  let result = "",
-    input = null;
-  const n = (k) => num(v[k]);
+  const result = formatToolResult(calculateTool(tool, v));
+  let input = null;
   if (tool === "kabel") {
-    const total =
-        n("count") * (n("length") + n("slack")) * (1 + n("reserve") / 100),
-      boxes = n("roll") ? Math.ceil(total / n("roll")) : 0;
-    result =
-      fmt(total) + " m · " + boxes + " box · " + money(boxes * n("price"));
     input = (
       <>
         {field("count", "Jumlah titik")}
@@ -64,11 +52,6 @@ export default function Tools({ tool, setTool, onSave }) {
     );
   }
   if (tool === "cctv") {
-    result =
-      fmt((n("count") * n("bitrate") * 3600 * n("hours") * n("days")) / 8e6) +
-      " TB · " +
-      fmt(n("count") * n("bitrate")) +
-      " Mbps";
     input = (
       <>
         {field("count", "Kamera")}
@@ -79,7 +62,6 @@ export default function Tools({ tool, setTool, onSave }) {
     );
   }
   if (tool === "poe") {
-    result = fmt(n("count") * n("watts") * (1 + n("reserve") / 100)) + " W";
     input = (
       <>
         {field("count", "Perangkat")}
@@ -89,11 +71,6 @@ export default function Tools({ tool, setTool, onSave }) {
     );
   }
   if (tool === "ohm") {
-    result =
-      fmt(n("voltage") * n("current")) +
-      " W · " +
-      (n("current") ? fmt(n("voltage") / n("current")) : "—") +
-      " Ω";
     input = (
       <>
         {field("voltage", "Tegangan V")}
@@ -102,9 +79,6 @@ export default function Tools({ tool, setTool, onSave }) {
     );
   }
   if (tool === "ups") {
-    result = n("watts")
-      ? fmt((n("capacity") * 0.8) / n("watts")) + " jam (asumsi 80%)"
-      : "—";
     input = (
       <>
         {field("capacity", "Kapasitas Wh")}
@@ -113,13 +87,6 @@ export default function Tools({ tool, setTool, onSave }) {
     );
   }
   if (tool === "drop") {
-    result =
-      fmt(n("current") * n("resistance")) +
-      " V · " +
-      (n("voltage")
-        ? fmt(((n("current") * n("resistance")) / n("voltage")) * 100)
-        : "—") +
-      "%";
     input = (
       <>
         {field("voltage", "Tegangan sumber V")}
@@ -129,32 +96,6 @@ export default function Tools({ tool, setTool, onSave }) {
     );
   }
   if (tool === "subnet") {
-    const a = v.ip.split(".").map(Number),
-      p = Number(v.prefix);
-    if (
-      a.length === 4 &&
-      a.every((x) => Number.isInteger(x) && x >= 0 && x <= 255) &&
-      Number.isInteger(p) &&
-      p >= 0 &&
-      p <= 32
-    ) {
-      const ip = a.reduce((x, y) => ((x << 8) | y) >>> 0, 0),
-        mask = p === 0 ? 0 : (0xffffffff << (32 - p)) >>> 0,
-        net = (ip & mask) >>> 0,
-        bcast = (net | ~mask) >>> 0,
-        show = (x) => [24, 16, 8, 0].map((s) => (x >>> s) & 255).join(".");
-      result =
-        show(net) +
-        " /" +
-        p +
-        " · Mask " +
-        show(mask) +
-        " · Akhir " +
-        show(bcast) +
-        " · " +
-        fmt(2 ** (32 - p)) +
-        " alamat";
-    } else result = "IP/prefix tidak valid";
     input = (
       <>
         {field("ip", "IPv4")}

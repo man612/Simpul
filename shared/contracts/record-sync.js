@@ -5,7 +5,10 @@ export const batchLimit = 100;
 export const fileHashPattern = /^[a-f0-9]{64}$/;
 export const base64PrefixPattern = /^data:[^,]*;base64,$/i;
 
+/** @typedef {{ field: 'background' | 'modelGLB' } | { field: 'url', index: number }} FileSlot */
+/** @param {{ kind?: unknown, attachments?: unknown }} record @returns {FileSlot[]} */
 export function fileSlots(record) {
+  /** @type {FileSlot[]} */
   const slots = [];
   if (record.kind === 'floor') slots.push({ field: 'background' });
   if (record.kind === 'floor' || record.kind === 'device') slots.push({ field: 'modelGLB' });
@@ -17,6 +20,12 @@ export function fileSlots(record) {
   return slots;
 }
 
+/**
+ * Caller must obtain or validate the slot with fileSlots before indexing attachments.
+ * @param {{ kind?: unknown, attachments?: unknown }} record
+ * @param {number} [index]
+ * @returns {unknown}
+ */
 export function fileOwner(record, index) {
-  return index === undefined ? record : record.attachments[index];
+  return index === undefined ? record : (/** @type {unknown[]} */ (record.attachments))[index];
 }

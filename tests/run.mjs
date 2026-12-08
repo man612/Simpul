@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readdir } from 'node:fs/promises';
-import { browserRegressions as regression, browserRegressionPath } from './browser-regressions.mjs';
+import { browserRegressions as regression, browserScriptPath, browserScriptFixture } from './browser-regressions.mjs';
 import { fixture } from './fixtures.mjs';
 import { memoryWorkspace, startTestApp } from './runtime.mjs';
 import { testWorkspaceApi } from './api.mjs';
@@ -17,9 +16,7 @@ const [mode, ...args] = process.argv.slice(2);
 function legacy(script, server, scriptArgs = []) {
   console.log('Running', script, 'with', server.database);
   return new Promise((resolve, reject) => {
-    const scriptPath = regression.includes(script)
-      ? browserRegressionPath(script)
-      : script;
+    const scriptPath = browserScriptPath(script);
     const child = spawn(process.execPath, [scriptPath, ...scriptArgs], {
       cwd: root,
       stdio: 'inherit',
@@ -106,10 +103,7 @@ async function main() {
   }
   if (mode === 'legacy' && args.length) {
     const [script, ...scriptArgs] = args;
-    const known = await readdir(root);
-    assert.ok(/^[a-z-]+-(?:test|debug|debug-css)\.cjs$|^render-(?:context-)?assets\.cjs$/.test(script)
-      && (regression.includes(script) || known.includes(script)), 'Choose an existing browser regression or root diagnostic script');
-    const data = fixture(script === 'smoke-test.cjs' ? 'empty' : 'demo');
+    const data = fixture(browserScriptFixture(script));
     await withTestApp(memoryWorkspace(), data, server => legacy(script, server, scriptArgs));
     return;
   }

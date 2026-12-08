@@ -5,7 +5,7 @@ import {systems,kinds,fmt,money,kindLabel,sysLabel,num} from './model';
 import {ChipRail,AnimatedText,ease,spring} from './motion-system';
 import AnimatedSelect from './AnimatedSelect';
 import {selectionHaptic} from './native/haptics';
-import {exportFile} from './store';import {AssetArt} from './asset-art';import {assetKey} from './equipment-catalog';import {CameraPlanner,RouteEditor,RackElevation,coverage} from './engineering';import {WallInspector,ImportStudio} from './design-controls';import {uid} from './model';
+import {exportFile} from './store';import {AssetArt} from './asset-art';import {assetKey} from './equipment-catalog';import {CameraPlanner,RouteEditor,RackElevation} from './engineering';import {coverage} from './domain/geometry.js';import {WallInspector,ImportStudio} from './design-controls';import {uid} from './model';
 const Scene3D=lazy(()=>import('./visual-3d'));
 const color=s=>systems.find(x=>x[0]===s)?.[3]||'#737b85';
 const sysIcon=s=>systems.find(x=>x[0]===s)?.[2]||Box;

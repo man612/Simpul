@@ -1,5 +1,13 @@
 # Session handoff — append newest session entries
 
+## 2026-12-07 — integrate PR #6; isolate field logic and developer tooling
+
+- [PR #6](https://github.com/man612/Simpul/pull/6) merged from tested `a2cf36eb` to `0ec00217`, exact Git tree parity verified; [final PR CI](https://github.com/man612/Simpul/actions/runs/47788066032) and [post-merge main CI](https://github.com/man612/Simpul/actions/runs/47796260406) green. No live data or deployment touched.
+- Branch `maintenance/p0-06-domain-and-tooling`, base `0ec00217`. Commit `9cbb9ba4`: move 21 manual browser scripts into tests/manual, archive old source-rewriting align-motion as text, central explicit registry for 25 scripts, test path resolution and refusal of untrusted origins. Retain owner seed-demo and perf-audit compatibility wrapper. Keep old npm test:legacy script names and root cwd; manual scenarios not all executed.
+- Same commit extracts seven calculator computations and existing route-length/camera-coverage math from UI, preserving presentation and legacy behavior, with six domain test groups. No structured calculation persistence or formula correction yet. Expand architecture test to check pure-domain boundaries, resolve literal relative imports, diagnose cycle groups; no claim of full dependency graph.
+- Commit `242c0835` adds .editorconfig and strict scoped JavaScript contract checking via installed TypeScript, wired into npm test. No new packages/lockfile changes. Full lint, broader type migration and formatter remain future work. Final CI pending; review actual head before merge. Update status/roadmaps; no live schema, Android, owner Podman or provider migration tests.
+- Next: verify final CI and inspect dependency cycle report, then scoped formatter/lint, form validation and measured React/3D/CSS refactors. Do not start feature expansion until owner changes phase.
+
 ## 2026-12-07 — software engineering foundation and roadmap split
 
 - Base main `daead40ac271c6f1fb36cd4c8d1a38e50ed8090f`; [main CI](https://github.com/man612/Simpul/actions/runs/47785180614) passed. Working on [PR #6](https://github.com/man612/Simpul/pull/6), no new product feature. First layout CI failed because an existing safety check still pointed at the old root script. Fixed in `df176785`; unit and build passed on Linux/Windows, [full follow-up CI](https://github.com/man612/Simpul/actions/runs/47786121754) later passed. No assertions removed.

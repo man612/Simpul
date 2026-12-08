@@ -17,7 +17,7 @@ Three of 27 packages have verified deliverables integrated via PR #5 at `daead40
 | P0-01 | VERIFIED DELIVERABLES: [PR #1](https://github.com/man612/Simpul/pull/1), Linux/Windows build/UI and Linux PostgreSQL; [measured baseline](PERFORMANCE-BASELINE.md). Field INP, React commit instrumentation, Windows Podman DB and physical GPU/Android measurements remain unverified. |
 | P0-02 | VERIFIED DELIVERABLES: [PR #2](https://github.com/man612/Simpul/pull/2), [migration ADR](decisions/P0-02-workspace-data-contract.md), synthetic round-trip. Live migration approval and local backup/restore still required. |
 | P0-03 | VERIFIED DELIVERABLES: [PR #5](https://github.com/man612/Simpul/pull/5), [sync and cutover](decisions/P0-03-record-sync-storage.md), isolated server/client/attachment/restart/rollback tests. No actual owner-data cutover. |
-| P0-06 | IN PROGRESS: [maintenance PR #6](https://github.com/man612/Simpul/pull/6). Browser-test layout, common record contracts, runtime boundaries and roadmap separation are initial slices; full performance/architecture acceptance is open. |
+| P0-06 | IN PROGRESS: [PR #6](https://github.com/man612/Simpul/pull/6) integrated at `0ec00217`, [main CI passed](https://github.com/man612/Simpul/actions/runs/47796260406). Next review branch `maintenance/p0-06-domain-and-tooling` organizes manual scripts, extracts calculator/geometry rules and extends architecture/type checks. Full performance/architecture acceptance remains open. |
 
 See [current status](STATUS.md) for current limitations.
 

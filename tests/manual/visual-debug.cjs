@@ -1,2 +1,2 @@
-const { origin, verifyTestServer, launchBrowser } = require("./tests/legacy.cjs");
+const { origin, verifyTestServer, launchBrowser } = require("../legacy.cjs");
 const fs=require('fs');;(async()=>{await verifyTestServer();const b=await launchBrowser();const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log('PAGEERROR',e.stack));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text())});await p.goto(origin);await p.locator('.v-project').filter({hasText:'Klinik Arunika'}).first().click();await p.waitForTimeout(1500);console.log((await p.locator('body').innerText()).slice(0,3000));await p.screenshot({path:'docs/visual-debug.png'});await b.close()})().catch(console.error);

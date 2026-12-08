@@ -1,4 +1,4 @@
-const { origin, verifyTestServer, launchBrowser } = require("./tests/legacy.cjs");
+const { origin, verifyTestServer, launchBrowser } = require("../legacy.cjs");
 const fs=require('fs'),assert=require('node:assert/strict');const base=origin,sleep=ms=>new Promise(r=>setTimeout(r,ms));const get=async()=> (await fetch(base+'/api/workspace',{cache:'no-store'})).json();async function update(fn){for(let i=0;i<8;i++){const w=await get(),r=await fetch(base+'/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:w.revision,data:fn(w.data)})});if(r.status===409)continue;assert.ok(r.ok,await r.text());return}throw Error('revision conflict')}async function until(fn,msg){for(let i=0;i<100;i++){const result=await fn();if(result)return result;await sleep(250)}throw Error(msg)}
 const prefix='QA context '+Date.now(),lid=prefix+'-location',p1=prefix+'-project1',sid=prefix+'-site',fid=prefix+'-floor',did=prefix+'-device',task=prefix+'-task';
 (async()=>{await verifyTestServer();const browser=await launchBrowser();try{

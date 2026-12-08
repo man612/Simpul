@@ -1,4 +1,4 @@
-const { origin, verifyTestServer, launchBrowser } = require("./tests/legacy.cjs");
+const { origin, verifyTestServer, launchBrowser } = require("../legacy.cjs");
 const fs=require('fs'),assert=require('node:assert/strict');const base=origin,prefix='qa-polish-'+Date.now(),pid=prefix+'-p',sid=prefix+'-s',fid=prefix+'-f',a=prefix+'-a',b=prefix+'-b',cid=prefix+'-c',wid=prefix+'-w';
 async function get(){return(await fetch(base+'/api/workspace',{cache:'no-store'})).json()}async function update(fn){for(let i=0;i<8;i++){const w=await get(),r=await fetch(base+'/api/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision:w.revision,data:fn(w.data)})});if(r.status===409)continue;assert.ok(r.ok,await r.text());return}throw Error('QA conflict')}async function wait(fn,msg){for(let i=0;i<60;i++){if(await fn())return;await new Promise(r=>setTimeout(r,250))}throw Error(msg)}const find=async id=>(await get()).data.find(r=>r.id===id);
 const dxf='0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n30\n0\n11\n20\n21\n14\n31\n0\n0\nLINE\n8\n0\n10\n20\n20\n14\n30\n0\n11\n0\n21\n14\n31\n0\n0\nENDSEC\n0\nEOF\n';
