@@ -28,3 +28,7 @@ app navigation/providers; design-system tokens/components/motion/a11y (existing 
 
 
 For source layout, provider-independent boundaries and executable quality rules, see [software engineering standards](SOFTWARE-ENGINEERING.md). This architecture document remains canonical for data semantics, migration, sync and platform constraints.
+
+### Local runtime boundary
+
+Direct server configuration requires an explicit PostgreSQL URI and defaults to loopback; container bind is explicitly wildcard for the existing loopback host mapping. Runtime owns HTTP/pool shutdown. This reduces accidental direct exposure, not an authentication guarantee. Current single-user local authority, unchanged relative API and DB schema. See [ENG-17 threat model](decisions/ENG-17-local-security-threat-model.md) for release blockers and proposed identity boundary; no remote or multiuser mode is authorized.

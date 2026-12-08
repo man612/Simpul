@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — integrate PR #12; code quality and local server configuration
+
+- Corrected PR #12 `ff99a6e9` merged `e74ce920`; exact tree. [CI 47973667372](https://github.com/man612/Simpul/actions/runs/47973667372) 63/63 tests, 123 runtime files/302 relative references/zero cycles and full applicable Linux/Windows suites. Main CI 47975008604 in progress at check.
+- `maintenance/p0-08-config-quality`, `28f7b0e6`: native Node + TypeScript syntax gate before npm test; explicit PostgreSQL URL, loopback default for direct launch, explicit wildcard inside container to preserve existing host loopback mapping, validated port, owned pool/app shutdown. .containerignore DB/SQL exclusions. Six Node22 tests on exact copied source with stubbed imports/injected adapters passed; syntax script synthetic success and malformed export failure verified. Full CI/actual Podman startup pending; registry EAI_AGAIN still blocks formatter/linter. No live DB or deployment.
+- ENG-17.1 draft threat model and proposed identity adapter constraints; no authentication, authorization, provider selection, TLS or public access. Direct launch implicit pg env/wildcard compatibility change is intentional and documented. Keep original schema/authority. Review final head CI before merge.
+
 ## 2026-12-08 — PR #12 syntax correction
 
 PR #12 first CI [47973133025](https://github.com/man612/Simpul/actions/runs/47973133025) failed on both Linux and Windows at npm test: extraction removed spaces between `function` and names in all eight declarations in queries.mjs. Corrected only those declarations, verified exact original query-body parity against main `5b3f06b6`, and syntax-parsed all changed JS modules in an isolated V8 harness (ESM statements removed and import.meta substituted). Full final-head CI still required; no test assertions relaxed.
