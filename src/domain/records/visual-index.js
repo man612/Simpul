@@ -9,8 +9,6 @@ export function indexVisualScope(scope) {
   const roomsByFloor = new Map();
   const cablesByEndpoint = new Map();
   const alerts = [];
-  let cableEstimate = 0;
-  let expenseTotal = 0;
 
   function append(map, key, record) {
     if (!map.has(key)) map.set(key, []);
@@ -28,10 +26,6 @@ export function indexVisualScope(scope) {
       for (const id of new Set([record.from, record.to, record.portAId, record.portBId])) {
         append(cablesByEndpoint, id, record);
       }
-      // Keep the original addition order and legacy numeric coercion.
-      cableEstimate = cableEstimate + num(record.estimate) + num(record.slack);
-    } else if (record.kind === 'expense') {
-      expenseTotal += num(record.quantity) * num(record.price);
     }
   }
   const empty = [];
@@ -43,8 +37,15 @@ export function indexVisualScope(scope) {
     cables: byKind.get('cable') || empty,
     ports: byKind.get('port') || empty,
     alerts,
-    cableEstimate,
-    expenseTotal,
+    // Cost totals are only needed on the documents view; preserve lazy evaluation
+    // and the original numeric coercion and operation order.
+    get cableEstimate() {
+      return (byKind.get('cable') || empty).reduce((sum, record) => sum + num(record.estimate) + num(record.slack), 0);
+    },
+    get expenseTotal() {
+      return (byKind.get('expense') || empty).reduce((sum, record) => sum + num(record.quantity) * num(record.price), 0);
+    },
+    recordsOf: kind => byKind.get(kind) || empty,
     devicesAt: id => devicesByFloor.get(id) || empty,
     roomsAt: id => roomsByFloor.get(id) || empty,
     relatedTo: id => cablesByEndpoint.get(id) || empty,
