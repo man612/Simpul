@@ -89,9 +89,9 @@ Final PR #9 `d089e1d7` passed [CI 47965618058](https://github.com/man612/Simpul/
 
 ### Integration evidence
 
-PR #10 final head `0230a9a1` passed [CI 47967574166](https://github.com/man612/Simpul/actions/runs/47967574166): 52/52 tests, 112 runtime files, 272 resolved relative references, zero local literal cycles, Linux/Windows build/UI plus Linux DB/sync/cutover/perf. Integrated in main `f155952dfe0f085bf6999ec04413af060fae4f79`, exact tested tree parity verified. [Post-merge CI 47968945280](https://github.com/man612/Simpul/actions/runs/47968945280) running at check.
+PR #10 final head `0230a9a1` passed [CI 47967574166](https://github.com/man612/Simpul/actions/runs/47967574166): 52/52 tests, 112 runtime files, 272 resolved relative references, zero local literal cycles, Linux/Windows build/UI plus Linux DB/sync/cutover/perf. Integrated in main `f155952dfe0f085bf6999ec04413af060fae4f79`, exact tested tree parity verified. [Post-merge CI 47968945280](https://github.com/man612/Simpul/actions/runs/47968945280) passed.
 
-## New maintenance review — visual workspace state and derived indexes
+## Integrated maintenance — visual workspace state and derived indexes (PR #11)
 
 - Branch `maintenance/p0-06-workspace-state`, base main `f155952d`. Commit `2ff20303` extracts feature-local useVisualWorkspace hook, inspector component and pure project-scope index. Keep existing floor/view/layer/selection transitions, wall/room/place/create/save event paths, motion tree, UI labels and identity keys. Remove unused drag3d state; no new state library or persisted data. App uses existing context project rows instead of another full workspace filter.
 - Commit `f3448260` restricts document search to the existing category bucket; useMemo caches search, preserve old pagination reset and text matching. Cost totals remain lazy with identical numeric coercion/order. Extract topology's existing one-hop layout/selection into pure selector; map lookups replace repeated device finds, same selected-first behavior even outside layer, parallel links, unknown endpoints, source order and self-loops. This is not new routing or graph semantics.
@@ -99,9 +99,28 @@ PR #10 final head `0230a9a1` passed [CI 47967574166](https://github.com/man612/S
 - Review PR #10 performance log: one-sample software Chromium 390x844 driver durations open/orbit/zoom/select 1024.73/194.29/1718.49/471.86 ms; worst rAF gaps 283.4/16.73/766.6/116.6 ms. Orbit sample improved while zoom worsened compared with PR #9; cannot establish reliable performance trend from one sample per run. No claim of 120 Hz, reduced render counts or overall speed gain. Preserve immutable input contract.
 - No new packages, lockfile, schema, data, feature, visual asset or deployment changes. Formatter/linter and comparable multi-sample/physical-device profiling remain open. Review final head CI before merge.
 
+### Integration evidence
+
+PR #11 head `780ed003` passed [CI 47969565648 attempt 2](https://github.com/man612/Simpul/actions/runs/47969565648/attempts/2): 56/56 tests, 116 runtime source modules/283 resolved relative references/zero literal cycles; Linux/Windows build/UI and Linux DB/sync/offline/cutover/perf. First attempt failed waiting 15s for navigator.serviceWorker.controller in offline browser test, retry passed at identical SHA without changing timeout/assertions. Root cause unconfirmed; intermittent startup risk remains. Merged to main `5b3f06b649309c745eccda4a86a51053e5da4627` with exact tested tree parity.
+
+## New maintenance review — server sync boundaries (ENG-06.1)
+
+- Branch `maintenance/p0-06-server-boundaries`, base `5b3f06b6`, code `5eb23895`. Extract seven record-sync modules: errors, limits, transaction lifecycle, SQL queries, operation preparation/validation, pure write plan and HTTP operation schema. Existing repository exports and error identity remain compatible. Keep SQL text, lock order, transaction boundaries, replay hash, cursor/position allocation, version conflicts, binary handling, authority switches and schema unchanged. No new provider or data change.
+- `606a074e`: seven new Node test groups for commit/rollback/connection failure, discard on rollback failure, version/position plan, conflict ordering, input/attachment and request-hash preservation, Fastify injection contract. Independent execution of actual committed transaction and write-plan helpers with fake client passed eight cases; real Node/Fastify/PostgreSQL/Chromium CI pending. No claim all backend boundaries or runtime validation complete.
+- Record offline browser test still enforces original 15-second service worker controller gate. On failure, log secure context, registration lifecycle states and cache counts, then throw original failure. No user payloads, timeout extension, auto-retry or bypass; this is diagnostics, not a PWA fix.
+- No added dependencies, lockfile, schema, real data, deployment, UI or assets changes. Formatter/linter and security/auth portability remain open. CI must pass on exact final head.
+
+### Progress accounting (planning snapshot, not time estimate)
+
+Master roadmap has 27 work packages: 3 with scoped verified deliverables (P0-01–03), 1 in progress (P0-06), 23 without recorded verified package status. 3/27 = 11.1% with verified deliverables; 24/27 = 88.9% not yet at that milestone. These are not fully complete packages; even P0-01–03 retain device/owner acceptance gates. P0 has 3/8 with scoped verified deliverables, 1 in progress, 4 open. Ordered engineering backlog has 18 child IDs (count ENG-11.1/14.1/19.1 separately): 6 scoped verified, 6 in progress including this unmerged ENG-06.1 slice, 6 open. Equal-weight bookkeeping with 0.5 for in-progress yields 50% for that maintenance backlog only; before this review 47.2%. This is a deliberately rough status proxy, not earned value, actual effort, calendar forecast, or percent of product implemented. Existing user-facing capabilities precede this roadmap. Do not count 24 engineering epics + 18 product epics as extra independent packages; they overlap master acceptance.
+
+### Review correction
+
+PR #12 first CI [47973133025](https://github.com/man612/Simpul/actions/runs/47973133025) failed on both Linux and Windows at npm test: extraction removed spaces between `function` and names in all eight declarations in queries.mjs. Corrected only those declarations, verified exact original query-body parity against main `5b3f06b6`, and syntax-parsed all changed JS modules in an isolated V8 harness (ESM statements removed and import.meta substituted). Full final-head CI still required; no test assertions relaxed.
+
 ## Next actionable work
 
-Check exact review head CI and main CI. Continue scoped formatter/linter with a registry-backed lockfile, further context screen boundaries, measurable scene/React render profiling and CSS computed-style checks. Do not change product scope, storage authority or live data without owner approval.
+Check exact final review CI and post-merge main CI; investigate SW startup diagnostics if failure repeats. Continue ENG-06.1 orchestration boundaries and negative/transaction tests, scoped formatter/linter with real registry-backed lock, security/config threat model before auth-provider adapters, comparable performance traces. Keep physical Android, owner migration/cutover and product feature freeze explicit.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.
