@@ -140,6 +140,7 @@ export async function browserScenarios(page, origin, sample, webgl) {
       drawCalls: Number(el.dataset.drawCalls),
       triangles: Number(el.dataset.triangles),
       pins: el.querySelectorAll('.scene-pin').length,
+      pinCollisionChecks: Number(el.dataset.pinCollisionChecks),
     }));
     await sample('scene-open', async () => {
       await button('Model 3D').click();

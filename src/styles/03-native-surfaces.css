@@ -1,0 +1,35 @@
+/* Simpul native-feeling surfaces — scroll remains functional, chrome is hidden. */
+html,body,#root,*{scrollbar-width:none!important;-ms-overflow-style:none}
+*::-webkit-scrollbar,*::-webkit-scrollbar-track,*::-webkit-scrollbar-thumb,*::-webkit-scrollbar-corner{width:0!important;height:0!important;display:none!important;background:transparent!important}
+html,body{overflow-x:hidden;overscroll-behavior-x:none}
+body{max-width:100vw}
+input,textarea,select,button{-webkit-appearance:none;appearance:none;font-family:inherit}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+textarea{resize:none;min-height:96px}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{display:none}
+input[type=file][hidden]{display:none!important}
+input::file-selector-button{display:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline-offset:3px}
+.form-group{display:flex;flex-direction:column;gap:13px;padding:14px;border:1px solid var(--m-rowbr);border-radius:20px;background:var(--m-card)}
+.form-group h3{font-size:13px;font-weight:600;margin:0 0 2px;color:var(--m-ink)}
+.form-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field-help,.field-error{display:block;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.field-help{color:var(--m-muted)}
+.field-error,.form-error{color:var(--m-st-danger,#d6273b);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.form-error{padding:11px 13px;border-radius:13px;background:color-mix(in srgb,var(--m-st-danger,#d6273b) 8%,transparent)}
+.form-field.invalid .field,.form-field.invalid .animated-select-trigger,.field[aria-invalid=true]{border-color:var(--m-st-danger,#d6273b)}
+.form-hint{display:flex;align-items:flex-start;gap:8px;color:var(--m-muted);font-size:11px;line-height:1.55;padding:10px 11px;border:1px solid var(--m-rowbr);border-radius:14px;background:var(--m-inner)}
+.form-hint svg{flex:none;margin-top:1px;color:var(--m-st-info)}
+.numberfield{display:flex;gap:5px;align-items:center;border:1px solid var(--m-inbr);border-radius:15px;background:var(--m-inner);padding:4px;min-width:0;transition:border-color .18s,box-shadow .18s}
+.numberfield:focus-within{border-color:var(--m-st-info);box-shadow:0 0 0 3px color-mix(in srgb,var(--m-st-info) 15%,transparent)}
+.numberfield>.field{border:0;background:transparent;text-align:center;min-width:0;padding:8px 2px;flex:1;width:0;outline:none;box-shadow:none!important}
+.numberfield>button{width:34px;height:34px;border-radius:50%;background:var(--m-ic);display:grid;place-items:center;flex:none;color:var(--m-ink)}
+.sync-pill{position:relative;display:grid;place-items:center;border-radius:50%;height:36px;width:36px;color:var(--m-muted);flex:none}
+.sync-pill.warn{color:var(--m-st-danger)}.sync-dot{position:absolute;right:6px;top:5px;width:7px;height:7px;background:var(--m-st-danger);border-radius:50%}
+.conflict-list,.conflict-card{display:flex;flex-direction:column;gap:10px}
+.conflict-field{display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere;border-bottom:1px solid var(--m-rowbr);padding-bottom:8px}.conflict-field b{font-size:12px}.conflict-field small{font-size:11px}
+@media(max-width:350px){.form-group{padding:10px}.numberfield>button{width:29px;height:29px}.sync-pill{width:30px;height:30px}}
+.select-search{margin-top:12px}.ds-options .animated-select-option{min-height:48px}.numberfield input::placeholder{font-size:11px}.numberfield button{touch-action:manipulation}.app .header-right{gap:2px}.fieldlabel{line-height:1.4}
+.template-field,.wire-signals{display:flex;flex-direction:column;gap:10px}.wire-signals h3{font-size:12px;font-weight:600}.trace-path{gap:10px}.trace-step{display:flex;flex-direction:column;gap:5px}.trace-step>button{display:flex;align-items:center;gap:7px;text-align:left}.trace-step>button b{flex:1}.trace-end{display:flex;gap:7px;align-items:center;padding-left:12px;font-size:12px}.trace-end button{text-align:left;overflow-wrap:anywhere}.wire-signals .field{font-size:14px}.template-field .sectionhead{margin:0}
+

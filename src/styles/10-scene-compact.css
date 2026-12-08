@@ -1,0 +1,12 @@
+/* Compact viewer hierarchy and screen-space marker transitions. */
+.scene-pin{opacity:0;visibility:hidden;transition:opacity .15s var(--motion-ease),visibility 0s linear .15s}
+.scene-pin[data-shown=yes]{opacity:1;visibility:visible;transition:opacity .15s var(--motion-ease),visibility 0s}
+.scene-pin-face{width:29px;height:29px}.scene-pin-face .asset-art{width:25px!important;height:25px!important}.scene-pin.selected .scene-pin-face{box-shadow:0 0 0 3px color-mix(in srgb,var(--pin-color) 23%,transparent),0 3px 9px #253b4833}
+.scene-object-actions{width:100%;display:flex;gap:6px}.scene-object-actions .scene-action{flex:1;flex-direction:row;min-height:42px;font-size:11px}
+.scene-canvas,.scene-toolbar,.scene-selection,.scene-object-card,.v-workspace .v-viewport{scroll-margin-top:85px;scroll-margin-bottom:90px}
+.workspace-view-3d .v-stats{display:none}.workspace-view-3d .v-work-title{padding-top:3px}.workspace-view-3d .v-work-title h2{font-size:clamp(18px,2vw,24px)}
+@media(max-width:599px){.workspace-view-3d .v-work-title h2{font-size:17px;line-height:1.35}.workspace-view-3d .v-work-title p{font-size:11px}.workspace-view-3d .v-floor-row .animated-select-trigger{min-height:44px;padding-block:7px}.workspace-view-3d .v-floor-row .animated-select-label{font-size:10px}.workspace-view-3d .v-work-title{gap:6px}.workspace-view-3d .v-title-actions{gap:3px}.workspace-view-3d .v-title-actions>.v-icon{width:40px;height:40px}.workspace-view-3d .v-workspace{gap:10px}}
+@keyframes simpul-reveal{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}
+
+.scene-head-actions{display:flex;align-items:center;gap:5px;flex:none}.scene-expand{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--m-inner);border:1px solid var(--m-rowbr);color:var(--m-ink)}.scene-scale-bar{position:absolute;bottom:9px;left:10px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;color:#374e5d;background:#fdfefee8;padding:5px 8px 6px;border-radius:8px;font-family:'Geist Sans',Poppins,sans-serif;font-size:10px;pointer-events:none}.scene-scale-bar i{height:5px;min-width:1px;display:block;border:1px solid #485f6d;border-top:0;width:40px}
+@media(max-width:599px){.v-3d.scene-canvas{height:clamp(230px,calc((100vw - 56px) * .83),350px)}.v-immersive .v-3d.scene-canvas{height:clamp(285px,48dvh,480px)}.scene-expand{width:34px;height:34px}.scene-count{font-size:9px;padding:6px 7px}.scene-head h3{font-size:15px}.scene-scale-bar{font-size:9px}}

@@ -1,5 +1,12 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — integrate PR #8; visual workspace and scene boundaries
+
+- PR #8 merged from `43571677` to `5a32c1d6`; exact Git tree parity. [CI 47962820753](https://github.com/man612/Simpul/actions/runs/47962820753) passed 39/39 tests, 98 source files/238 literal relative references and zero cycle groups; Linux/Windows UI/build plus Linux DB/sync/cutover/perf. PR #7 main CI passed; PR #8 post-merge main CI 47964892241 running when recorded.
+- `1095dbdd` on `maintenance/p0-06-visual-boundaries` extracts 8 visual modules + pure legacy plan geometry, maintains compatibility facade, moves scene building and existing disposal helper out of visual-3d.jsx, uses 42px spatial grid for pin occupancy. JS comparison matched all 3,400 candidates (dense 2,500 and sparse 900), distance checks 313,064 -> 4,973 and 404,550 -> 3,078. No measured frame-rate claim. Existing 3D effect dependencies, engine/epoch stale checks and UI behavior intended unchanged. Resource ownership gaps still open.
+- Move original style.css into ten ordered contiguous sections. Exact original text reconstructed before commit, no cascade layers, new style or selector. Test order/PostCSS syntax, three Tailwind directives and main import order; actual bundle/browser appearance still needs CI. Seven new named test groups, perf sample includes pinCollisionChecks. No new dependency; ESLint/Prettier pending.
+- Review final CI before merge. Preserve 64 WebP assets, original data/geometry semantics, design identity. Next measured scene rebuild/disposal and state extraction, CSS visual regressions, scoped formatter/linter. No live deployment, owner DB or physical Android test.
+
 ## 2026-12-08 — integrate PR #7; separate record form domain
 
 - PR #7 merged from `32243c47` to `08a3f560`, exact tree parity verified. [CI 47797727498](https://github.com/man612/Simpul/actions/runs/47797727498): 34/34 tests; 90 modules, 220 relative references, zero local literal-import cycle groups, scoped strict checkJs, Linux/Windows build/UI, Linux DB/sync/cutover/perf. Main CI 47961744051 started; inspect its final result separately.
