@@ -1,0 +1,4 @@
+/* One document scroll owner. Do not create an inert nested body scroll container. */
+html{overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none;overscroll-behavior-y:auto}
+body{overflow:visible;overscroll-behavior:auto}
+

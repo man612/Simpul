@@ -1,0 +1,51 @@
+/* Langkah motion contract: one interaction owner per surface, finite animations only. */
+:root{--motion-fast:140ms;--motion-normal:220ms;--motion-layout:320ms;--motion-ease:cubic-bezier(.22,1,.36,1);--motion-press:cubic-bezier(.2,.75,.25,1)}
+.page-shell,.motion-page,.list-shell,.surface.list,.animated-text,.theme-icon{position:relative}
+.motion-page{width:100%;display:flex;flex-direction:column;gap:12px}
+.motion-page>.pagehead,.motion-page>.stats,.motion-page>.systems,.motion-page>.sectionhead,.motion-page>.quickgrid,.motion-page>.search,.motion-page>.surface,.motion-page>.list-shell{animation:simpul-reveal 280ms var(--motion-ease) both}
+.motion-page>:nth-child(2){animation-delay:22ms}.motion-page>:nth-child(3){animation-delay:42ms}.motion-page>:nth-child(4){animation-delay:60ms}.motion-page>:nth-child(5){animation-delay:75ms}.motion-page>:nth-child(6){animation-delay:90ms}
+@keyframes simpul-reveal{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+.m-root button,.m-root label.action,.m-root a[download]{transition:background-color var(--motion-normal) var(--motion-ease),color var(--motion-normal) var(--motion-ease),border-color var(--motion-normal) var(--motion-ease),opacity var(--motion-fast) ease,box-shadow var(--motion-normal) var(--motion-ease),scale var(--motion-fast) var(--motion-press);-webkit-tap-highlight-color:transparent}
+.m-root button:not([data-motion]):not(:disabled):active,.m-root label.action:active,.m-root a[download]:active{scale:.965}
+.m-root button[data-motion]:active{scale:1}
+.m-root button:disabled{opacity:.38;pointer-events:none}
+.m-root button:focus-visible,.m-root input:focus-visible,.m-root textarea:focus-visible{outline:2px solid #4a7ddb;outline-offset:2px}
+.m-root .field,.m-root .search,.m-root .animated-select-trigger,.m-root .surface,.m-root .inner,.m-root .glassbar,.m-root .dock,.m-root .tile-icon,.m-root .ds-sheet-header,.m-root .ds-sheet-footer{transition:background-color var(--motion-normal) var(--motion-ease),border-color var(--motion-normal) var(--motion-ease),color var(--motion-normal) var(--motion-ease),box-shadow var(--motion-normal) var(--motion-ease)}
+.m-root .field:focus,.m-root .search:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--m-st-info) 18%,transparent);border-color:var(--m-st-info)}
+.m-root .search input{transition:color var(--motion-normal) ease}
+.m-root .field::placeholder,.m-root .search input::placeholder{transition:opacity var(--motion-fast) ease}
+.m-root .field:focus::placeholder,.m-root .search input:focus::placeholder{opacity:.55}
+.m-root input[type=checkbox]{accent-color:var(--m-act);transition:scale var(--motion-fast) var(--motion-press),opacity var(--motion-fast) ease}
+.m-root input[type=checkbox]:active{scale:.84}
+.m-root .record{position:relative;transform-origin:center}
+.m-root .record>svg:last-child{transition:translate var(--motion-normal) var(--motion-ease),opacity var(--motion-normal) var(--motion-ease)}
+.m-root .record:active>svg:last-child{translate:3px 0;opacity:.65}
+.dock button{position:relative;isolation:isolate;background:transparent!important;scale:1!important;transition:color 200ms var(--motion-ease)}
+.dock button[aria-current]{background:transparent!important;color:var(--m-actfg)}
+.dock-pill{position:absolute;inset:0;border-radius:999px;background:var(--m-act);z-index:-1;pointer-events:none}
+.dock-icon{display:grid;place-items:center;position:relative;z-index:1}.dock small{position:relative;z-index:1;transition:color 200ms ease}
+.motion-rail{position:relative;isolation:isolate;scrollbar-width:none;min-height:40px;align-items:stretch}
+.motion-rail button{position:relative;z-index:1;flex:none;min-height:36px;background:transparent!important;scale:1!important}
+.motion-rail button[data-active=true]{color:var(--m-actfg)}
+.rail-pill{position:absolute;top:2px;bottom:2px;left:0;border-radius:999px;background:var(--m-act);pointer-events:none;z-index:0}
+.animated-text{display:inline-grid;max-width:100%;vertical-align:baseline;min-width:0}
+.animated-text>span{display:block;grid-area:1/1;min-width:0;overflow-wrap:anywhere}
+.count-text{font-variant-numeric:tabular-nums}
+.theme-icon{width:20px;height:20px;display:grid;place-items:center}
+.theme-icon>span{display:grid;grid-area:1/1;place-items:center}
+.m-root .calendargrid button,.m-root .maptoolbar button{transition:background-color 200ms var(--motion-ease),color 200ms var(--motion-ease),scale 140ms var(--motion-press)}
+.m-root .wire span{transition:background-color 200ms ease,border-color 200ms ease}
+.m-root .wirecolor{transition:background-color 180ms ease,scale 140ms var(--motion-press)}
+.m-root .wirestripe{transition:background-color 180ms ease,color 180ms ease}
+.m-root .mapwrap svg g circle{transition:cx 260ms var(--motion-ease),cy 260ms var(--motion-ease),r 180ms var(--motion-ease),fill 180ms ease,stroke 180ms ease}
+.m-root .mapwrap svg polyline{transition:stroke 180ms ease,stroke-width 180ms ease}
+.m-root .mapwrap svg{transition:width 260ms var(--motion-ease),min-width 260ms var(--motion-ease)}
+.m-root .toast{pointer-events:none}
+.m-root .ds-sheet-scroll{scrollbar-width:none}
+@media(hover:hover) and (pointer:fine){.m-root .system:hover,.m-root .quickgrid button:hover,.m-root .creategrid button:hover{background:var(--m-inner)}.m-root .record:hover{background:var(--m-ic);border-radius:12px}.m-root .action:not(:disabled):hover{filter:brightness(.96)}}
+@media(prefers-reduced-motion:reduce){.m-root *, .m-root *::before,.m-root *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.motion-page>*{animation:none!important}}
+.tool-content{display:flex;flex-direction:column;gap:12px}.tool-height{min-width:0}.m-root .checkrow,.m-root .ds-sheet-content>.record{position:relative}
+.motion-check{display:grid;place-items:center;width:24px;height:24px;flex:none;border:1.5px solid var(--m-checkbr);border-radius:8px;background:var(--m-inner);color:var(--m-actfg)}.motion-check.checked{background:var(--m-act);border-color:var(--m-act)}.motion-check span{display:grid;place-items:center}.ds-sheet-content>div{min-width:0}
+
+.wire-palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.palette-item{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px;border-radius:15px;border:1px solid var(--m-rowbr);background:var(--m-inner);text-align:left;font-size:12px}.palette-item.selected{border-color:var(--m-act)}.palette-swatch{width:30px;height:30px;display:grid;place-items:center;border:1px solid #9996;border-radius:50%;flex:none;color:#fff;text-shadow:0 1px 3px #000}.palette-swatch span{display:grid;place-items:center;background:#0007;border-radius:50%;padding:2px}.wire-track{position:relative;overflow:hidden;background:var(--m-ic)}.wire-track i{position:absolute;inset:0;border-radius:inherit}.ds-sheet-content{position:relative}.m-root .wirecolor{min-width:30px;min-height:30px}.m-root .wirestripe{min-width:30px;min-height:30px}
+
