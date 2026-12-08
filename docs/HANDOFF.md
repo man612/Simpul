@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — integrate PR #9; scene ownership and lifecycle
+
+- PR #9 merged from `d089e1d7` to `230fe7cc`; tree parity verified. [CI 47965618058](https://github.com/man612/Simpul/actions/runs/47965618058) 46/46 tests; 110 source files, 270 relative references, zero literal cycles, Linux/Windows build/UI, Linux DB/sync/cutover/perf. Main CI 47966905957 running at check.
+- New branch `maintenance/p0-06-scene-lifecycle`, `27a5c2dd`: renderer-owned shared generic template cache with prune/final disposal; retain all imported GLTF scene roots and dispose stale loads; direct material texture slots and skeletons included. Named frame scheduler and stale engine guards; conservative shallow scene-input comparison. Six new Node test groups, fake-resource/frame independent JS checks pass, real Three/browser CI pending. New perf counts and no-rebuild interaction assertions. Existing geometric and visual semantics retained.
+- Previous PR #9 SwiftShader one-sample scene-open/orbit/zoom/select max frame gaps 250/583.3/549.9/83.3ms; no physical FPS result. Complete real CI before merge. ImageBitmap ownership, complete GPU leak investigation, partial geometry updates, formatter/lint, physical Android still open. No owner data/deployment changes. Read SOFTWARE-AUDIT for source evidence and research.
+
 ## 2026-12-08 — integrate PR #8; visual workspace and scene boundaries
 
 - PR #8 merged from `43571677` to `5a32c1d6`; exact Git tree parity. [CI 47962820753](https://github.com/man612/Simpul/actions/runs/47962820753) passed 39/39 tests, 98 source files/238 literal relative references and zero cycle groups; Linux/Windows UI/build plus Linux DB/sync/cutover/perf. PR #7 main CI passed; PR #8 post-merge main CI 47964892241 running when recorded.

@@ -141,12 +141,16 @@ export async function browserScenarios(page, origin, sample, webgl) {
       triangles: Number(el.dataset.triangles),
       pins: el.querySelectorAll('.scene-pin').length,
       pinCollisionChecks: Number(el.dataset.pinCollisionChecks),
+      geometryCount: Number(el.dataset.geometryCount),
+      textureCount: Number(el.dataset.textureCount),
+      equipmentTemplates: Number(el.dataset.equipmentTemplates),
     }));
     await sample('scene-open', async () => {
       await button('Model 3D').click();
       await page.locator('.scene-canvas[data-draw-calls]:not([data-draw-calls="0"])').waitFor();
       return sceneStats();
     });
+    const initialBuilds = (await sceneStats()).sceneBuilds;
     await scene.scrollIntoViewIfNeeded();
     const pin = page.locator('.scene-pin[data-shown=yes]').first();
     const pinLabel = await pin.getAttribute('aria-label');
@@ -159,12 +163,14 @@ export async function browserScenarios(page, origin, sample, webgl) {
       { label: pinLabel, style: before });
       return sceneStats();
     });
+    assert.equal((await sceneStats()).sceneBuilds, initialBuilds, 'Camera/selection must not rebuild scene geometry');
     const zoomBefore = Number(await host.getAttribute('data-zoom'));
     await sample('scene-zoom', async () => {
       await zoomWheel(page, sx, sy);
       await page.waitForFunction(before => Number(document.querySelector('.scene-canvas')?.dataset.zoom) > before, zoomBefore);
       return sceneStats();
     });
+    assert.equal((await sceneStats()).sceneBuilds, initialBuilds, 'Camera/selection must not rebuild scene geometry');
     const select = button('Pilih perangkat 3D');
     await select.click();
     const picker = dialog('Pilih perangkat 3D');
@@ -173,6 +179,7 @@ export async function browserScenarios(page, origin, sample, webgl) {
       await page.locator('.scene-object-card').getByText(cameraName, { exact: true }).waitFor();
       return sceneStats();
     });
+    assert.equal((await sceneStats()).sceneBuilds, initialBuilds, 'Camera/selection must not rebuild scene geometry');
   } else {
     await button('Model 3D').click();
     await page.getByText('3D tidak tersedia di perangkat ini', { exact: true }).waitFor();
