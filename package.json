@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node server/index.mjs",
     "android:sync": "npm run build && cap sync android",
-    "test": "npm run typecheck:contracts && node --test tests/unit.test.mjs tests/migration.test.mjs tests/record-sync-model.test.mjs tests/architecture.test.mjs tests/domain.test.mjs tests/form-behavior.test.mjs tests/visual-domain.test.mjs tests/style-order.test.mjs tests/scene-lifecycle.test.mjs tests/visual-index.test.mjs",
+    "test": "npm run typecheck:contracts && node --test tests/unit.test.mjs tests/migration.test.mjs tests/record-sync-model.test.mjs tests/architecture.test.mjs tests/domain.test.mjs tests/form-behavior.test.mjs tests/visual-domain.test.mjs tests/style-order.test.mjs tests/scene-lifecycle.test.mjs tests/visual-index.test.mjs tests/server-sync-boundaries.test.mjs",
     "test:ui": "node tests/run.mjs ui",
     "test:db": "node tests/run.mjs db",
     "test:legacy": "node tests/run.mjs legacy",
@@ -26,7 +26,8 @@
     "test:forms": "node --test tests/form-behavior.test.mjs",
     "test:visual-domain": "node --test tests/visual-domain.test.mjs tests/style-order.test.mjs",
     "test:scene": "node --test tests/scene-lifecycle.test.mjs",
-    "test:visual-index": "node --test tests/visual-index.test.mjs"
+    "test:visual-index": "node --test tests/visual-index.test.mjs",
+    "test:server-sync": "node --test tests/server-sync-boundaries.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",

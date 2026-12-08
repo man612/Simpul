@@ -97,7 +97,27 @@ export async function testOfflineRecordSync(pool) {
 
     let page = await start();
     await (await detailFor(page, demo.name)).getByText(demo.notes, { exact: true }).waitFor();
-    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    try {
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    } catch (error) {
+      // Preserve the original failure/timeout; collect only synthetic test
+      // lifecycle state and cache counts, not cached payloads or user data.
+      const diagnostic = await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.getRegistration();
+        const cacheNames = await caches.keys();
+        return {
+          secureContext: window.isSecureContext,
+          controlled: Boolean(navigator.serviceWorker.controller),
+          installing: registration?.installing?.state ?? null,
+          waiting: registration?.waiting?.state ?? null,
+          active: registration?.active?.state ?? null,
+          cacheCount: cacheNames.length,
+          cachedRequests: await Promise.all(cacheNames.map(async name => (await (await caches.open(name)).keys()).length)),
+        };
+      }).catch(() => ({ unavailable: true }));
+      console.error('OFFLINE SHELL CONTROL TIMEOUT:', JSON.stringify(diagnostic));
+      throw error;
+    }
     await context.setOffline(true);
     await editNote(page, demo.name, 'Tersimpan ketika offline');
     assert.deepEqual((await serverEntry()).record, demo);
