@@ -76,9 +76,9 @@ The pre-P0-01 regression covered viewports 320x568, 390x844, 1280x900, asset fal
 
 ### Integration evidence
 
-Final PR #9 `d089e1d7` passed [CI 47965618058](https://github.com/man612/Simpul/actions/runs/47965618058): 46/46 tests, 110 runtime files, 270 resolved relative references, zero local literal cycles, Linux/Windows UI/build and Linux DB/sync/cutover/perf. Merged into main `230fe7ccd52f7bd2b3b5e1c7d65fc785338ea9e7`; exact tested tree verified. [Post-merge main CI 47966905957](https://github.com/man612/Simpul/actions/runs/47966905957) running at this session's check.
+Final PR #9 `d089e1d7` passed [CI 47965618058](https://github.com/man612/Simpul/actions/runs/47965618058): 46/46 tests, 110 runtime files, 270 resolved relative references, zero local literal cycles, Linux/Windows UI/build and Linux DB/sync/cutover/perf. Merged into main `230fe7ccd52f7bd2b3b5e1c7d65fc785338ea9e7`; exact tested tree verified. [Post-merge main CI 47966905957](https://github.com/man612/Simpul/actions/runs/47966905957) passed.
 
-## New maintenance review — scene resource ownership and frame lifetime
+## Integrated maintenance — scene resource ownership and frame lifetime (PR #10)
 
 - Branch `maintenance/p0-06-scene-lifecycle`, base `230fe7cc`, code commit `27a5c2dd`. Generic device model clones share geometry/materials. Old per-build cache lost its owner when all generic placeholders were removed by custom GLB replacements. Keep generic templates in a renderer-owned cache, reuse on rebuild, protect shared resources from premature disposal, prune unused keys after rebuild, release templates and scene resources once on teardown. Dispose direct material texture slots (including normal/roughness/metalness maps) and skeletons, track all loaded GLTF scenes, including alternatives; stale loads dispose their owned roots and cannot attach to replacement epochs.
 - Replace four independent frame handles with named coalescing scheduler. Cleanup invalidates old engine, closes scheduler, detaches listeners/observers, and releases owned resources. Late move callbacks cannot update a replaced engine; failed moves restore only the current group. Recreated controls respect current drag mode. No changes to gesture mappings, easing, camera fitting, artwork or model formats.
@@ -87,9 +87,21 @@ Final PR #9 `d089e1d7` passed [CI 47965618058](https://github.com/man612/Simpul/
 - Existing perf scenario now reports renderer geometry/texture counts and template count; asserts orbit/zoom/selection do not rebuild scene. These are resource counts, not GPU bytes. Previous PR #9 actual software Chromium 390×844 one-sample log: scene-open driver 1023.22ms, orbit 735.97ms, zoom 854.08ms, select 425.11ms; worst frame gaps respectively 250/583.3/549.9/83.3ms. Single sample, SwiftShader software renderer; substantial stalls remain. No claim of faster FPS.
 - Final CI required. No data/schema, feature, dependency, lockfile, design identity or deployment changes. CPU-side ImageBitmap ownership/close, arbitrary shader uniforms, complete renderer recovery and export concurrency remain open; no complete GPU leak guarantee.
 
+### Integration evidence
+
+PR #10 final head `0230a9a1` passed [CI 47967574166](https://github.com/man612/Simpul/actions/runs/47967574166): 52/52 tests, 112 runtime files, 272 resolved relative references, zero local literal cycles, Linux/Windows build/UI plus Linux DB/sync/cutover/perf. Integrated in main `f155952dfe0f085bf6999ec04413af060fae4f79`, exact tested tree parity verified. [Post-merge CI 47968945280](https://github.com/man612/Simpul/actions/runs/47968945280) running at check.
+
+## New maintenance review — visual workspace state and derived indexes
+
+- Branch `maintenance/p0-06-workspace-state`, base main `f155952d`. Commit `2ff20303` extracts feature-local useVisualWorkspace hook, inspector component and pure project-scope index. Keep existing floor/view/layer/selection transitions, wall/room/place/create/save event paths, motion tree, UI labels and identity keys. Remove unused drag3d state; no new state library or persisted data. App uses existing context project rows instead of another full workspace filter.
+- Commit `f3448260` restricts document search to the existing category bucket; useMemo caches search, preserve old pagination reset and text matching. Cost totals remain lazy with identical numeric coercion/order. Extract topology's existing one-hop layout/selection into pure selector; map lookups replace repeated device finds, same selected-first behavior even outside layer, parallel links, unknown endpoints, source order and self-loops. This is not new routing or graph semantics.
+- Commit `516845b4` adds four Node test groups: indexed values vs former filters/finds including duplicate IDs, unknown/unassigned records, repeated cable references and totals; existing context rows vs old project filter; 60 combinations of topology inputs; reference stability and replacement behavior on 6,170 synthetic records. Independently executed actual committed pure functions and cases in isolated JS harness; all four passed. Full Node/Vite/React/browser CI pending.
+- Review PR #10 performance log: one-sample software Chromium 390x844 driver durations open/orbit/zoom/select 1024.73/194.29/1718.49/471.86 ms; worst rAF gaps 283.4/16.73/766.6/116.6 ms. Orbit sample improved while zoom worsened compared with PR #9; cannot establish reliable performance trend from one sample per run. No claim of 120 Hz, reduced render counts or overall speed gain. Preserve immutable input contract.
+- No new packages, lockfile, schema, data, feature, visual asset or deployment changes. Formatter/linter and comparable multi-sample/physical-device profiling remain open. Review final head CI before merge.
+
 ## Next actionable work
 
-Verify final review CI and main CI. Review scene lifecycle/perf traces and real Android test; continue smaller state/inspector boundaries, measured partial geometry rebuilds and CSS computed-style verification. Complete ENG-02.1 real formatter/lint using a registry-backed lockfile. Preserve feature freeze, user data and owner cutover gate.
+Check exact review head CI and main CI. Continue scoped formatter/linter with a registry-backed lockfile, further context screen boundaries, measurable scene/React render profiling and CSS computed-style checks. Do not change product scope, storage authority or live data without owner approval.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.
