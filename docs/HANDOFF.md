@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-08 — integrate PR #10; workspace state and derived data
+
+- PR #10 merged from `0230a9a1` to `f155952d`; exact tree parity. [CI 47967574166](https://github.com/man612/Simpul/actions/runs/47967574166) 52/52 tests, 112 files/272 relative references, zero local literal cycles; all applicable Linux/Windows jobs. Main CI 47968945280 running at check.
+- New review branch `maintenance/p0-06-workspace-state`: `2ff20303` splits interaction hook, inspector and pure scope index, reuses existing context rows in App. `f3448260` category-specific document search and pure topology selector; old labels, transitions, order, lazy totals and graph semantics retained. `516845b4` four regression groups, including 60 topology combinations and 6,170 synthetic records. Actual pure JS functions and test cases passed isolated harness (not Node/browser CI). Full CI required before merge.
+- PR #10 one-sample SwiftShader orbit max gap 16.73ms versus previous 583.3ms, but zoom max gap 766.6ms versus 549.9ms. No reliable performance conclusion from these isolated samples. Continue formatter/lint, measured React/3D work and physical verification. No data/schema/deployment, feature or dependency changes.
+
 ## 2026-12-08 — integrate PR #9; scene ownership and lifecycle
 
 - PR #9 merged from `d089e1d7` to `230fe7cc`; tree parity verified. [CI 47965618058](https://github.com/man612/Simpul/actions/runs/47965618058) 46/46 tests; 110 source files, 270 relative references, zero literal cycles, Linux/Windows build/UI, Linux DB/sync/cutover/perf. Main CI 47966905957 running at check.
