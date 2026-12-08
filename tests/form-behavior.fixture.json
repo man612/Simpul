@@ -1,0 +1,1772 @@
+{
+  "baseline": "08a3f5600df4d645d1101abc2831a110d15a1efc",
+  "algorithm": "FNV-1a variant 64-bit over JSON code points (regression fingerprint, not security)",
+  "data": [
+    {
+      "id": "loc",
+      "kind": "location",
+      "name": "Klinik sintetis"
+    },
+    {
+      "id": "other-loc",
+      "kind": "location",
+      "name": "Klinik berbeda"
+    },
+    {
+      "id": "p1",
+      "kind": "project",
+      "name": "Proyek 1",
+      "locationId": "loc"
+    },
+    {
+      "id": "p2",
+      "kind": "project",
+      "name": "Proyek 2",
+      "locationId": "loc"
+    },
+    {
+      "id": "p3",
+      "kind": "project",
+      "name": "Proyek 3",
+      "locationId": "other-loc"
+    },
+    {
+      "id": "s1",
+      "kind": "site",
+      "name": "Gedung 1",
+      "projectId": "p1",
+      "locationId": "loc"
+    },
+    {
+      "id": "s2",
+      "kind": "site",
+      "name": "Gedung 2",
+      "projectId": "p2",
+      "locationId": "loc"
+    },
+    {
+      "id": "s3",
+      "kind": "site",
+      "name": "Gedung 3",
+      "projectId": "p3",
+      "locationId": "other-loc"
+    },
+    {
+      "id": "f1",
+      "kind": "floor",
+      "name": "Lantai 1",
+      "projectId": "p1",
+      "siteId": "s1",
+      "width": 30,
+      "height": 10
+    },
+    {
+      "id": "f2",
+      "kind": "floor",
+      "name": "Lantai 2",
+      "projectId": "p2",
+      "siteId": "s2",
+      "width": 10,
+      "height": 30
+    },
+    {
+      "id": "f3",
+      "kind": "floor",
+      "name": "Lantai lain",
+      "projectId": "p3",
+      "siteId": "s3",
+      "width": 10,
+      "height": 10
+    },
+    {
+      "id": "r1",
+      "kind": "room",
+      "name": "Ruang 1",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "r2",
+      "kind": "room",
+      "name": "Ruang 2",
+      "projectId": "p2",
+      "floorId": "f2"
+    },
+    {
+      "id": "cam",
+      "kind": "device",
+      "name": "Kamera",
+      "projectId": "p1",
+      "siteId": "s1",
+      "floorId": "f1",
+      "roomId": "r1",
+      "system": "cctv",
+      "role": "Kamera",
+      "ip": "192.168.1.2"
+    },
+    {
+      "id": "nvr",
+      "kind": "device",
+      "name": "nvr",
+      "system": "cctv",
+      "role": "NVR / DVR",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "sw",
+      "kind": "device",
+      "name": "sw",
+      "system": "lan",
+      "role": "Switch",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "shared",
+      "kind": "device",
+      "name": "shared",
+      "system": "lan",
+      "role": "Switch",
+      "projectId": "p2",
+      "floorId": "f2"
+    },
+    {
+      "id": "foreign",
+      "kind": "device",
+      "name": "foreign",
+      "system": "lan",
+      "role": "Switch",
+      "projectId": "p3",
+      "floorId": "f3"
+    },
+    {
+      "id": "panel",
+      "kind": "device",
+      "name": "panel",
+      "system": "fire",
+      "role": "Panel kontrol",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "station",
+      "kind": "device",
+      "name": "station",
+      "system": "nurse",
+      "role": "Master station",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "pabx",
+      "kind": "device",
+      "name": "pabx",
+      "system": "pabx",
+      "role": "Unit PABX",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "controller",
+      "kind": "device",
+      "name": "controller",
+      "system": "access",
+      "role": "Controller",
+      "projectId": "p1",
+      "floorId": "f1"
+    },
+    {
+      "id": "pa",
+      "kind": "port",
+      "name": "pa",
+      "projectId": "p1",
+      "deviceId": "cam",
+      "number": "1",
+      "portRole": "Interface aktif"
+    },
+    {
+      "id": "pb",
+      "kind": "port",
+      "name": "pb",
+      "projectId": "p1",
+      "deviceId": "sw",
+      "number": "1",
+      "portRole": "Pass-through / penghubung"
+    },
+    {
+      "id": "pc",
+      "kind": "port",
+      "name": "pc",
+      "projectId": "p1",
+      "deviceId": "sw",
+      "number": "2",
+      "portRole": "Pass-through / penghubung"
+    },
+    {
+      "id": "pd",
+      "kind": "port",
+      "name": "pd",
+      "projectId": "p1",
+      "deviceId": "cam",
+      "number": "2",
+      "portRole": "Pass-through / penghubung"
+    },
+    {
+      "id": "c1",
+      "kind": "cable",
+      "name": "Kabel 1",
+      "projectId": "p1",
+      "from": "cam",
+      "to": "sw",
+      "portAId": "pa",
+      "portBId": "pb",
+      "cableType": "Cat6"
+    },
+    {
+      "id": "w1",
+      "kind": "wiring",
+      "name": "Wiring 1",
+      "projectId": "p1"
+    },
+    {
+      "id": "t1",
+      "kind": "template",
+      "name": "Template global",
+      "system": "cctv",
+      "fields": "A, B, A",
+      "fieldDefs": [
+        {
+          "id": "type1",
+          "label": "Kelas",
+          "type": "select",
+          "choices": "X, Y",
+          "help": "Pilih kelas"
+        },
+        {
+          "id": "type2",
+          "label": "Catatan khusus",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "kind": "template",
+      "name": "Template proyek",
+      "projectId": "p1",
+      "system": "cctv",
+      "fields": "C"
+    },
+    {
+      "id": "t3",
+      "kind": "template",
+      "name": "Template proyek lain",
+      "projectId": "p2",
+      "system": "cctv",
+      "fields": "Tidak muncul"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "kind:location",
+      "record": {
+        "id": "draft",
+        "kind": "location",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "e7e045b8d957b869"
+    },
+    {
+      "name": "kind:project",
+      "record": {
+        "id": "draft",
+        "kind": "project",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "0e4f11d396dcf04c"
+    },
+    {
+      "name": "kind:site",
+      "record": {
+        "id": "draft",
+        "kind": "site",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "efc110bec1291072"
+    },
+    {
+      "name": "kind:floor",
+      "record": {
+        "id": "draft",
+        "kind": "floor",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "d4bd844c12a5e2a3"
+    },
+    {
+      "name": "kind:room",
+      "record": {
+        "id": "draft",
+        "kind": "room",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "507964659d5b5be4"
+    },
+    {
+      "name": "kind:device",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "462f1868ad64f0ab"
+    },
+    {
+      "name": "kind:cable",
+      "record": {
+        "id": "draft",
+        "kind": "cable",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "e0b284ad679bff5c"
+    },
+    {
+      "name": "kind:port",
+      "record": {
+        "id": "draft",
+        "kind": "port",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "30dded068b15b8d3"
+    },
+    {
+      "name": "kind:note",
+      "record": {
+        "id": "draft",
+        "kind": "note",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "a2860c02dc013b81"
+    },
+    {
+      "name": "kind:wiring",
+      "record": {
+        "id": "draft",
+        "kind": "wiring",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "ccaf23249a87543f"
+    },
+    {
+      "name": "kind:test",
+      "record": {
+        "id": "draft",
+        "kind": "test",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "3f0ef0122702b255"
+    },
+    {
+      "name": "kind:service",
+      "record": {
+        "id": "draft",
+        "kind": "service",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "bb0e963d3f8d12ac"
+    },
+    {
+      "name": "kind:material",
+      "record": {
+        "id": "draft",
+        "kind": "material",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "2cb9825ea59a64e3"
+    },
+    {
+      "name": "kind:expense",
+      "record": {
+        "id": "draft",
+        "kind": "expense",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "53eefb5f5c04f955"
+    },
+    {
+      "name": "kind:reference",
+      "record": {
+        "id": "draft",
+        "kind": "reference",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "60b88240e2a2bf31"
+    },
+    {
+      "name": "kind:task",
+      "record": {
+        "id": "draft",
+        "kind": "task",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "b111df8859c0c194"
+    },
+    {
+      "name": "kind:template",
+      "record": {
+        "id": "draft",
+        "kind": "template",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1"
+      },
+      "fingerprint": "0279928e0ac62ffb"
+    },
+    {
+      "name": "system:cctv",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv"
+      },
+      "fingerprint": "ef2755aa3b19887f"
+    },
+    {
+      "name": "role:cctv/Kamera",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Kamera"
+      },
+      "fingerprint": "62834b32e5332476"
+    },
+    {
+      "name": "role:cctv/NVR / DVR",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "NVR / DVR"
+      },
+      "fingerprint": "f2a0fef45c9290d2"
+    },
+    {
+      "name": "role:cctv/Monitor",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Monitor"
+      },
+      "fingerprint": "22d6fdb6d9fc4d22"
+    },
+    {
+      "name": "role:cctv/Power supply",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Power supply"
+      },
+      "fingerprint": "793925cadd72c830"
+    },
+    {
+      "name": "role:cctv/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Lainnya"
+      },
+      "fingerprint": "6fa9dad34591d6f4"
+    },
+    {
+      "name": "system:lan",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan"
+      },
+      "fingerprint": "66d9b49178d2e0bb"
+    },
+    {
+      "name": "role:lan/Switch",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Switch"
+      },
+      "fingerprint": "119597e388745efa"
+    },
+    {
+      "name": "role:lan/Router",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Router"
+      },
+      "fingerprint": "9e1a2ce7df77961c"
+    },
+    {
+      "name": "role:lan/Access point",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Access point"
+      },
+      "fingerprint": "527961ee51c37311"
+    },
+    {
+      "name": "role:lan/Patch panel",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Patch panel"
+      },
+      "fingerprint": "d5ba27a42fc81877"
+    },
+    {
+      "name": "role:lan/Outlet LAN",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Outlet LAN"
+      },
+      "fingerprint": "26df985c2f640e63"
+    },
+    {
+      "name": "role:lan/Modem / ONT",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Modem / ONT"
+      },
+      "fingerprint": "342e6701849770bf"
+    },
+    {
+      "name": "role:lan/Media converter",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Media converter"
+      },
+      "fingerprint": "c1986aaab3cac99b"
+    },
+    {
+      "name": "role:lan/Server",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Server"
+      },
+      "fingerprint": "529f00cdd2ab67aa"
+    },
+    {
+      "name": "role:lan/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Lainnya"
+      },
+      "fingerprint": "d0242e36993dceb9"
+    },
+    {
+      "name": "system:pabx",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx"
+      },
+      "fingerprint": "41ad20e5f1f6a7bb"
+    },
+    {
+      "name": "role:pabx/Unit PABX",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx",
+        "role": "Unit PABX"
+      },
+      "fingerprint": "3cf794ccefb5a3fd"
+    },
+    {
+      "name": "role:pabx/Telepon",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx",
+        "role": "Telepon"
+      },
+      "fingerprint": "0b2bf86a9168e7ba"
+    },
+    {
+      "name": "role:pabx/MDF / terminal",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx",
+        "role": "MDF / terminal"
+      },
+      "fingerprint": "cfee5e5cc92f4692"
+    },
+    {
+      "name": "role:pabx/Gateway VoIP",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx",
+        "role": "Gateway VoIP"
+      },
+      "fingerprint": "36ac847d03c93c42"
+    },
+    {
+      "name": "role:pabx/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx",
+        "role": "Lainnya"
+      },
+      "fingerprint": "f05ec47af0ab7cc2"
+    },
+    {
+      "name": "system:nurse",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse"
+      },
+      "fingerprint": "53a8e539f330ca6b"
+    },
+    {
+      "name": "role:nurse/Master station",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Master station"
+      },
+      "fingerprint": "234c13d16287d608"
+    },
+    {
+      "name": "role:nurse/Call button",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Call button"
+      },
+      "fingerprint": "08d18b7358c1c93f"
+    },
+    {
+      "name": "role:nurse/Toilet pull cord",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Toilet pull cord"
+      },
+      "fingerprint": "7b3d1ee1f7b7aeb9"
+    },
+    {
+      "name": "role:nurse/Lampu koridor",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Lampu koridor"
+      },
+      "fingerprint": "dfb590143bc8b4af"
+    },
+    {
+      "name": "role:nurse/Room controller",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Room controller"
+      },
+      "fingerprint": "8ccea2bfe2e4c012"
+    },
+    {
+      "name": "role:nurse/Power supply",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Power supply"
+      },
+      "fingerprint": "451007e78ec8df4a"
+    },
+    {
+      "name": "role:nurse/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Lainnya"
+      },
+      "fingerprint": "78bad1b5ca20fdce"
+    },
+    {
+      "name": "system:fire",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire"
+      },
+      "fingerprint": "67ba5e2500d7a9fb"
+    },
+    {
+      "name": "role:fire/Panel kontrol",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Panel kontrol"
+      },
+      "fingerprint": "1060d2dac1193719"
+    },
+    {
+      "name": "role:fire/Smoke detector",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Smoke detector"
+      },
+      "fingerprint": "3fc54a5e09364788"
+    },
+    {
+      "name": "role:fire/Heat detector",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Heat detector"
+      },
+      "fingerprint": "c23cc4f96358cb93"
+    },
+    {
+      "name": "role:fire/Manual call point",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Manual call point"
+      },
+      "fingerprint": "0856647beb52853b"
+    },
+    {
+      "name": "role:fire/Sounder / bell",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Sounder / bell"
+      },
+      "fingerprint": "c5a7b57b31f5db4b"
+    },
+    {
+      "name": "role:fire/Strobe",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Strobe"
+      },
+      "fingerprint": "0bf916600a641fcc"
+    },
+    {
+      "name": "role:fire/Module",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Module"
+      },
+      "fingerprint": "3884b29bbdfc59f9"
+    },
+    {
+      "name": "role:fire/Repeater",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Repeater"
+      },
+      "fingerprint": "f85dd56d43f0234d"
+    },
+    {
+      "name": "role:fire/Power supply",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Power supply"
+      },
+      "fingerprint": "cf9ff326f3527ee9"
+    },
+    {
+      "name": "role:fire/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Lainnya"
+      },
+      "fingerprint": "a90f8564b4ee14ff"
+    },
+    {
+      "name": "system:access",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access"
+      },
+      "fingerprint": "de847c547c7c5ef4"
+    },
+    {
+      "name": "role:access/Controller",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Controller"
+      },
+      "fingerprint": "29535a2037588e3e"
+    },
+    {
+      "name": "role:access/Card reader",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Card reader"
+      },
+      "fingerprint": "0c9c362707ae651c"
+    },
+    {
+      "name": "role:access/Magnetic lock",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Magnetic lock"
+      },
+      "fingerprint": "5a075a17fcb20dd1"
+    },
+    {
+      "name": "role:access/Exit button",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Exit button"
+      },
+      "fingerprint": "9c3d4a4509e8b8ca"
+    },
+    {
+      "name": "role:access/Door sensor",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Door sensor"
+      },
+      "fingerprint": "453861ef6da57544"
+    },
+    {
+      "name": "role:access/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Lainnya"
+      },
+      "fingerprint": "86862378b0a4a40a"
+    },
+    {
+      "name": "system:audio",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio"
+      },
+      "fingerprint": "5438e71538c8dbf7"
+    },
+    {
+      "name": "role:audio/Amplifier",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio",
+        "role": "Amplifier"
+      },
+      "fingerprint": "6b5b8161e63ffd10"
+    },
+    {
+      "name": "role:audio/Speaker",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio",
+        "role": "Speaker"
+      },
+      "fingerprint": "b548d539536e3a5a"
+    },
+    {
+      "name": "role:audio/Mixer",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio",
+        "role": "Mixer"
+      },
+      "fingerprint": "0f880847f3ef8113"
+    },
+    {
+      "name": "role:audio/Mikrofon",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio",
+        "role": "Mikrofon"
+      },
+      "fingerprint": "d1b91fc7a3d5d639"
+    },
+    {
+      "name": "role:audio/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio",
+        "role": "Lainnya"
+      },
+      "fingerprint": "2aab3c610b6da6ca"
+    },
+    {
+      "name": "system:gps",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "gps"
+      },
+      "fingerprint": "b559e5bf4dc24f45"
+    },
+    {
+      "name": "role:gps/Tracker",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "gps",
+        "role": "Tracker"
+      },
+      "fingerprint": "46e424917876eb71"
+    },
+    {
+      "name": "role:gps/Sensor",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "gps",
+        "role": "Sensor"
+      },
+      "fingerprint": "ca491a68715f71c1"
+    },
+    {
+      "name": "role:gps/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "gps",
+        "role": "Lainnya"
+      },
+      "fingerprint": "a7f00950df777f6d"
+    },
+    {
+      "name": "system:computer",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer"
+      },
+      "fingerprint": "a9502bf557d16c57"
+    },
+    {
+      "name": "role:computer/PC",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer",
+        "role": "PC"
+      },
+      "fingerprint": "44cdb961173be0c0"
+    },
+    {
+      "name": "role:computer/Laptop",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer",
+        "role": "Laptop"
+      },
+      "fingerprint": "c7ce65c843a808bd"
+    },
+    {
+      "name": "role:computer/Printer",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer",
+        "role": "Printer"
+      },
+      "fingerprint": "98c5ce1ae3babc23"
+    },
+    {
+      "name": "role:computer/Server",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer",
+        "role": "Server"
+      },
+      "fingerprint": "b0810e626c9b613a"
+    },
+    {
+      "name": "role:computer/UPS",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer",
+        "role": "UPS"
+      },
+      "fingerprint": "2845f3e356f3303b"
+    },
+    {
+      "name": "role:computer/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "computer",
+        "role": "Lainnya"
+      },
+      "fingerprint": "ff269008e7b77469"
+    },
+    {
+      "name": "system:other",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "other"
+      },
+      "fingerprint": "fc030704492f2360"
+    },
+    {
+      "name": "role:other/Perangkat",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "other",
+        "role": "Perangkat"
+      },
+      "fingerprint": "2e16ad2bab327e11"
+    },
+    {
+      "name": "role:other/Lainnya",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "other",
+        "role": "Lainnya"
+      },
+      "fingerprint": "dc16fce47db19d76"
+    },
+    {
+      "name": "cctv-ip",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Kamera",
+        "technology": "IP / Network",
+        "ip": "192.168.1.2",
+        "recorderId": "nvr",
+        "power": "Adaptor DC",
+        "voltage": "12",
+        "current": "1",
+        "serial": "123",
+        "custom": "retained"
+      },
+      "fingerprint": "46b577b430c2a032"
+    },
+    {
+      "name": "cctv-analog",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Kamera",
+        "technology": "Analog HD",
+        "ip": "192.168.1.2",
+        "bitrate": "4",
+        "recorderId": "nvr",
+        "inactiveSpecs": {
+          "unknown": "keep"
+        }
+      },
+      "fingerprint": "0474a70921842b96"
+    },
+    {
+      "name": "lan-static",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "role": "Switch",
+        "ipMode": "Statis",
+        "poe": "Ya",
+        "ip": "999.1.1.1",
+        "mac": "bad",
+        "vlan": "4095",
+        "portCount": "-1",
+        "poeBudget": "120"
+      },
+      "fingerprint": "03314fd1d0e14118"
+    },
+    {
+      "name": "fire-address",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Smoke detector",
+        "technology": "Addressable",
+        "panelId": "panel",
+        "address": "12"
+      },
+      "fingerprint": "b500c540121200ea"
+    },
+    {
+      "name": "fire-zone",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "fire",
+        "role": "Panel kontrol",
+        "technology": "Conventional",
+        "zoneCount": "4",
+        "loopCount": "2"
+      },
+      "fingerprint": "24e9b9f1ad1e8c4b"
+    },
+    {
+      "name": "nurse-network",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "nurse",
+        "role": "Call button",
+        "technology": "IP / Network",
+        "stationId": "station",
+        "ip": "192.168.1.50"
+      },
+      "fingerprint": "9845c12f17a7084e"
+    },
+    {
+      "name": "pabx-ip",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "pabx",
+        "role": "Telepon",
+        "technology": "IP / VoIP",
+        "pabxId": "pabx"
+      },
+      "fingerprint": "abe4e1c3fbfad7e5"
+    },
+    {
+      "name": "access-reader",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "access",
+        "role": "Card reader",
+        "controllerId": "controller"
+      },
+      "fingerprint": "0e31a25af1264139"
+    },
+    {
+      "name": "audio-low",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "audio",
+        "role": "Speaker",
+        "technology": "Low impedance"
+      },
+      "fingerprint": "86bf86f0ae1d7623"
+    },
+    {
+      "name": "cable-fiber",
+      "record": {
+        "id": "draft",
+        "kind": "cable",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "system": "lan",
+        "cableType": "Fiber optik",
+        "from": "cam",
+        "to": "sw",
+        "portAId": "pa",
+        "portBId": "pb",
+        "cores": "12"
+      },
+      "fingerprint": "a6561049497fbc9b"
+    },
+    {
+      "name": "cable-same-end",
+      "record": {
+        "id": "draft",
+        "kind": "cable",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "cableType": "Cat6",
+        "from": "cam",
+        "to": "cam",
+        "estimate": "100",
+        "portAId": "pa",
+        "portBId": "pd"
+      },
+      "fingerprint": "7d0a567b011b923b"
+    },
+    {
+      "name": "port-pair",
+      "record": {
+        "id": "draft",
+        "kind": "port",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "deviceId": "sw",
+        "portRole": "Pass-through / penghubung",
+        "connected": "pc",
+        "number": "1"
+      },
+      "fingerprint": "f9d626f3600538fa"
+    },
+    {
+      "name": "cross-project-note",
+      "record": {
+        "id": "draft",
+        "kind": "note",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "deviceId": "shared"
+      },
+      "fingerprint": "27a5a0825548f347"
+    },
+    {
+      "name": "foreign-note",
+      "record": {
+        "id": "draft",
+        "kind": "note",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "deviceId": "foreign"
+      },
+      "fingerprint": "4bcfb627aeca20ed"
+    },
+    {
+      "name": "test-cable",
+      "record": {
+        "id": "draft",
+        "kind": "test",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "targetType": "Kabel",
+        "cableId": "c1",
+        "deviceId": "cam"
+      },
+      "fingerprint": "81eff9ed3747d5a9"
+    },
+    {
+      "name": "test-system",
+      "record": {
+        "id": "draft",
+        "kind": "test",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "targetType": "Sistem umum",
+        "deviceId": "cam",
+        "cableId": "c1"
+      },
+      "fingerprint": "8f7ef0a33b69ab63"
+    },
+    {
+      "name": "material-overuse",
+      "record": {
+        "id": "draft",
+        "kind": "material",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "used": "5",
+        "quantity": "2"
+      },
+      "fingerprint": "08de293114a8655b"
+    },
+    {
+      "name": "bad-project-dates",
+      "record": {
+        "id": "draft",
+        "kind": "project",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "start": "2026-12-02",
+        "due": "2026-12-01"
+      },
+      "fingerprint": "3542526a8fc11a53"
+    },
+    {
+      "name": "bad-template",
+      "record": {
+        "id": "draft",
+        "kind": "template",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "fieldDefs": [
+          {
+            "label": "",
+            "type": "select",
+            "choices": ""
+          }
+        ]
+      },
+      "fingerprint": "f16c85417b0786ec"
+    },
+    {
+      "name": "bad-floor",
+      "record": {
+        "id": "draft",
+        "kind": "floor",
+        "name": "  Contoh sintetis  ",
+        "projectId": "p1",
+        "width": "0",
+        "height": "-1",
+        "siteId": "s2"
+      },
+      "fingerprint": "7ffaf0cb4ef7c3b8"
+    },
+    {
+      "name": "blank-name",
+      "record": {
+        "id": "draft",
+        "kind": "device",
+        "name": " ",
+        "projectId": "p1",
+        "system": "cctv",
+        "role": "Kamera",
+        "height": "101",
+        "physicalSizeM": "6"
+      },
+      "fingerprint": "dec153197de03aab"
+    }
+  ],
+  "changes": [
+    {
+      "name": "inherit-project",
+      "record": {
+        "id": "d",
+        "kind": "device",
+        "name": "X"
+      },
+      "key": "floorId",
+      "value": "f1",
+      "expected": {
+        "id": "d",
+        "kind": "device",
+        "name": "X",
+        "floorId": "f1",
+        "projectId": "p1",
+        "roomId": "",
+        "siteId": "s1"
+      }
+    },
+    {
+      "name": "change-project",
+      "record": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s1",
+        "floorId": "f1",
+        "roomId": "r1",
+        "recorderId": "nvr"
+      },
+      "key": "projectId",
+      "value": "p2",
+      "expected": {
+        "kind": "device",
+        "projectId": "p2",
+        "siteId": "",
+        "floorId": "",
+        "roomId": "",
+        "recorderId": "",
+        "deviceId": "",
+        "from": "",
+        "to": "",
+        "portAId": "",
+        "portBId": "",
+        "connected": "",
+        "wiringId": "",
+        "cableId": "",
+        "panelId": "",
+        "stationId": "",
+        "pabxId": "",
+        "controllerId": ""
+      }
+    },
+    {
+      "name": "change-floor",
+      "record": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s1",
+        "floorId": "f1",
+        "roomId": "r1"
+      },
+      "key": "floorId",
+      "value": "f2",
+      "expected": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s2",
+        "floorId": "f2",
+        "roomId": ""
+      }
+    },
+    {
+      "name": "change-room",
+      "record": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s1",
+        "floorId": "f1"
+      },
+      "key": "roomId",
+      "value": "r2",
+      "expected": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s2",
+        "floorId": "f2",
+        "roomId": "r2"
+      }
+    },
+    {
+      "name": "change-site",
+      "record": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s1",
+        "floorId": "f1",
+        "roomId": "r1"
+      },
+      "key": "siteId",
+      "value": "s2",
+      "expected": {
+        "kind": "device",
+        "projectId": "p1",
+        "siteId": "s2",
+        "floorId": "",
+        "roomId": ""
+      }
+    },
+    {
+      "name": "change-system",
+      "record": {
+        "kind": "device",
+        "system": "cctv",
+        "role": "Kamera",
+        "technology": "IP / Network",
+        "ip": "192.168.1.2",
+        "recorderId": "nvr"
+      },
+      "key": "system",
+      "value": "lan",
+      "expected": {
+        "kind": "device",
+        "system": "lan",
+        "role": "",
+        "technology": "",
+        "ip": "192.168.1.2",
+        "recorderId": "",
+        "panelId": "",
+        "stationId": "",
+        "pabxId": "",
+        "controllerId": ""
+      }
+    },
+    {
+      "name": "change-role",
+      "record": {
+        "kind": "device",
+        "system": "cctv",
+        "role": "Kamera",
+        "technology": "IP / Network"
+      },
+      "key": "role",
+      "value": "NVR / DVR",
+      "expected": {
+        "kind": "device",
+        "system": "cctv",
+        "role": "NVR / DVR",
+        "technology": ""
+      }
+    },
+    {
+      "name": "change-cable-end",
+      "record": {
+        "kind": "cable",
+        "from": "cam",
+        "portAId": "pa",
+        "portA": "1"
+      },
+      "key": "from",
+      "value": "sw",
+      "expected": {
+        "kind": "cable",
+        "from": "sw",
+        "portAId": "",
+        "portA": "",
+        "projectId": "p1"
+      }
+    },
+    {
+      "name": "change-port-owner",
+      "record": {
+        "kind": "port",
+        "deviceId": "cam",
+        "connected": "pd"
+      },
+      "key": "deviceId",
+      "value": "sw",
+      "expected": {
+        "kind": "port",
+        "deviceId": "sw",
+        "connected": "",
+        "projectId": "p1"
+      }
+    },
+    {
+      "name": "change-port-role",
+      "record": {
+        "kind": "port",
+        "portRole": "Pass-through / penghubung",
+        "connected": "pc"
+      },
+      "key": "portRole",
+      "value": "Interface aktif",
+      "expected": {
+        "kind": "port",
+        "portRole": "Interface aktif",
+        "connected": ""
+      }
+    },
+    {
+      "name": "change-test-target",
+      "record": {
+        "kind": "test",
+        "targetType": "Perangkat",
+        "deviceId": "cam",
+        "cableId": "c1"
+      },
+      "key": "targetType",
+      "value": "Kabel",
+      "expected": {
+        "kind": "test",
+        "targetType": "Kabel",
+        "deviceId": "",
+        "cableId": ""
+      }
+    }
+  ]
+}

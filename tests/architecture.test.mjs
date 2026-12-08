@@ -210,6 +210,8 @@ test('runtime imports respect boundaries and resolve; local cycles are reported'
   t.diagnostic('Runtime source files: ' + graph.size + '; resolved relative references: ' + relativeEdges);
   t.diagnostic('Local literal-import cycle groups: ' + groups.length + (groups.length ? '\n' + groups.map(g => g.join(' -> ')).join('\n') : ''));
   assert.deepEqual(violations, [], violations.join('\n'));
+  // PR #7 established a verified zero-cycle baseline for local literal imports.
+  assert.deepEqual(groups, [], 'New local literal-import cycle group: ' + JSON.stringify(groups));
 });
 
 test('legacy kind identity and record-sync limits agree across runtimes', () => {
