@@ -79,3 +79,5 @@ PR #17 merged at `ed4b5818`, exact PR CI green. ENG-10.2 rehearsal verified, pro
 PR #18 integrated at `15d7272a`; scoped browser rehearsal passed exact-head CI, production authentication still open. ENG-12.1 tab coordination/restart and ENG-05.1 category extraction in review; full acceptance remains open.
 
 PR #19 initial CI failed at the geometry characterization test due to raw numeric hashing. Corrected comparison in review; full exact-head CI still required. No runtime change in the correction.
+
+PR #19 integrated at `08a98f47` with 88/88 tests and scoped tab/restart verification. ENG-05.1 editor/scene/mobile CSS split and ENG-12.1 revision-checked isolated draft rehearsal in review. Full P0 acceptance unchanged.

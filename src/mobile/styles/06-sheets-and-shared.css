@@ -1,0 +1,97 @@
+/* ── Sheets ─────────────────────────────────────────────────────────────────
+   A sheet takes the focus itself when it opens (modalFocus.ts), so a screen
+   reader starts inside it. The app-wide focus ring (index.css) is meant for
+   controls: on the sheet it drew a 2px frame round the whole dialog and
+   squared its corners off to 4px. */
+.m-root [data-m-sheet]:focus-visible {
+  outline: none;
+  border-radius: var(--m-sheet-r);
+}
+
+/* A form sheet (MSheet `form`) on a window as short as a phone on its side
+   fills the height, and its actions move up beside the title the way an
+   iPhone form carries Cancel and Save in its bar, so the fields get every
+   line in between instead of a slot 140px tall. Cancel then does what the
+   header's close button did, so that one goes. */
+@media (max-height: 500px) {
+  /* Row 1: the title and the actions. Row 2: whatever a form keeps fixed
+     under its title (the transport's manual/automated switch). Row 3: the
+     fields, which take the rest. Doubled class: the panel's own `flex`
+     utility must not win the display back. */
+  .m-form-sheet.m-form-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .m-form-sheet > * {
+    grid-column: 1 / -1;
+  }
+  .m-form-sheet > .m-fs-head {
+    grid-area: 1 / 1;
+  }
+  .m-form-sheet > .m-fs-foot {
+    grid-area: 1 / 2;
+    border-top: 0;
+    padding-block: 16px 8px;
+    padding-inline: 0 18px;
+  }
+  .m-form-sheet > .m-fs-body {
+    grid-row: 3;
+    align-self: stretch;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+  .m-form-sheet:has(> .m-fs-foot) > .m-fs-head .m-fs-close {
+    display: none;
+  }
+}
+
+/* A segmented control in the trip's top bar that does not fit between the back
+   button and the trailing button draws its segments tighter first
+   (MTripShellParts GlassSegment), and scrolls only where that is not enough. */
+.m-seg[data-tight='true'] > * {
+  padding-inline: 10px;
+}
+/* A one-line Markdown caption (MarkdownText clamp: an address, a note in a
+   row) ends in an ellipsis. The clamp sits on the wrapper, but the text is in
+   the paragraph inside it, so the line was cut off mid-letter at the row's
+   edge or under its buttons with nothing to say it went on. */
+.m-root .collab-note-md.truncate > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The trip's shared links in the touch shell (CollabLinks in MCollabTab). Their
+   edit, pin and delete buttons are always out on a touch screen, so a link in
+   one of two columns kept a sliver for its title ("JR seat / reservations") and
+   cut its host. One column, until the board has room for two links side by
+   side with their titles on one line. */
+.m-root .collab-link-grid__cells {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 720px) {
+  .m-root .collab-link-grid__cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A stop's number in the plan, as its pin on the map carries it (#2584):
+   at the foot of its picture, on the trailing side. */
+.m-root .m-stop-num {
+  position: absolute;
+  inset-inline-end: -4px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--m-act);
+  color: var(--m-actfg);
+  box-shadow: 0 0 0 1.5px var(--m-bg);
+  font: 700 0.5625rem/1 'Geist Sans', Poppins, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

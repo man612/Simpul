@@ -84,6 +84,17 @@ export async function testScopedTabRecovery(origin) {
     });
     assert.equal(failed, true);
     assert.equal(await b.evaluate(async () => (await window.session.view()).data[0].name), 'unsent edit');
+    // Drafts are independent of committed records/outbox and scoped by account.
+    const first = await a.evaluate(() => window.session.writeDraft('editor-r', null, { name: 'draft v1' }));
+    assert.equal((await b.evaluate(() => window.session.readDraft('editor-r'))).revision, first);
+    assert.equal(await c.evaluate(() => window.session.readDraft('editor-r')), null);
+    const next = await b.evaluate(revision => window.session.writeDraft('editor-r', revision, { name: 'draft v2' }), first);
+    assert.notEqual(next, first);
+    await assert.rejects(a.evaluate(revision => window.session.writeDraft('editor-r', revision, { name: 'stale' }), first), /Draft changed/);
+    await assert.rejects(a.evaluate(revision => window.session.discardDraft('editor-r', revision), first), /Draft changed/);
+    await assert.rejects(b.evaluate(revision => window.session.writeDraft('editor-r', revision, { bad: () => {} }), next));
+    assert.deepEqual(await a.evaluate(() => window.session.readDraft('editor-r')), { revision: next, value: { name: 'draft v2' } });
+    assert.equal((await a.evaluate(() => window.session.view())).data[0].name, 'unsent edit');
     // Wrong source generation must reject before changing records or pending data.
     await b.evaluate(() => { window.source = 'wrong-source'; window.startSync(); });
     assert.match(await b.evaluate(() => window.job), /Sumber sinkronisasi berubah/);
@@ -102,6 +113,16 @@ export async function testScopedTabRecovery(origin) {
     const otherView = await other.evaluate(() => window.session.view());
     assert.equal(otherView.dirty, false);
     assert.equal(otherView.data[0].name, 'before');
+    assert.deepEqual(await reopened.evaluate(() => window.session.readDraft('editor-r')), { revision: next, value: { name: 'draft v2' } });
+    assert.equal(await other.evaluate(() => window.session.readDraft('editor-r')), null);
+    await reopened.evaluate(revision => window.session.discardDraft('editor-r', revision), next);
+    assert.equal(await reopened.evaluate(() => window.session.readDraft('editor-r')), null);
+    const recreated = await reopened.evaluate(() => window.session.writeDraft('editor-r', null, { name: 'recreated' }));
+    assert.notEqual(recreated, next);
+    await assert.rejects(reopened.evaluate(revision => window.session.discardDraft('editor-r', revision), next), /Draft changed/);
+    await reopened.evaluate(() => window.session.close());
+    await assert.rejects(reopened.evaluate(() => window.session.readDraft('editor-r')));
+    console.log('SCOPED DRAFT RECOVERY PASS');
     console.log('SCOPED TAB RECOVERY PASS');
   } finally {
     try { await context?.close(); } finally { await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }

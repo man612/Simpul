@@ -1,0 +1,261 @@
+/* ── The page column on a wide window ───────────────────────────────────────
+   Fixed bars span the page, not the window: they start after the navigation
+   rail (--m-rail-w, 0 on a phone, so these are the phone's insets there). */
+.m-bar-x {
+  inset-inline-start: calc(var(--m-rail-w, 0px) + 16px);
+  inset-inline-end: 16px;
+}
+.m-span-x {
+  inset-inline-start: var(--m-rail-w, 0px);
+  inset-inline-end: 0;
+}
+/* Without the rail the floating bars keep clear of the sides' safe area too:
+   a camera in a corner can come as a side inset. The insets are the screen's,
+   not the text direction's, so right to left takes them the other way round.
+   On a wide window the rail takes the leading side and a bar may centre itself
+   (mx-auto). */
+html:not(:has(.m-shell[data-size='wide'], .m-shell[data-size='split'])) :is(.m-bar-x, .m-span-x) {
+  margin-inline: var(--m-safe-l-gap, 0px) var(--m-safe-r-gap, 0px);
+}
+html[dir='rtl']:not(:has(.m-shell[data-size='wide'], .m-shell[data-size='split'])) :is(.m-bar-x, .m-span-x) {
+  margin-inline: var(--m-safe-r-gap, 0px) var(--m-safe-l-gap, 0px);
+}
+/* On a wide window the rail holds the leading side; the trailing side still
+   has the screen's inset, which on an unfolded Duo is its status capsule, so
+   the top bar's avatar no longer sits under it (TestFlight feedback). The box
+   the bar is placed in ends earlier rather than the bar taking a margin, so a
+   bar that centres itself (mx-auto) still does. */
+html:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-bar-x {
+  inset-inline-end: calc(16px + var(--m-safe-r-gap, 0px));
+}
+html:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-span-x {
+  inset-inline-end: var(--m-safe-r-gap, 0px);
+}
+html[dir='rtl']:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-bar-x {
+  inset-inline-end: calc(16px + var(--m-safe-l-gap, 0px));
+}
+html[dir='rtl']:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-span-x {
+  inset-inline-end: var(--m-safe-l-gap, 0px);
+}
+/* A control row or button a screen places by itself (m-safe-row: the trip's
+   top row, the map's controls, a viewer's close button, a dropdown) keeps
+   clear of the sides' safe area like the bars above: both sides on a phone,
+   the trailing side on a wide window, where the rail holds the leading one.
+   A layer that fills the window (m-safe-trail: a sheet, the assistant, the
+   trip's pane and map) does the same on a wide window only; on a phone its
+   own insets keep it off the sides. On an unfolded Duo that trailing side is
+   the status capsule's. */
+html:not(:has(.m-shell[data-size='wide'], .m-shell[data-size='split'])) .m-safe-row {
+  margin-inline: var(--m-safe-l-gap, 0px) var(--m-safe-r-gap, 0px);
+}
+html[dir='rtl']:not(:has(.m-shell[data-size='wide'], .m-shell[data-size='split'])) .m-safe-row {
+  margin-inline: var(--m-safe-r-gap, 0px) var(--m-safe-l-gap, 0px);
+}
+html:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) :is(.m-safe-row, .m-safe-trail) {
+  margin-inline-end: var(--m-safe-r-gap, 0px);
+}
+html[dir='rtl']:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) :is(.m-safe-row, .m-safe-trail) {
+  margin-inline-end: var(--m-safe-l-gap, 0px);
+}
+/* The page itself keeps clear of the sides' safe area, as iOS asks of every
+   app. Margins, so the rail's wide:ps on the same element stays; fixed layers
+   are the window's and keep their own rules. On a wide window the rail takes
+   the leading inset, so the page starts at the rail and ends before the
+   trailing inset. */
+.m-page {
+  margin-inline: var(--m-safe-l, 0px) var(--m-safe-r, 0px);
+}
+html[dir='rtl'] .m-page {
+  margin-inline: var(--m-safe-r, 0px) var(--m-safe-l, 0px);
+}
+html:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-page {
+  margin-inline-start: 0;
+  margin-inline-end: var(--m-safe-r-gap, 0px);
+}
+html[dir='rtl']:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-page {
+  margin-inline-end: var(--m-safe-l-gap, 0px);
+}
+/* A screen whose background is a map reaches under the rail: the map runs to
+   the window's edge and the rail floats over it like the top controls do. Its
+   own bars then keep to the page column with m-bar-x / m-span-x. */
+.m-bleed {
+  margin-inline-start: calc(var(--m-rail-w, 0px) * -1);
+}
+/* The trip's pane beside the map (split size class, MTripShell): a third of
+   the window, within what a list and its rows need. On a foldable that reports
+   its fold (two horizontal viewport segments), the pane takes the first half
+   to the fold exactly, so no row runs across the crease and the map has the
+   other half to itself. */
+.m-trip {
+  --trip-pane-open: clamp(360px, 38vw, 460px);
+}
+@media (horizontal-viewport-segments: 2) {
+  .m-trip {
+    --trip-pane-open: calc(env(viewport-segment-width 0 0, 50vw) - var(--m-rail-w, 0px));
+  }
+}
+
+/* The leading pane of a two-pane screen (a tab's summary, a list beside its
+   detail): about a third of the page, within what its cards need. On a
+   foldable that reports its fold it ends at the fold, like the trip's pane. */
+.m-root {
+  --m-pane-aside-w: clamp(320px, 34vw, 420px);
+  --m-pane-trail-w: clamp(340px, 36vw, 440px);
+}
+@media (horizontal-viewport-segments: 2) {
+  .m-root {
+    --m-pane-aside-w: calc(env(viewport-segment-width 0 0, 50vw) - var(--m-rail-w, 0px));
+    --m-pane-trail-w: env(viewport-segment-width 1 0, 50vw);
+  }
+}
+/* The Android app reports a foldable's fold itself (native/windowFold.ts):
+   MobileShell marks a vertical fold that separates the window with data-fold
+   and its place in --m-fold-start/--m-fold-end, and the panes meet there. The
+   leading side follows the reading direction, the fold's place does not. */
+.m-root[data-fold='vertical'] {
+  --m-pane-aside-w: calc(var(--m-fold-start) - var(--m-rail-w, 0px));
+  --m-pane-trail-w: calc(100vw - var(--m-fold-end));
+}
+.m-root[data-fold='vertical'] .m-trip {
+  --trip-pane-open: calc(var(--m-fold-start) - var(--m-rail-w, 0px));
+}
+:root[dir='rtl'] .m-root[data-fold='vertical'] {
+  --m-pane-aside-w: calc(100vw - var(--m-fold-end) - var(--m-rail-w, 0px));
+  --m-pane-trail-w: var(--m-fold-start);
+}
+:root[dir='rtl'] .m-root[data-fold='vertical'] .m-trip {
+  --trip-pane-open: calc(100vw - var(--m-fold-end) - var(--m-rail-w, 0px));
+}
+.m-pane-aside {
+  width: var(--m-pane-aside-w);
+}
+/* The trailing pane: what accompanies the page rather than leads it, like the
+   trip chat beside its notes and polls. */
+.m-pane-trail {
+  width: var(--m-pane-trail-w);
+}
+
+/* The phone rules of index.css, for the app. It shows this shell at every
+   size, an iPad's included (mobile/useIsPhone.ts), where their media query does
+   not match; the shell's root carries .m-shell, so they follow it there: the
+   document is the scroller, the shell paints the background, no zoom buttons
+   on a touch map, no scrollbars. */
+html:has(.m-shell) {
+  overflow: visible;
+  overscroll-behavior: none;
+}
+/* In the iOS app the page bounces at its top and bottom, as every iOS list
+   does; the fixed bars stay where they are. The rule above is for the browser,
+   where a pull at the top reloads an installed PWA, which the app cannot do.
+   Not on Android, whose stretch scales the bars too (MainActivity turns it
+   off), and not sideways. A screen with pull-to-refresh bounces too; its pull
+   holds only the move down from the top (mobile/usePullToRefresh.ts). */
+html[data-native-ios],
+html[data-native-ios]:has(.m-shell) {
+  overscroll-behavior-y: auto;
+}
+html:has(.m-shell) body {
+  height: auto;
+  overflow: visible;
+  overflow-x: clip;
+  background-color: transparent;
+}
+/* The few routes without a phone screen of their own (a plugin's page, help,
+   a trip's files) still render through PageShell. Inside the touch shell its
+   desktop navbar, shown from 768px up, would stand over the rail and repeat the
+   navigation, and --nav-h would keep 64px of room for it: the shell has its own
+   navigation, so neither is there. */
+html:has(.m-shell) {
+  --nav-h: 0px;
+}
+html:has(.m-shell) [data-desktop-navbar] {
+  display: none;
+}
+/* A plugin's page inside the touch shell: below the status bar, above the dock,
+   after the rail, and exactly the visible height (100dvh), so the plugin's own
+   document is what scrolls instead of the app stretching past the screen. */
+html:has(.m-shell) [data-plugin-page] {
+  --plugin-page-h: calc(100dvh - var(--bottom-nav-h, 0px));
+  box-sizing: border-box;
+  padding-top: var(--m-safe-t, env(safe-area-inset-top, 0px));
+  padding-inline-start: var(--m-rail-w, 0px);
+}
+html:has(.m-shell) .leaflet-control-zoom {
+  display: none !important;
+}
+html:has(.m-shell) * {
+  scrollbar-width: none;
+}
+html:has(.m-shell) ::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* While the trip's map runs under the rail (MTripShell, --trip-map-inset), the
+   controls both engines draw in its corners step clear of the rail. A margin on
+   the leading side moves only the corner next to the rail, in either reading
+   direction: the corner on the far side is anchored there and does not move. */
+.m-trip .leaflet-control-container > div,
+.m-trip .maplibregl-control-container > div,
+.m-trip .mapboxgl-control-container > div {
+  margin-inline-start: var(--trip-map-inset, 0px);
+}
+
+/* The strip under a floating dock (components/MDockScrim.tsx): solid across
+   the gap below the dock, clear from about its middle up. */
+.m-dock-scrim {
+  -webkit-mask-image: linear-gradient(to top, #000 calc(env(safe-area-inset-bottom, 0px) + 12px), transparent calc(env(safe-area-inset-bottom, 0px) + 40px));
+  mask-image: linear-gradient(to top, #000 calc(env(safe-area-inset-bottom, 0px) + 12px), transparent calc(env(safe-area-inset-bottom, 0px) + 40px));
+}
+
+/* A horizontal strip with more behind an edge fades out there
+   (components/useEdgeFade.ts), so a cut chip reads as "the row goes on". */
+.m-fade-s,
+.m-fade-e,
+.m-fade-se {
+  /* A strip with a chevron over its faded end fades wider (--m-fade-reach). */
+  --m-fade-w: var(--m-fade-reach, 28px);
+  -webkit-mask-image: var(--m-fade-mask);
+  mask-image: var(--m-fade-mask);
+}
+.m-fade-s {
+  --m-fade-mask: linear-gradient(var(--m-fade-dir, 90deg), transparent 0, #000 var(--m-fade-w));
+}
+.m-fade-e {
+  --m-fade-mask: linear-gradient(var(--m-fade-dir, 90deg), #000 calc(100% - var(--m-fade-w)), transparent 100%);
+}
+.m-fade-se {
+  --m-fade-mask: linear-gradient(var(--m-fade-dir, 90deg), transparent 0, #000 var(--m-fade-w), #000 calc(100% - var(--m-fade-w)), transparent 100%);
+}
+:root[dir='rtl'] .m-fade-s,
+:root[dir='rtl'] .m-fade-e,
+:root[dir='rtl'] .m-fade-se {
+  --m-fade-dir: 270deg;
+}
+
+/* The same for a vertical scroller, a form sheet's body above all: it fades
+   out at the top once scrolled and at the foot while more waits below, so a
+   field cut by the footer reads as "the form goes on". Never mirrored. */
+.m-fade-t,
+.m-fade-b,
+.m-fade-tb {
+  --m-fade-h: var(--m-fade-reach-y, 24px);
+  -webkit-mask-image: var(--m-fade-vmask);
+  mask-image: var(--m-fade-vmask);
+}
+.m-fade-t {
+  --m-fade-vmask: linear-gradient(to bottom, transparent 0, #000 var(--m-fade-h));
+}
+.m-fade-b {
+  --m-fade-vmask: linear-gradient(to bottom, #000 calc(100% - var(--m-fade-h)), transparent 100%);
+}
+.m-fade-tb {
+  --m-fade-vmask: linear-gradient(to bottom, transparent 0, #000 var(--m-fade-h), #000 calc(100% - var(--m-fade-h)), transparent 100%);
+}
+
+/* A hint longer than its field ends in an ellipsis instead of being cut off
+   mid-word at the field's edge ("Код аэропорта или город (нап"). */
+.m-root input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+

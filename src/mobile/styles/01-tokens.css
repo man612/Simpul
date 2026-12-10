@@ -1,0 +1,151 @@
+/* ── Mobile rewrite design tokens ─────────────────────────────────────────────
+ * Scoped to .m-root (the MobileShell wrapper) so the mobile design system
+ * never leaks into desktop chrome. Values are the mobile design ground truth;
+ * dark values follow the app-wide `.dark` class strategy.
+ */
+.m-root {
+  --m-ink: #101013;
+  --m-muted: #68686F;
+  --m-faint: #9A9AA1;
+  --m-bg: #F3F2EF;
+  --m-scr: radial-gradient(120% 80% at 50% -10%, #FBFAF7 0%, #F1EFEA 55%, #E9E7E1 100%);
+  --m-glass: rgba(255,255,255,.6);
+  /* The dock's glass: denser than --m-glass, so a photo scrolling under it
+   * neither turns it muddy nor washes out its icons. */
+  --m-dock: rgba(255,255,255,.8);
+  --m-gbr: rgba(255,255,255,.75);
+  --m-card: rgba(255,255,255,.55);
+  --m-cbr: rgba(255,255,255,.75);
+  --m-inner: rgba(255,255,255,.68);
+  --m-inbr: rgba(255,255,255,.9);
+  --m-act: #101013;
+  --m-actfg: #fff;
+  --m-dim: rgba(16,16,19,.4);
+  /* A picture shown full screen (MImageViewer): dark in either scheme, as a photo viewer is. */
+  --m-viewer-bg: rgba(0,0,0,.92);
+  --m-viewer-ink: #fff;
+  --m-viewer-btn: rgba(255,255,255,.15);
+  --m-sheet: rgba(250,250,248,.94);
+  --m-sheetop: #FAFAF8;
+  --m-shbr: rgba(255,255,255,.95);
+  --m-ic: rgba(16,16,19,.04);
+  --m-avbr: rgba(255,255,255,.9);
+  --m-rowbr: rgba(16,16,19,.045);
+  --m-conn: #9A9AA1;
+  --m-mapb: #E8E6E1;
+  --m-mapr: #FBFAF8;
+  --m-mapw: #DFE2E4;
+  --m-mkr: #101013;
+  --m-mkfg: #fff;
+  --m-trackoff: rgba(16,16,19,.14);
+  /* The edge of an empty checkbox: at least 3:1 against a row, so an open item
+   * shows its box rather than reading as plain text. */
+  --m-checkbr: rgba(16,16,19,.55);
+
+  /* Strength of a dayTintProvider plugin's colour on an inactive day chip. A notch
+   * above the desktop badge: the chip has no neutral base under it, so a softer tint
+   * reads as a rendering artifact rather than a deliberate colour. */
+  --day-tint-chip: 20%;
+
+  /* Toggle knob is white on both themes (off-track is translucent enough). */
+  --m-knob: #fff;
+
+  /* Status color canon — theme independent. */
+  --m-st-confirmed: #2FA37A;
+  --m-st-pending: #E8A13A;
+  --m-st-info: #4A7DDB;
+  --m-st-danger: #D6273B;
+  --m-st-neutral: #9A9AA1;
+
+  /* Chrome metrics. --bottom-nav-h stays the single source of truth for
+   * content clearance (same value the legacy shell uses). The demo's fixed
+   * 52px/26px offsets stand in for the phone status bar / home indicator, so
+   * real devices derive them from the safe-area insets. */
+  --bottom-nav-h: calc(84px + env(safe-area-inset-bottom, 0px));
+  /* The safe area the iOS app measures (TrekBridgeViewController
+   * publishSafeArea) is a floor under env(): where a release lays the web view
+   * out below the status bar, WebKit reports 0 while a camera in a corner still
+   * reaches into the page. In a browser the variables are unset: env() alone. */
+  --m-raw-t: max(env(safe-area-inset-top, 0px), var(--trek-native-safe-top, 0px));
+  --m-raw-l: max(env(safe-area-inset-left, 0px), var(--trek-native-safe-left, 0px));
+  --m-raw-r: max(env(safe-area-inset-right, 0px), var(--trek-native-safe-right, 0px));
+  /* An element in a top corner of the screen, such as an iPhone Duo's status
+   * capsule, as the iOS app measures it (TrekBridgeViewController
+   * cornerElement), counts as safe area like a notch, so every screen keeps
+   * clear of it without knowing it is there. Upright the top inset reaches
+   * below it and the sides keep their full width (iOS reports the element as
+   * a side inset too, which is taken back out); on a wide window its side is
+   * given up over the whole height instead (below), where a band across the
+   * top would cost a quarter of the height. 0 on every other device. */
+  --m-safe-t: max(var(--m-raw-t), var(--trek-native-corner-bottom, 0px));
+  --m-safe-l: max(0px, var(--m-raw-l) - var(--trek-native-corner-left, 0px));
+  --m-safe-r: max(0px, var(--m-raw-r) - var(--trek-native-corner-right, 0px));
+  --m-safe-top: calc(var(--m-safe-t) + 12px);
+  /* A side inset plus a little air, for a bar beside it: a bar that ends
+   * exactly at the inset reads as touching what is there. Without an inset
+   * the air is 0 too (min() of 0 and 8px). */
+  --m-safe-l-gap: calc(var(--m-safe-l) + min(var(--m-safe-l), 8px));
+  --m-safe-r-gap: calc(var(--m-safe-r) + min(var(--m-safe-r), 8px));
+  /* The navigation rail's share of the leading edge (wide windows only), what
+   * every full-width fixed bar and the page column start after. */
+  --m-rail-w: 0px;
+}
+
+/* Wide size class (hooks/sizeClass.ts, written to the shell's root as
+ * data-size): the rail on the leading edge takes the dock's place, so nothing
+ * docks at the bottom any more and content only clears the home indicator.
+ * Asked from <html>, so a sheet's own .m-root (portalled, perhaps to body)
+ * reads the same values as the shell. */
+html:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-root {
+  --bottom-nav-h: env(safe-area-inset-bottom, 0px);
+  --m-rail-w: calc(var(--m-safe-l) + 100px);
+  /* A wide window gives up the corner element's side over the whole height,
+   * as an iPhone on its side does for its camera, and keeps the top as it is. */
+  --m-safe-t: var(--m-raw-t);
+  --m-safe-l: max(var(--m-raw-l), var(--trek-native-corner-left, 0px));
+  --m-safe-r: max(var(--m-raw-r), var(--trek-native-corner-right, 0px));
+}
+html[dir='rtl']:has(.m-shell[data-size='wide'], .m-shell[data-size='split']) .m-root {
+  --m-rail-w: calc(var(--m-safe-r) + 100px);
+}
+
+.dark .m-root {
+  --m-ink: #F5F5F7;
+  --m-muted: #9C9CA3;
+  --m-faint: #6E6E76;
+  --m-bg: #0A0A0C;
+  --m-scr: radial-gradient(120% 80% at 50% -10%, #17171C 0%, #0C0C0F 55%, #08080A 100%);
+  --m-glass: rgba(26,26,31,.6);
+  --m-dock: rgba(26,26,31,.82);
+  --m-gbr: rgba(255,255,255,.12);
+  --m-card: rgba(24,24,29,.55);
+  --m-cbr: rgba(255,255,255,.1);
+  --m-inner: rgba(255,255,255,.07);
+  --m-inbr: rgba(255,255,255,.1);
+  --m-act: #F5F5F7;
+  --m-actfg: #101013;
+  --m-dim: rgba(0,0,0,.55);
+  --m-sheet: rgba(22,22,27,.94);
+  --m-sheetop: #191920;
+  --m-shbr: rgba(255,255,255,.14);
+  --m-ic: rgba(255,255,255,.09);
+  --m-avbr: rgba(255,255,255,.14);
+  --m-rowbr: rgba(255,255,255,.07);
+  --m-conn: #6E6E76;
+  --m-mapb: #121215;
+  --m-mapr: #1E1F24;
+  --m-mapw: #0D1013;
+  --m-mkr: #F5F5F7;
+  --m-mkfg: #101013;
+  --m-trackoff: rgba(255,255,255,.14);
+  --m-checkbr: rgba(255,255,255,.4);
+  --day-tint-chip: 28%;
+}
+
+/* Geist "subtext" tier weight — single knob. The design's Geist labels/numbers
+ * read heavy at their declared bold; render the whole tier at Medium (500) for
+ * the fine, low-key look. Higher specificity than Tailwind's font-* utilities,
+ * so it caps font-medium / font-semibold / font-bold / font-extrabold on any
+ * .font-geist span. Retune here if a weight feels too light or heavy. */
+.m-root .font-geist { font-weight: 500; }
+

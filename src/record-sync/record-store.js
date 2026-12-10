@@ -1,4 +1,5 @@
 import { openDB } from 'idb';
+import { createScopedDrafts } from './scoped-drafts.js';
 import { equal, resolveRecord } from '../sync-merge.js';
 import { reconcileLegacy } from './legacy-reconcile.js';
 import { editIntents, mergePending, validatePage, workspaceView } from './model.js';
@@ -179,6 +180,7 @@ export async function openRecordWorkspace(name = 'simpul-record-workspace', { sc
 
   return {
     view, initialize, mutate, resolve, prepare, acknowledge, reject, applyPage,
+    ...(scopeKey === undefined ? {} : createScopedDrafts(db)),
     state: () => read(state => state),
     freezeRollback: sourceHash => write(async (state, { pending, save }) => {
       if (state.cursor === null) return 'uninitialized';
