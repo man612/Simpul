@@ -49,3 +49,5 @@ Wave 7 integrated PR #36 `b8cb20e3`, all three jobs passed. Wave 8 review: isola
 Wave 8 PR #37 initial CI failed at formatting only; exact hosted formatter output applied, runtime tests now independently report even when quality fails. All three exact-head jobs remain mandatory.
 
 Wave 8 second CI: quality green, 154/155 on both OSes. Specific case-sensitive assertion repaired; all three exact-head jobs remain mandatory.
+
+Wave 8 PR #37 integrated `b531207f` (155/155; all three jobs passed). Wave 9 in review: fixed scoped native JSON command boundary with bounded metadata snapshots/commits. Trusted session establishment, binary transport, WebView registration, resource budgets, native backup and physical proof remain open.

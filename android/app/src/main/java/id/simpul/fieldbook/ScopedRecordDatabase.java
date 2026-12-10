@@ -78,6 +78,11 @@ final class ScopedRecordDatabase implements AutoCloseable {
     }
 
     synchronized JSONObject snapshot() throws Exception {
+        return snapshot(Integer.MAX_VALUE, Long.MAX_VALUE);
+    }
+
+    // Rehearsal gateway bounds serialized row collection before returning to a bridge.
+    synchronized JSONObject snapshot(int maxRows, long maxBytes) throws Exception {
         db.beginTransactionNonExclusive();
         try {
             JSONObject result = new JSONObject();
@@ -85,9 +90,16 @@ final class ScopedRecordDatabase implements AutoCloseable {
             result.put("token", token == null ? JSONObject.NULL : token);
             JSONArray rows = new JSONArray();
             try (Cursor cursor = db.rawQuery(sql.getString("rows"), new String[]{scope})) {
-                while (cursor.moveToNext()) rows.put(new JSONObject()
-                    .put("bucket", cursor.getString(0)).put("key", cursor.getString(1))
-                    .put("payload", cursor.getString(2)));
+                long bytes = 256; // envelope and UUID token allowance
+                while (cursor.moveToNext()) {
+                    if (rows.length() >= maxRows) throw new IllegalStateException("Snapshot row limit");
+                    JSONObject row = new JSONObject()
+                        .put("bucket", cursor.getString(0)).put("key", cursor.getString(1))
+                        .put("payload", cursor.getString(2));
+                    bytes += row.toString().getBytes(StandardCharsets.UTF_8).length + 1L;
+                    if (bytes > maxBytes) throw new IllegalStateException("Snapshot byte limit");
+                    rows.put(row);
+                }
             }
             result.put("rows", rows);
             db.setTransactionSuccessful();

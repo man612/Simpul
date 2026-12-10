@@ -62,3 +62,6 @@ Additive v3 scope/hash chunk tables, transactional checksum-verified cache repai
 
 ### P0-03/04/07 native attachment references (review)
 Internal packed row tags keep large canonical data URLs as exact prefix + scoped SHA-256 reference; hydration verified, file-first CAS publication, no deletion or eviction. Old inline rows readable, new tags incompatible with old reader. Required local-only blobs must survive backup/restore; no actual bridge or active storage change.
+
+### P0-07/08 native gateway rehearsal (review)
+Package-private gateway owns one pre-bound database, accepts fixed record/draft operations with strict shape and experimental byte/row limits, no scope selection or raw SQL, closes permanently. No registered Capacitor plugin or trusted authentication. See P0-07 decision for remaining activation gates.

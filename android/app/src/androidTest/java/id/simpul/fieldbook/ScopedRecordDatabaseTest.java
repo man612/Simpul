@@ -155,4 +155,125 @@ public class ScopedRecordDatabaseTest {
             }
         } finally { SQLiteDatabase.deleteDatabase(file); }
     }
+
+    private static JSONObject command(String op) throws Exception {
+        return new JSONObject().put("op", op);
+    }
+
+    private static JSONObject writeCommand(Object expected, JSONArray changes) throws Exception {
+        return command("commit").put("expected", expected).put("changes", changes);
+    }
+
+    @Test public void gatewayFixedScopeCasDraftAndLifetime() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-gateway-", ".sqlite", context.getCacheDir());
+        try {
+            try (ScopedRecordGateway a = new ScopedRecordGateway(new ScopedRecordDatabase(context, file, A));
+                 ScopedRecordGateway b = new ScopedRecordGateway(new ScopedRecordDatabase(context, file, B))) {
+                assertTrue(a.execute(command("snapshot")).isNull("token"));
+                assertTrue(a.execute(writeCommand(JSONObject.NULL, new JSONArray().put(put("r", "a"))))
+                    .getBoolean("committed"));
+                assertTrue(b.execute(writeCommand(JSONObject.NULL, new JSONArray().put(put("r", "b"))))
+                    .getBoolean("committed"));
+                JSONObject saved = a.execute(command("snapshot"));
+                assertFalse(a.execute(writeCommand(JSONObject.NULL, new JSONArray().put(put("r", "stale"))))
+                    .getBoolean("committed"));
+                assertTrue(a.execute(command("commitDraft").put("key", "draft-v1:editor")
+                    .put("expected", JSONObject.NULL).put("payload", "saved")).getBoolean("committed"));
+                assertFalse(a.execute(command("commitDraft").put("key", "draft-v1:editor")
+                    .put("expected", JSONObject.NULL).put("payload", "stale")).getBoolean("committed"));
+                assertTrue(b.execute(command("readDraft").put("key", "draft-v1:editor")).isNull("payload"));
+                assertEquals(saved.toString(), a.execute(command("snapshot")).toString());
+                a.close();
+                a.close();
+                try {
+                    a.execute(command("snapshot"));
+                    fail("Closed gateway accepted command");
+                } catch (IllegalStateException expected) { assertEquals("Gateway closed", expected.getMessage()); }
+                assertEquals("b", b.execute(command("snapshot")).getJSONArray("rows").getJSONObject(0).getString("payload"));
+            }
+            try (ScopedRecordGateway reopened = new ScopedRecordGateway(new ScopedRecordDatabase(context, file, A))) {
+                assertEquals("saved", reopened.execute(command("readDraft").put("key", "draft-v1:editor")).getString("payload"));
+                assertEquals("a", reopened.execute(command("snapshot")).getJSONArray("rows").getJSONObject(0).getString("payload"));
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
+
+    @Test public void gatewayRejectsUnknownFieldsTypesAndCommandsBeforeMutation() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-gateway-invalid-", ".sqlite", context.getCacheDir());
+        try {
+            try (ScopedRecordGateway gateway = new ScopedRecordGateway(new ScopedRecordDatabase(context, file, A))) {
+                assertTrue(gateway.execute(writeCommand(JSONObject.NULL, new JSONArray().put(put("r", "original"))))
+                    .getBoolean("committed"));
+                JSONObject saved = gateway.execute(command("snapshot"));
+                String token = saved.getString("token");
+                JSONObject[] invalid = {
+                    command("snapshot").put("scope", B),
+                    command("sql").put("query", "SELECT 1"),
+                    command("readFile").put("hash", "x"),
+                    command("commit").put("expected", JSONObject.NULL),
+                    writeCommand(7, new JSONArray().put(put("r", "wrong type"))),
+                    writeCommand(token, new JSONArray().put(put("r", "changed")).put(put("r2", "bad").put("scope", B))),
+                    writeCommand(token, new JSONArray().put(put("r", "changed")).put(new JSONObject()
+                        .put("op", "delete").put("bucket", "meta").put("key", "wrong"))),
+                    command("commitDraft").put("key", "draft-v1:editor").put("expected", JSONObject.NULL)
+                        .put("payload", 17),
+                    command("readDraft").put("key", "../invalid")
+                };
+                for (JSONObject request : invalid) {
+                    try {
+                        gateway.execute(request);
+                        fail("Invalid request accepted: " + request.getString("op"));
+                    } catch (IllegalArgumentException | org.json.JSONException expected) { /* expected */ }
+                    assertEquals(saved.toString(), gateway.execute(command("snapshot")).toString());
+                }
+                assertTrue(gateway.execute(command("readDraft").put("key", "draft-v1:editor")).isNull("payload"));
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
+
+    @Test public void gatewayRejectsAggregateOversizeWithoutPartialResultsOrWrites() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-gateway-budget-", ".sqlite", context.getCacheDir());
+        try {
+            try (ScopedRecordDatabase writer = new ScopedRecordDatabase(context, file, A);
+                 ScopedRecordGateway gateway = new ScopedRecordGateway(new ScopedRecordDatabase(context, file, A))) {
+                JSONObject before = gateway.execute(command("snapshot"));
+                String large = new String(new char[256 * 1024]).replace('\0', 'x');
+                JSONArray changes = new JSONArray();
+                for (int i = 0; i < 5; i++) changes.put(put("r" + i, large));
+                try {
+                    gateway.execute(writeCommand(JSONObject.NULL, changes));
+                    fail("Oversized commit accepted");
+                } catch (IllegalArgumentException expected) { assertEquals("Command byte limit", expected.getMessage()); }
+                assertEquals(before.toString(), gateway.execute(command("snapshot")).toString());
+                assertTrue(writer.commit(null, changes));
+                String saved = writer.snapshot().getString("token");
+                try {
+                    gateway.execute(command("snapshot"));
+                    fail("Oversized snapshot returned");
+                } catch (IllegalStateException expected) { assertEquals("Snapshot byte limit", expected.getMessage()); }
+                assertEquals(saved, writer.snapshot().getString("token"));
+                JSONArray remove = new JSONArray();
+                for (int i = 0; i < 5; i++) remove.put(new JSONObject()
+                    .put("op", "delete").put("bucket", "confirmed").put("key", "r" + i));
+                assertTrue(writer.commit(saved, remove));
+                JSONArray many = new JSONArray();
+                for (int i = 0; i <= ScopedRecordGateway.MAX_ROWS; i++) many.put(put("small" + i, "x"));
+                String current = writer.snapshot().getString("token");
+                try {
+                    gateway.execute(writeCommand(current, many));
+                    fail("Oversized change count accepted");
+                } catch (IllegalArgumentException expected) { assertEquals("Invalid change count", expected.getMessage()); }
+                assertEquals(current, writer.snapshot().getString("token"));
+                assertTrue(writer.commit(current, many));
+                try {
+                    gateway.execute(command("snapshot"));
+                    fail("Oversized row count returned");
+                } catch (IllegalStateException expected) { assertEquals("Snapshot row limit", expected.getMessage()); }
+                assertEquals(1025, writer.snapshot().getJSONArray("rows").length());
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
 }

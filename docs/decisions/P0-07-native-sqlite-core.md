@@ -26,3 +26,6 @@ Wave 7 review repair: validate the full packed tree before hydrating any referen
 
 ### Wave 8 — recovery rehearsal
 Test-only consistent whole-database staging copy (VACUUM INTO), read-only audit of packed refs and scoped chunks, strict expected fixture scope set, independent replay test. No production import/export, native activation, encryption or user backup claim. See STATUS for evidence and limits.
+
+### Wave 9 — native gateway rehearsal
+Use a package-private, fixed-scope, owned handle and four strictly shaped metadata commands. 1 MiB serialized UTF-8 / 1024 rows are rehearsal caps, not full memory guarantees. No SQL/path/scope or binary commands; synchronized close cannot be reopened. Not a registered Capacitor plugin or authorization, and no proof of response fencing after an already-started operation. Trusted session composition, origin/navigation security, background bounded executor, sanitized bridge error contract, streaming, actual device measurement, owner recovery approval remain required. See STATUS.
