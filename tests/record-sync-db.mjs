@@ -6,6 +6,7 @@ import { postgresRecordSync } from '../server/record-sync.mjs';
 import { recordSyncRoutes } from '../server/record-sync-api.mjs';
 import { planWorkspace } from '../server/migration/workspace-plan.mjs';
 import { migrationFixture } from './migration-fixture.mjs';
+import { seedIdentityFixture, assertIdentityFixture } from './identity-db.mjs';
 
 const encode = value => JSON.parse(JSON.stringify(value));
 const change = (record, expectedVersion = null) => ({ id: record.id, expectedVersion, record });
@@ -190,8 +191,11 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
       await reconnect.end();
     }
 
+    await seedIdentityFixture(pool);
     const restored = await restoreBackup();
     try {
+      await assertIdentityFixture(restored);
+      console.log('IDENTITY RESTORE PASS: pre-linked identities and membership decisions preserved by pg_dump/pg_restore');
       const restoredRepository = postgresRecordSync(restored, { rehearsal: true });
       assert.deepEqual(await restoredRepository.snapshot(), final);
       assert.deepEqual(await restoredRepository.changesSince(1, 1), { ...nextPage, head: final.cursor });
