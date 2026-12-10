@@ -1,6 +1,7 @@
 import { createRecordApi } from './record-api.js';
 import { openRecordWorkspace } from './record-store.js';
 import { syncRecords } from './session.js';
+import { createScopedPreview } from './scoped-preview.js';
 
 // Rehearsal only. A trusted caller must establish deployment and identity.
 // Persist only the stable partition, never the credential or session lifetime.
@@ -52,7 +53,7 @@ export async function openScopedSession(identity, credential, { fetcher = global
     headers.set('X-Simpul-Workspace', scope.workspaceId);
     const response = await fetcher(path, { ...options, headers, cache: 'no-store',
       credentials: 'omit', redirect: 'error',
-      signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(12000)]) });
+      signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(12000), ...(options.signal ? [options.signal] : [])]) });
     guard();
     if (response.status === 401 || response.status === 403) {
       lifetime.abort(new Error('Scoped session denied'));
@@ -60,8 +61,8 @@ export async function openScopedSession(identity, credential, { fetcher = global
     }
     return response;
   }
-  async function request(path, options) {
-    const response = await fetchFile('/api/records/' + path, options);
+  async function jsonRequest(path, options) {
+    const response = await fetchFile(path, options);
     const body = await response.json().catch(error => {
       guard();
       if (response.ok) throw error;
@@ -71,7 +72,31 @@ export async function openScopedSession(identity, credential, { fetcher = global
     if (!response.ok) throw Object.assign(new Error(body.error || 'Server tidak tersedia'), { status: response.status });
     return body;
   }
+  async function request(path, options) {
+    const body = await jsonRequest('/api/records/' + path, options);
+    if (path.startsWith('changes?')) {
+      // Reject a foreign generation BEFORE reconstructEntries can read/cache files.
+      const { sourceHash } = await store.state();
+      guard();
+      if (!sourceHash || body.sourceHash !== sourceHash) throw new Error('Sumber sinkronisasi berubah.');
+    }
+    return body;
+  }
   const api = createRecordApi(request, fetchFile);
+  api.verifySource = async (cursor, sourceHash) => {
+    const page = await request('changes?files=separate&after=' + cursor);
+    if (page.sourceHash !== sourceHash || !Number.isSafeInteger(page.head) || page.head < cursor) {
+      throw new Error('Sumber sinkronisasi berubah.');
+    }
+  };
+  async function readMode() {
+    const mode = await jsonRequest('/api/workspace/mode');
+    guard();
+    if (mode.mode !== 'records' && mode.mode !== 'legacy') throw new Error('Invalid workspace mode');
+    // Observation only: never select a local workspace or reconcile legacy data.
+    return { mode: mode.mode, rollbackCursor: mode.rollbackCursor ?? null, rollbackSource: mode.rollbackSource ?? null };
+  }
+  const readThumbnail = createScopedPreview(fetchFile, lifetime.signal);
   function sync() {
     guard();
     if (!syncing) {
@@ -94,5 +119,6 @@ export async function openScopedSession(identity, credential, { fetcher = global
     return closing;
   }
   return Object.freeze({ scope, view: store.view, mutate: store.mutate, resolve: store.resolve,
-    readDraft: store.readDraft, writeDraft: store.writeDraft, discardDraft: store.discardDraft, sync, close });
+    readDraft: store.readDraft, writeDraft: store.writeDraft, discardDraft: store.discardDraft,
+    readMode, readThumbnail, sync, close });
 }

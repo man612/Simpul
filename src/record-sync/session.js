@@ -30,6 +30,9 @@ export async function syncRecords(store, api = recordApi, loadLegacy) {
     if (retired) throw new Error('workspace-in-legacy-mode');
     if (outbox && outbox.receipt === null) {
       try {
+        // Scoped rehearsal checks generation before any replay upload. The server
+        // remains authoritative and must fence PUT/POST against restore races.
+        if (api.verifySource) await api.verifySource(cursor, outbox.sourceHash);
         const receipt = await api.push(outbox, store);
         await store.acknowledge(outbox.operationId, receipt);
       } catch (error) {
