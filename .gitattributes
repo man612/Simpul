@@ -72,3 +72,5 @@ src/native/sqlite-session.js text eol=lf
 tests/sqlite-draft-session.test.mjs text eol=lf
 src/native/sqlite-file-cache.js text eol=lf
 tests/sqlite-file-cache.test.mjs text eol=lf
+src/native/sqlite-attachment-rows.js text eol=lf
+tests/sqlite-attachment-rows.test.mjs text eol=lf

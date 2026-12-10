@@ -131,3 +131,7 @@ P0 wave 4: `node --test tests/sqlite-record-core.test.mjs` uses built-in Node 24
 P0 wave 5: `node --test tests/sqlite-draft-session.test.mjs` (real Node SQLite temp files); Android native CI now requires OK (2 tests) and emulator marker, including actual v1->v2 fixture migration/draft CAS. Current Android app remains on existing storage; no physical proof.
 
 P0 wave 6: `node --test tests/sqlite-file-cache.test.mjs` (real Node SQLite files). Android native gate now requires OK (3 tests) including chunked file recovery/rollback. Current Android app still uses existing storage; cache and row-size limits are rehearsal only.
+
+P0 wave 7: `node --test tests/sqlite-attachment-rows.test.mjs`; four real SQLite tests registered in npm test. Native emulator still requires three tests; new packed JS format has no mounted WebView bridge. Local runner unavailable at review, full CI mandatory.
+
+PR #36 repair: six wave-7 SQLite test groups in sqlite-attachment-rows.test.mjs. Do not bypass Prettier; verify all three jobs. New tests cover validation before I/O and stale publication after file commit.

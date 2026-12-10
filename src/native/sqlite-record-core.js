@@ -1,6 +1,7 @@
 import { createLocalEdits } from '../record-sync/local-edits.js';
 import { createReplicationState } from '../record-sync/replication-state.js';
-import { encodeRow, decodeRow } from './sqlite-row-codec.js';
+import { packRow, unpackRow } from './sqlite-row-codec.js';
+import { createAttachmentRows } from './sqlite-attachment-rows.js';
 import { createSqliteDrafts } from './sqlite-drafts.js';
 import { createSqliteFileCache } from './sqlite-file-cache.js';
 
@@ -19,7 +20,9 @@ function validKey(bucket, key) {
 // run in one SQLite transaction. No SQL or credentials cross this interface.
 // No automatic retry: a caller's mutation callback must not run twice.
 export function createSqliteRecordCore(driver) {
+  const cache = createSqliteFileCache(driver);
   async function transact(mode, run) {
+    const rows = createAttachmentRows(cache);
     const snapshot = await driver.snapshot();
     if (
       !snapshot ||
@@ -32,7 +35,7 @@ export function createSqliteRecordCore(driver) {
     for (const { bucket, key, payload } of snapshot.rows) {
       if (!validKey(bucket, key) || maps[bucket].has(key))
         throw Error('Invalid SQLite row identity');
-      const value = decodeRow(payload);
+      const value = await rows.decode(payload);
       if (!value || typeof value !== 'object' || (bucket !== 'meta' && value.id !== key))
         throw Error('Invalid SQLite row value');
       maps[bucket].set(key, value);
@@ -49,9 +52,9 @@ export function createSqliteRecordCore(driver) {
           (add && map.has(key))
         )
           throw Error('Invalid SQLite write');
-        const payload = encodeRow(value);
-        map.set(key, decodeRow(payload));
-        changes.set(JSON.stringify([bucket, key]), { op: 'put', bucket, key, payload });
+        const packed = packRow(value);
+        map.set(key, unpackRow(packed));
+        changes.set(JSON.stringify([bucket, key]), { op: 'put', bucket, key, packed });
       };
       return {
         get: async (key) => structuredClone(map.get(key)),
@@ -72,10 +75,21 @@ export function createSqliteRecordCore(driver) {
       pending: access('pending'),
       save: (next) => meta.put(next, 'state'),
     });
-    if (changes.size && !(await driver.commit(snapshot.token, [...changes.values()]))) {
-      throw Object.assign(Error('SQLite workspace changed; reload and retry explicitly'), {
-        code: 'sqlite-stale',
-      });
+    if (changes.size) {
+      const prepared = [];
+      for (const { packed, ...change } of changes.values()) {
+        prepared.push(
+          change.op === 'put' ? { ...change, payload: await rows.encodePacked(packed) } : change,
+        );
+      }
+      // All payloads validated before file writes; publish references only
+      // after the file commits. Stale record commits retain orphan files.
+      await rows.flush();
+      if (!(await driver.commit(snapshot.token, prepared))) {
+        throw Object.assign(Error('SQLite workspace changed; reload and retry explicitly'), {
+          code: 'sqlite-stale',
+        });
+      }
     }
     return result;
   }
@@ -84,8 +98,8 @@ export function createSqliteRecordCore(driver) {
   return {
     ...createLocalEdits({ read, write }),
     ...createReplicationState(write),
-    ...createSqliteDrafts(driver),
-    ...createSqliteFileCache(driver),
+    ...createSqliteDrafts(driver, cache),
+    ...cache,
     state: () => read((state) => state),
     freezeRollback: (sourceHash) =>
       write(async (state, { pending, save }) => {

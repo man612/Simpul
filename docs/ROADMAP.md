@@ -117,3 +117,11 @@ PR #32 integrated at `b69dd935` (129/129 and three jobs + main CI passed). P0 wa
 PR #33 integrated at `d4c66f98` with 134/134 and actual Android SQLite emulator test. P0 wave 5 review: additive native rehearsal schema v2, independent draft CAS and session lifetime; 140/140 local. No native activation or full P0 acceptance.
 
 PR #34 integrated at `4b77c353` with 140/140 and actual two native emulator tests. P0 wave 6 review: additive v3 isolated chunked binary cache, attachment integrity/repair and lifecycle fencing; 145/145 local. Native activation, reference externalization, backup/restore and physical testing remain open.
+
+PR #35 integrated at `51b83057` with 145/145 and three native Android tests. Wave 7 review: native large attachment references in records, outbox and drafts; no bridge or activation. Full CI pending; see P0-CLOSURE and STATUS.
+
+PR #36 initial CI stopped on format checks in Linux/Windows; Android emulator passed. Same PR repair adds full packed-row preflight and concurrent publication regression. Six new wave-7 tests await full CI; no merge until all three jobs pass.
+
+PR #36 second CI still stops at one test file's Prettier check. Repair and failure-only formatter diagnostics in review; all three exact-head jobs required. P0-02/03/04/07/08 recovery acceptance refined in STATUS/HANDOFF; backup/restore and trusted bridge remain unimplemented.
+
+PR #36 third format check: exact head `87ab89f6`, [CI 48539262628](https://github.com/man612/Simpul/actions/runs/48539262628), Android passed, Linux/Windows stopped at Prettier before unit tests. The failure-only diagnostic ran lockfile-pinned formatter and emitted exactly two hunks in sqlite-attachment-rows.test.mjs. Applied both verbatim with context verification; no test semantics, source, dependencies or gate changes. New exact-head three-job CI required. No backup implementation or owner store changes.
