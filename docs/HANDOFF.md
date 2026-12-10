@@ -1,5 +1,10 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — integrate PR #16; research authenticated HTTP and offline session isolation
+
+- PR #16 `47578e8c` -> `c47a7a53`, exact tested tree. [CI 48455670859](https://github.com/man612/Simpul/actions/runs/48455670859): 82/82 tests, 196 parsed/93 native/0 errors, 129 runtime modules/305 references/0 cycles; SCOPED RECORD PASS and IDENTITY RESTORE PASS in Linux. Main CI 48459022120 in progress at check.
+- Research-only follow-on [decision](decisions/ENG-10-authenticated-offline-session-research.md). Audited real API/runtime/resolver, client record/legacy stores, session transport, thumbnail, bootstrap, Vite PWA and Android manifest/config. Existing local API unprotected, fixed browser DB/mode, global relative transport, no session-wide cancellation; late sync can still run after UI unmount. Candidate API and offline boundaries with negative tests. Android backup currently enabled; no custom rules identified, verify merged manifest/device behavior. No production changes, provider or migration. Proposed ENG-10.2 and ENG-12.1 require implementation approval; keep outbox on logout/switch and never auto-claim legacy data.
+
 ## 2026-12-10 — integrate PR #15; scoped record repository rehearsal
 
 - PR #15 `c0466083` -> `87b79505`, exact tree. [CI 48451774500](https://github.com/man612/Simpul/actions/runs/48451774500): 79/79 tests, syntax 194 parsed/91 native/0 errors, 129 runtime modules/304 references/0 cycles; identity constraints and restore explicitly pass in Linux. Main CI 48454668257: completed/success at check.
