@@ -131,3 +131,5 @@ PR #36 merged `b8cb20e3` after all three exact-head jobs. P0-02/03/04/07/08 wave
 PR #37 initial CI format failure repaired from identical Linux/Windows formatter output; independent quality and runtime diagnostic steps in review (ENG-02.1/P0-06). Recovery tests still await exact-head CI; no P0 acceptance change. See STATUS.
 
 PR #37 second CI: all quality gates green on both OSes, 154/155 tests passed; exact missing-chunk assertion corrected. Reduced SQLite mechanism probe passed all three corruption branches and repaired copy. Full exact-head CI required; no P0 acceptance change.
+
+PR #37 integrated at `b531207f`, 155/155 and all three jobs passed. Wave 9 P0-03/04/07/08 review: package-private native scoped command gateway, byte/row bounds and three new emulator scenarios; no registered plugin, trusted login or activation. All three exact-head jobs required.
