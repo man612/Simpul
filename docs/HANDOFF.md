@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — integrate PR #15; scoped record repository rehearsal
+
+- PR #15 `c0466083` -> `87b79505`, exact tree. [CI 48451774500](https://github.com/man612/Simpul/actions/runs/48451774500): 79/79 tests, syntax 194 parsed/91 native/0 errors, 129 runtime modules/304 references/0 cycles; identity constraints and restore explicitly pass in Linux. Main CI 48454668257: completed/success at check.
+- `maintenance/p0-08-scoped-records`: `12709d9d`, `3c3383a0`, `0fd22ee4`: shared repository factory and seven scoped query helpers, local facade unchanged; non-local rehearsal-only factory with captured trusted principal and no operator methods. Read snapshot authorization; write membership/user row locks before workspace/state locks; scoped thumbnail read doesn't mutate cache. Three new contract tests passed isolated actual JS harness (operationInput stub for denied write), changed JS body syntax parse; full CI pending.
+- Restored disposable DB scenario tests overlapping record/op IDs and cursor, replay, file/hash/link isolation, hydration, thumbnail read, tombstone, revocation and two competing UPDATE lock-timeout probes. Not executed against PG locally; check CI. No actual accounts/provider, HTTP auth, project/object ACL, RLS, offline isolation, schema/data or deployment changes. Registry blocker carried forward; no new attempt. Next scoped API composition/credentials/offline isolation after green CI.
+
 ## 2026-12-10 — integrate PR #14; identity persistence and workspace access rehearsal
 
 - PR #14 `5ec4db06` -> `deadc109`, exact tree. [CI 48447225835](https://github.com/man612/Simpul/actions/runs/48447225835): 74/74 tests, syntax 189 parsed/86 native/0 errors, 126 runtime modules/304 references/0 cycles, Linux/Windows full applicable suite and READ CONSISTENCY PASS. Prior main CI 48446287309 passed; current 48451100857 running at check.

@@ -40,3 +40,7 @@ The experimental principal contract is not exposed over HTTP. Provider-specific 
 ### Candidate membership persistence (rehearsal only)
 
 [ENG-10 workspace access](decisions/ENG-10-workspace-access.md) defines additive candidate internal user/external identity/membership tables, read-only adapters and coarse workspace policy. The installer is invoked only by disposable DB tests. The existing local repository and HTTP API are NOT scoped per authenticated principal or workspace; membership decisions alone cannot isolate data. Do not expose remote or multiuser mode until authenticated composition, explicit scope in every repository method, project/object/file authorization, offline partition, TLS and recovery gates pass. No live schema migration approved.
+
+### Scoped repository rehearsal
+
+The existing local facade remains local-only. An unmounted candidate record repository uses explicit non-local workspace context and a trusted principal; membership and actual queries use that exact scope. Reads use one snapshot; writes hold user/membership share locks before workspace/state locks. This is coarse workspace permission checking only. Legacy local migration planner remains local-only, no scoped provisioning. Actual HTTP auth, identity/session revocation, project/object/file-level policy beyond workspace, offline partition, least-privilege DB role/RLS and owner approval remain gates. See ENG-10 follow-on decision.
