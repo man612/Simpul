@@ -1,0 +1,6 @@
+src/generated-scene-meshes.js
+src/mobile/
+node_modules/
+dist/
+test-results/
+android/

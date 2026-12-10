@@ -1,0 +1,6 @@
+# Keep the initial formatter-checked scope identical on Windows/Linux.
+src/visual-3d.jsx text eol=lf
+src/features/visual/scene/pointer-interaction.js text eol=lf
+src/features/visual/scene/system-color.js text eol=lf
+eslint.config.mjs text eol=lf
+tests/quality-gate.test.mjs text eol=lf

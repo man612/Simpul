@@ -87,3 +87,5 @@ PR #20 initial Linux performance check found a 3D undefined-color-helper regress
 PR #20 integrated at `819e5619` with 91/91 tests and scoped draft/scene verification. ENG-12.1 source/preview and scoped mode observation in review. Full P0 acceptance unchanged.
 
 PR #21 remains in review: recurring CI failure, initial PWA controller timeout, second failed-job log unavailable. Added test-only offline install diagnostics; P0-03 and ENG-12.1 acceptance unchanged.
+
+PR #21 integrated at `fc3d408a` with exact-head full CI; public repository (owner-approved), no runtime exposure. ENG-02.1 actual scoped lint/formatter in review; full P0 acceptance unchanged.
