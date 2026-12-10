@@ -4,6 +4,7 @@ import { createServer } from 'vite';
 import { testScopedTabRecovery } from './scoped-tab-recovery.mjs';
 import { testScopedSourcePreview } from './scoped-source-preview.mjs';
 import { testScopedStorageFailures } from './scoped-storage-failures.mjs';
+import { testScopedFeedAtomicity } from './scoped-feed-atomicity.mjs';
 
 export async function testScopedOfflineBrowser() {
   const server = await createServer({ configFile: false, server: { host: '127.0.0.1', port: 0, strictPort: true } });
@@ -154,6 +155,7 @@ export async function testScopedOfflineBrowser() {
     await testScopedSourcePreview(page);
     await testScopedTabRecovery(origin);
     await testScopedStorageFailures(browser, origin);
+    await testScopedFeedAtomicity(browser, origin);
   } finally {
     try { await browser?.close(); } finally { await server.close(); }
   }
