@@ -61,3 +61,5 @@ Dependencies: PR #6–#29 are integrated and verified (PR #11 retry passed uncha
 Every legacy ID is indexed in at least one of these two tracks. P4-04 is explicitly owned by cross-product usability research; ENG-22 supports documentation and test harness but does not replace the user study. The master release gates remain canonical. Expand ENG child IDs only when a scoped task has acceptance, dependencies and tests; never replace historical status or acceptance by the epic summary.
 
 PR #30 actual P0-04/05 integrated; wave 2 review covers ENG-12 draft writer/recovery and ENG-13 performance evidence plus Android build gate. Check original P0 acceptance in master and P0-CLOSURE. No completed epic claim.
+
+PR #31 integrated after Linux/Windows/Android APK CI; P0 wave 3 review includes ENG-12 legacy local concurrency fence and ENG-13 measured structural comparison optimization. No full epic acceptance.

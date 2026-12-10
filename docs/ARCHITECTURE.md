@@ -47,3 +47,6 @@ The existing local facade remains local-only. An unmounted candidate record repo
 
 ### P0-04 local editor journal (review)
 Separate same-origin local-only IndexedDB journal with per-editor revision CAS, base record and draft payload. Not a committed record, account partition, server backup or native SQLite implementation. See P0-CLOSURE and STATUS for failure/retention/physical gates.
+
+### P0-03 legacy write fence (review)
+The existing kv store gains a separate opaque workspace-write-token; atomic snapshot/token reads and conditional readwrite commits prevent stale current-version tabs from overwriting unsent local data. Missing token handles pre-existing snapshots. No DB version change; rollback resume fences old handles. Stale tab stops local writes/retries, preserves draft and requires explicit reload/recovery; old JS clients must be closed/reloaded. Remote requests already in flight remain subject to server revision CAS and later reconciliation. Not per-record activation, account partition or native SQLite. See STATUS and P0-CLOSURE for proof and limits.

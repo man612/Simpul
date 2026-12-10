@@ -60,3 +60,7 @@ Synthetic fixture 6,170 records (1,448,928 bytes, SHA256 0e9f53627edf98ec71f22d7
 | Workspace save/sync | 2356.98 / 3370.26 / 3370.26 | 16.7 / 66.6 / 500 | 37 | 31676544 |
 
 Ready is scenario completion including Playwright and relevant waits, not rendering latency. rAF gaps sampled through the settling window; isolated large gaps can reflect host scheduling. Heap is Chromium JS heap after the scenario, not process footprint. No React commit instrumentation or physical measurements yet. Prioritize scene creation/selection and legacy full workspace save; profile controlled equal-fixture conditions before attributing a cause or claiming improvement. Keep historical baseline intact.
+
+## 2026-12-10 — P0 wave 3 isolated merge function A/B
+
+Exact pre-change main ff176cce implementation loaded from git show and compared against review branch on Windows Node 24.21.0, same process, 6,170 synthetic records, one local and one remote edit, full result deep equality asserted; 5 warmups each, 15 alternating-order timed calls per implementation (mergeRecords + dirty equality). Previous median 94.48 ms (min 83.51, max 173.45), review median 10.93 ms (min 8.86, max 16.45): 88.4% lower median for this computation only. No persistent cache. This local microbenchmark excludes disk, network, React and rendering; host activity not strictly controlled. Additional local write-fence reads not included. Do not compare directly with previous 19-scenario browser profile or claim whole-app/device speedup. Repeat end-to-end workload under controlled conditions.
