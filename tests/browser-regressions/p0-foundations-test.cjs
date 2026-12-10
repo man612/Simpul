@@ -1,4 +1,9 @@
-const { origin, verifyTestServer, launchBrowser } = require('../legacy.cjs');
+const { origin, verifyTestServer } = require('../legacy.cjs');
+const { chromium } = require('playwright');
+const { args, executablePath } = require('../browser.cjs');
+const { mkdtemp, rm, readFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const assert = require('node:assert/strict');
 (async () => {
   await verifyTestServer();
@@ -8,13 +13,19 @@ const assert = require('node:assert/strict');
   );
   const floor = initial.data.find((r) => r.kind === 'floor' && r.projectId === project.id);
   assert.ok(floor);
-  const browser = await launchBrowser();
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: 'block',
-  });
+  const profile = await mkdtemp(join(tmpdir(), 'simpul-editor-profile-'));
+  const start = () =>
+    chromium.launchPersistentContext(profile, {
+      headless: true,
+      args,
+      executablePath,
+      viewport: { width: 390, height: 844 },
+      serviceWorkers: 'block',
+    });
+  let context;
   try {
-    let page = await context.newPage();
+    context = await start();
+    let page = context.pages()[0] ?? (await context.newPage());
     const errors = [];
     const observe = (p) => {
       p.on('pageerror', (e) => errors.push(e.message));
@@ -28,10 +39,12 @@ const assert = require('node:assert/strict');
     await editor.locator('input.field').first().fill('QA durable draft');
     await editor.getByLabel('Catatan / instruksi').fill('Draft remains offline');
     await editor.getByText('Draf tersimpan lokal · belum menjadi data', { exact: true }).waitFor();
-    await page.close();
-    // Same browser storage, fresh page and app instance. API unavailable.
+    await context.close();
+    context = null;
+    // Re-launch Chromium with the same on-disk profile; API unavailable.
+    context = await start();
     await context.route('**/api/workspace', (r) => r.abort());
-    page = await context.newPage();
+    page = context.pages()[0] ?? (await context.newPage());
     observe(page);
     await page.goto(origin);
     await page.locator('.ctx-resume').waitFor();
@@ -39,6 +52,14 @@ const assert = require('node:assert/strict');
     await page.getByRole('button', { name: 'Draf lokal', exact: true }).click();
     let drafts = page.getByRole('dialog', { name: 'Draf lokal' });
     await drafts.getByText('QA durable draft', { exact: true }).waitFor();
+    const downloading = page.waitForEvent('download');
+    await drafts.getByRole('button', { name: 'Ekspor draf pemulihan' }).click();
+    const download = await downloading;
+    const exported = JSON.parse(await readFile(await download.path(), 'utf8'));
+    assert.equal(exported.format, 'simpul-editor-recovery');
+    assert.equal(exported.draft.name, 'QA durable draft');
+    assert.equal(exported.draft.notes, 'Draft remains offline');
+    assert.equal(exported.existing, false);
     await drafts.getByRole('button', { name: 'Lanjutkan draf' }).click();
     editor = page.getByRole('dialog', { name: 'Sunting data' });
     await editor.waitFor();
@@ -77,7 +98,7 @@ const assert = require('node:assert/strict');
       initial.data,
       'draft modified server records',
     );
-    console.log('P0-04 UI DRAFT RECOVERY PASS');
+    console.log('P0-04 UI DRAFT RECOVERY PASS (persistent browser restart and export)');
     // Known synthetic project/floor: actual SVG projection, calibration and
     // no persisted coordinate migration. No real user data is touched.
     await context.unroute('**/api/workspace');
@@ -139,8 +160,8 @@ const assert = require('node:assert/strict');
     assert.equal(errors.length, 0, errors.join(';'));
     console.log('P0-05 UI PLAN SCALE PASS');
   } finally {
-    await context.close();
-    await browser.close();
+    if (context) await context.close();
+    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 })().catch((e) => {
   console.error(e);

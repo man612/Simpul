@@ -14,6 +14,8 @@ import EditorAttachments from './EditorAttachments.jsx';
 import { sameRecord } from './editor-draft.js';
 import { equal } from '../../sync-merge.js';
 import { useLocalEditorDraft } from './useLocalEditorDraft.js';
+import { draftRecoveryDocument } from './draft-recovery.js';
+import { exportFile } from '../../store.js';
 export default function Editor({ open, value, data, close, save, saving, recovery, notify }) {
   const [draft, set] = useState(recovery?.value.draft || value),
     [working, setWorking] = useState(false),
@@ -286,6 +288,30 @@ export default function Editor({ open, value, data, close, save, saving, recover
             </label>
             <EditorChecklist draft={draft} change={change} />
             <EditorAttachments draft={draft} change={change} attach={attach} />
+            {(dirty || recovery) && (
+              <Button
+                secondary
+                disabled={working}
+                onClick={() => {
+                  try {
+                    exportFile(
+                      'simpul-draf-pemulihan.json',
+                      draftRecoveryDocument({
+                        base: value,
+                        draft,
+                        existing: baseExisting,
+                        updatedAt: new Date().toISOString(),
+                      }),
+                    );
+                    notify?.('Ekspor draf diminta. Simpan file secara aman.');
+                  } catch {
+                    setErr('Ekspor draf gagal; isian tetap tersedia.');
+                  }
+                }}
+              >
+                Ekspor draf pemulihan
+              </Button>
+            )}
             {err && (
               <p className="form-error" role="alert">
                 {err}
