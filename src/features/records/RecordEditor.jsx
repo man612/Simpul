@@ -120,7 +120,7 @@ export default function Editor({ open, value, data, close, save, saving, recover
       setErr(
         error.code === 'draft-conflict'
           ? 'Draf berubah di tab lain. Isian tetap tersedia; jangan menimpa draf lain.'
-          : error.code === 'stale-editor'
+          : error.code === 'stale-editor' || error.code === 'stale-local-workspace'
             ? error.message
             : 'Gagal menyimpan ke perangkat. Coba lagi; isian masih tersedia.',
       );
