@@ -1,0 +1,25 @@
+# P0 closure register — wave 1
+
+As of 2026-12-10. Owner resumed P0-04/05 and requested larger coherent delivery waves; P1–P4 product epics remain deferred. This is an evidence/closure view of the original eight P0 packages, not replacement acceptance or a claim of production readiness. Source of truth: ROADMAP, STATUS, decisions, exact commit/CI. Baseline main 4f35be1e, 119/119; current review branch adds actual editor recovery and geometry changes. Every wave must use a disposable synthetic fixture and exact-head CI.
+
+| Package | Integrated evidence / review scope | Remaining release gate / next execution |
+|---|---|---|
+| P0-01 | Linux/Windows build, browser harness, Linux PostgreSQL; historical multi-sample profile; local review tests/build and new actual UI regression | Repeat equivalent workload with multiple samples (not one-sample smoke); collect p50/p95/max/long tasks, actual memory/interaction and React commits; Windows Podman DB and physical device. Do not treat timing on different fixture/hardware as comparable. |
+| P0-02 | 17-kind synthetic migration, byte/hash/unknown-field/ID parity, rollback; scoped identity restore rehearsal | Inventory and explicit review of actual owner workspace locally; approved backup and restore drill, no customer data in git/cloud; domain provenance/relationship decisions and authorized live migration. |
+| P0-03 | Staged record DB/browser sync, outbox, source fence, replay, conflict, cutover rollback; attachment checks and page-local reuse | Actual owner cutover only after separate approval, aggregate memory/cache retention, multi-tab legacy risk, quota/eviction/process kill and rollback; prove owner backup. |
+| P0-04 | Review: actual local editor journal, status, resume/keep/discard, current-base guard and browser page-reopen offline | Run exact-head CI; full browser process restart, physical Android lifecycle, actual quota/eviction, stale-draft merge/export and retention; real authenticated partition selection before shared-device deployment. |
+| P0-05 | Review: shared physical aspect projection, inverse pointer, default non-distorting image display with explicit legacy overlay, uniform known-distance calibration, route corner preservation | Run exact-head CI; independent axes, rotation/image registration and revision mapping, 3D model registration, physical dimensions verified by user, dependent estimate review; no automatic coordinate migration. |
+| P0-06 | Module extraction, quality gates, scene resources and index, current editor/geometry boundaries | Profile actual bottlenecks with repeated traces, then fix measured hotspots; further app/legacy state/UI and vendor boundary audit; physical GPU/refresh performance. |
+| P0-07 | Capacitor scaffold, PWA build and real cached-shell browser restart | Confirm JDK/Android SDK/Gradle toolchain and build isolated APK; native local SQLite adapter contract, secure authenticated endpoint, actual Android offline/restart/sync and 60/120Hz testing. Never enable cleartext or public local API as workaround. |
+| P0-08 | Threat model, scoped authorization/HTTP/identity persistence and browser isolation rehearsal; file limits and validation | Trusted deployment bootstrap, chosen real provider, verified sessions/roles/project/object policy, cross-tab logout/retention, TLS, secure native token storage, actual restore drill and approved exposure. |
+
+## Next coordinated waves
+
+1. Verify wave 1 exact-head Linux/Windows tests, all real DB and browser paths, then owner-approved merge. Review draft lifecycle and geometry behavior at 320/390/1280 in light/dark; correct regressions before starting additional features.
+2. P0-01/06 performance evidence + P0-04/05 edge closure: run repeatable profiles of forms, navigation, sync and 3D; measure draft write overhead; implement only measured hot-path fixes. Add true browser process restart and stale draft/export scenarios, reference registration and calibration consistency. No broad visual redesign.
+3. P0-03/07/08 secure offline platform: audit native build environment, choose and test local SQLite adapter semantics on synthetic data, authenticated transport/bootstrap and retention policy; provider is an owner choice. Validate real Android and separate test deployment before any actual data/account migration.
+4. Owner-controlled local recovery: actual backup and restore with IDs/links/hashes, explicit rollback and recovery targets, owner approves production mode change. Do not mix with feature work or expose runtime without approval.
+
+Exit: all eight original acceptance requirements in ROADMAP plus release scenarios have concrete evidence; a passing PR or percentage of engineering child tasks does not mean P0 is done.
+
+Wave 1 local evidence: 123/123 unit tests, 262 syntax checks, build and full Chromium UI suite passed; Java 25 present, ANDROID_HOME and adb PATH absent. No physical-device or full release acceptance claim.

@@ -5,6 +5,7 @@ export const browserRegressions = Object.freeze([
   'industrial-motion-test.cjs',
   'technical-test.cjs',
   'palette-test.cjs',
+  'p0-foundations-test.cjs',
 ]);
 
 // One location for paths used by the runner and the standalone-safety test.

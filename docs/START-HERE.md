@@ -14,6 +14,7 @@ Read root AGENTS.md, STATUS, ROADMAP, then the domain spec relevant to your task
 | [ENGINEERING](ENGINEERING.md) | Spatial model, topology, catalog, calculation and test semantics |
 | [RESEARCH-AUDIT](RESEARCH-AUDIT.md) | Historical code findings, references, confidence |
 | [ROADMAP](ROADMAP.md) | Master work register, stable IDs, shared acceptance and evidence |
+| [P0 closure](P0-CLOSURE.md) | P0 foundation wave and unresolved release gates |
 | [Product roadmap](roadmaps/PRODUCT.md) | Product feature/workflow track; deferred during code maintenance |
 | [Software engineering roadmap](roadmaps/SOFTWARE-ENGINEERING.md) | Engineering epics and dependency-ordered maintenance tasks |
 | [SOFTWARE-ENGINEERING](SOFTWARE-ENGINEERING.md) | Code, architecture, portability and quality standards |

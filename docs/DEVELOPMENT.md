@@ -117,3 +117,5 @@ Incoming record validation: `node --test tests/incoming-records.test.mjs`; brows
 Attachment transfer checks: `node --test tests/bounded-attachments.test.mjs`; scoped browser suite now includes attachment recovery with corrupt bytes, stalled reader cancellation and valid retry. Shared 25 MiB per-file transfer ceiling matches server upload; not an aggregate memory/storage or file content safety guarantee.
 
 Attachment reuse: `node --test tests/attachment-reuse.test.mjs` measures lookup/checksum counts and exact canonical encoding parity, not RAM or elapsed performance. Keep memoization within one response/operation; always revalidate later responses and preserve noncanonical opaque fields.
+
+P0 wave 1: `node --test tests/p0-foundations.test.mjs`; after build, `npm run test:legacy -- p0-foundations-test.cjs` tests actual draft recovery and calibration against disposable memory fixture; included in test:ui. See P0-CLOSURE.md for remaining release gates.
