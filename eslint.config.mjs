@@ -17,4 +17,13 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.nodeBuiltin },
     rules: { 'no-undef': 'error' },
   },
+  {
+    // Expand by reviewed module, not a sweeping baseline suppression.
+    files: [
+      'src/visual-3d.jsx',
+      'src/features/visual/scene/camera-controller.js',
+      'src/features/visual/scene/scene-painter.js',
+    ],
+    rules: { 'no-unused-vars': 'error' },
+  },
 ];

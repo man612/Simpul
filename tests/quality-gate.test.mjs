@@ -27,3 +27,14 @@ test('server cannot accidentally rely on browser-only globals', async () => {
   });
   assert.equal(browser.errorCount, 0);
 });
+
+test('reviewed scene modules reject unused bindings without applying that rule to all legacy modules', async () => {
+  const eslint = new ESLint();
+  const code = 'const unused = 1; export const visible = 2;';
+  const [reviewed] = await eslint.lintText(code, {
+    filePath: 'src/features/visual/scene/camera-controller.js',
+  });
+  assert.equal(reviewed.messages[0]?.ruleId, 'no-unused-vars');
+  const [legacy] = await eslint.lintText(code, { filePath: 'src/quality-fixture.js' });
+  assert.equal(legacy.errorCount, 0);
+});

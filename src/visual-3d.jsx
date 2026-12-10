@@ -1,20 +1,20 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SceneToolbar, SceneSelection } from './scene-ui';
-import { physicalMeters, estimatedMount } from './scene-scale';
-import { fitProjection } from './scene-fit';
+import { physicalMeters } from './scene-scale';
 import { mountType, mountHeight } from './scene-mount';
 import { buildScene } from './features/visual/scene/buildScene.js';
 import { createEquipmentCache, releaseSceneContents } from './features/visual/scene/resources.js';
 import { viewerEquipment } from './scene-mesh.js';
 import { createFrameScheduler } from './features/visual/scene/frame-scheduler.js';
 import { sameSceneInputs } from './features/visual/scene/scene-inputs.js';
-import { createPinOccupancy } from './features/visual/scene/pin-occupancy.js';
+import { createSceneCamera } from './features/visual/scene/camera-controller.js';
+import { createScenePainter } from './features/visual/scene/scene-painter.js';
 import ScenePins from './features/visual/scene/ScenePins.jsx';
 import * as T from 'three';
 import { createPointerInteraction } from './features/visual/scene/pointer-interaction.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Box, RotateCcw, Eye, EyeOff, AlertCircle, Maximize, Plus, Minus } from 'lucide-react';
+import { Box, AlertCircle, Maximize, Minus } from 'lucide-react';
 import { assetKey } from './equipment-catalog';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 export default function Visual3D({
@@ -127,202 +127,38 @@ export default function Visual3D({
         new T.Vector3(-w / 2, -0.18, -h / 2),
         new T.Vector3(w / 2, maxHeight, h / 2),
       );
-    let aspect = 1,
-      half = span,
-      viewName = 'iso',
-      overview = true,
-      hiddenTimer = 0,
-      viewWidth = 320,
-      viewHeight = 320,
-      lastHidden = -1;
-    const screen = new T.Vector3();
     const frames = createFrameScheduler(requestAnimationFrame, cancelAnimationFrame);
     function render() {
-      frames.schedule('render', paint);
+      frames.schedule('render', painter.paint);
     }
-    function paint() {
-      renderer.render(scene, camera);
-      el.dataset.drawCalls = String(renderer.info.render.calls);
-      el.dataset.triangles = String(renderer.info.render.triangles);
-      el.dataset.geometryCount = String(renderer.info.memory.geometries);
-      el.dataset.textureCount = String(renderer.info.memory.textures);
-      el.dataset.zoom = camera.zoom.toFixed(3);
-      el.dataset.view = viewName;
-      const e = engine.current;
-      if (!e) return;
-      const width = viewWidth,
-        height = viewHeight,
-        occupied = createPinOccupancy();
-      const pxPerMeter = (height * camera.zoom) / (2 * half);
-      const nice = [
-        0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500,
-      ];
-      const unit = nice.filter((n) => n * pxPerMeter <= 76).at(-1) || 0.001;
-      if (scaleBar.current) {
-        const v = Math.round(unit * pxPerMeter) + 'px';
-        if (scaleBar.current.style.width !== v) scaleBar.current.style.width = v;
-      }
-      if (scaleText.current) {
-        const label =
-          unit < 0.01
-            ? Math.round(unit * 1000) + ' mm'
-            : unit < 1
-              ? Math.round(unit * 100) + ' cm'
-              : unit + ' m';
-        if (scaleText.current.textContent !== label) scaleText.current.textContent = label;
-      }
-      let hiddenCount = 0;
-      const anchors = e.anchors
-        .slice()
-        .sort(
-          (a, b) =>
-            Number(b.id === selectedRef.current) - Number(a.id === selectedRef.current) ||
-            Number(b.warning) - Number(a.warning) ||
-            a.id.localeCompare(b.id),
-        );
-      for (const a of anchors) {
-        const node = pinRefs.current.get(a.id);
-        if (!node) continue;
-        screen.copy(a.point).add(a.group.position).project(camera);
-        const x = ((screen.x + 1) * width) / 2,
-          y = ((1 - screen.y) * height) / 2;
-        const inBounds =
-          screen.z >= -1 && screen.z <= 1 && x > 20 && x < width - 20 && y > 36 && y < height - 36;
-        const collision = occupied.collides(x, y);
-        const show =
-          pinEnabled.current &&
-          a.group.visible &&
-          inBounds &&
-          (!collision || a.id === selectedRef.current);
-        const transform =
-          'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)';
-        if (show && node.style.transform !== transform) node.style.transform = transform;
-        if (node.dataset.shown !== (show ? 'yes' : 'no')) {
-          node.dataset.shown = show ? 'yes' : 'no';
-          node.style.pointerEvents = show ? 'auto' : 'none';
-          node.tabIndex = show ? 0 : -1;
-        }
-        if (show) occupied.add(x, y);
-        else if (pinEnabled.current && a.group.visible && inBounds) hiddenCount++;
-      }
-      el.dataset.pinCollisionChecks = String(occupied.checks);
-      if (hiddenCount !== lastHidden) {
-        lastHidden = hiddenCount;
-        clearTimeout(hiddenTimer);
-        hiddenTimer = setTimeout(() => setHidden(lastHidden), 130);
-      }
-    }
-    function fit() {
-      const width = el.clientWidth || 320,
-        height = el.clientHeight || 320;
-      viewWidth = width;
-      viewHeight = height;
-      aspect = width / height;
-      const old = half;
-      half = fitProjection(camera, bounds, aspect, 1.15);
-      camera.left = -half * aspect;
-      camera.right = half * aspect;
-      camera.top = half;
-      camera.bottom = -half;
-      if (old && camera.zoom !== 1)
-        camera.zoom = Math.max(0.4, Math.min(180, (camera.zoom * half) / old));
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-      if (overview) reset(viewName, false);
-      else render();
-    }
-    function changed() {
-      render();
-      if (controls.enableDamping) frames.schedule('damping', tick);
-    }
-    function tick() {
-      controls.update();
-    }
-    function stopCamera() {
-      frames.cancel('camera');
-    }
-    function interactionStart() {
-      overview = false;
-      stopCamera();
-    }
-    function animate(step, duration = 280, slot = 'camera') {
-      if (frames.closed) return;
-      frames.cancel(slot);
-      if (reduced.matches) {
-        step(1);
-        render();
-        return;
-      }
-      const start = performance.now();
-      const tick = (t) => {
-        const u = Math.min(1, (t - start) / Math.max(1, duration)),
-          k = 1 - Math.pow(1 - u, 3);
-        step(k);
-        render();
-        if (u < 1) frames.schedule(slot, tick);
-      };
-      frames.schedule(slot, tick);
-    }
-    function travel(target, dir, newZoom, animated = true) {
-      const from = controls.target.clone(),
-        fromPos = camera.position.clone(),
-        fromZoom = camera.zoom,
-        distance = span * 2.5 + maxHeight,
-        dest = target.clone().add(dir.clone().normalize().multiplyScalar(distance));
-      const fromDir = fromPos.clone().sub(from).normalize(),
-        toDir = dir.clone().normalize(),
-        q1 = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), fromDir),
-        q2 = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), toDir),
-        fromDist = fromPos.distanceTo(from);
-      const step = (k) => {
-        controls.target.copy(from).lerp(target, k);
-        const v = new T.Vector3(0, 0, 1).applyQuaternion(q1.clone().slerp(q2, k));
-        camera.position
-          .copy(controls.target)
-          .addScaledVector(v, T.MathUtils.lerp(fromDist, distance, k));
-        camera.zoom = T.MathUtils.lerp(fromZoom, newZoom, k);
-        camera.lookAt(controls.target);
-        camera.updateProjectionMatrix();
-        controls.update();
-      };
-      if (animated) animate(step, 360);
-      else {
-        step(1);
-        render();
-      }
-    }
-    function reset(name = 'iso', animated = true) {
-      overview = true;
-      viewName = name;
-      const target = bounds.getCenter(new T.Vector3()),
-        dir = name === 'top' ? new T.Vector3(0, 1, 0.016) : new T.Vector3(0.85, 1.36, 1.05);
-      const probe = camera.clone();
-      probe.position.copy(target).addScaledVector(dir, span * 2);
-      probe.lookAt(target);
-      probe.updateMatrixWorld(true);
-      const needed = fitProjection(probe, bounds, aspect, 1.15);
-      travel(target, dir, Math.max(0.4, Math.min(180, half / needed)), animated);
-    }
-    function focus(id) {
-      overview = false;
-      const a = engine.current?.anchors.find((x) => x.id === id);
-      if (!a) return;
-      const target = a.center.clone().add(a.group.position);
-      const dir = camera.position.clone().sub(controls.target).normalize(),
-        radius = Math.max(0.12, a.meters * 1.25),
-        desired = Math.max(0.4, Math.min(180, half / Math.max(radius, radius / aspect)));
-      travel(target, dir, desired);
-    }
-    function zoom(mult) {
-      overview = false;
-      const a = camera.zoom,
-        b = Math.max(0.4, Math.min(180, a * mult));
-      animate((k) => {
-        camera.zoom = T.MathUtils.lerp(a, b, k);
-        camera.updateProjectionMatrix();
-        controls.update();
-      }, 210);
-    }
+    const { fit, changed, interactionStart, reset, focus, zoom, animate, getView } =
+      createSceneCamera({
+        camera,
+        controls,
+        el,
+        renderer,
+        bounds,
+        span,
+        maxHeight,
+        frames,
+        reduced,
+        render,
+        getAnchors: () => engine.current?.anchors,
+      });
+    const painter = createScenePainter({
+      renderer,
+      scene,
+      camera,
+      el,
+      getEngine: () => engine.current,
+      getView,
+      scaleBar,
+      scaleText,
+      selectedRef,
+      pinRefs,
+      pinEnabled,
+      setHidden,
+    });
     const { startPinMove, down, dragMove, cancel, up } = createPointerInteraction({
       renderer,
       camera,
@@ -393,7 +229,7 @@ export default function Visual3D({
       frames.close();
       ro.disconnect();
       themeObserver.disconnect();
-      clearTimeout(hiddenTimer);
+      painter.close();
       controls.removeEventListener('change', changed);
       controls.removeEventListener('start', interactionStart);
       controls.dispose();
