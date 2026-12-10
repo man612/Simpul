@@ -113,3 +113,5 @@ PR #31 first CI: Linux/Windows passed, Android preparation failed before build (
 PR #31 integrated at `ff176cce` after all three jobs and postmerge CI passed; actual debug APK built/verified. P0 wave 3 review: legacy same-origin write fence and merge equality optimization, offline two-tab recovery and atomic storage tests; native SQLite, physical Android and owner cutover remain open.
 
 PR #32 integrated at `b69dd935` (129/129 and three jobs + main CI passed). P0 wave 4 review: native SQLite record core candidate, real SQLite/IndexedDB parity and Android instrumentation emulator gate. No native activation, migration or full P0 acceptance.
+
+PR #33 integrated at `d4c66f98` with 134/134 and actual Android SQLite emulator test. P0 wave 5 review: additive native rehearsal schema v2, independent draft CAS and session lifetime; 140/140 local. No native activation or full P0 acceptance.

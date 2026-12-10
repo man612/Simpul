@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
  */
 final class ScopedRecordDatabase implements AutoCloseable {
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}");
+    private static final Pattern DRAFT_KEY = Pattern.compile("draft-v1:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}");
     private static final int MAX_ROW_BYTES = 256 * 1024;
     private final SQLiteDatabase db;
     private final String scope;
@@ -40,7 +41,7 @@ final class ScopedRecordDatabase implements AutoCloseable {
         }
         if ("local".equals(ids.getString(2))) throw new IllegalArgumentException("Invalid scope");
         this.scope = scope;
-        try (InputStream stream = context.getAssets().open("simpul-record-sql-v1.json");
+        try (InputStream stream = context.getAssets().open("simpul-record-sql-v2.json");
              ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096]; int n;
             while ((n = stream.read(buffer)) != -1) bytes.write(buffer, 0, n);
@@ -55,6 +56,10 @@ final class ScopedRecordDatabase implements AutoCloseable {
                     JSONArray schema = sql.getJSONArray("schema");
                     for (int i = 0; i < schema.length(); i++) db.execSQL(schema.getString(i));
                     db.setVersion(sql.getInt("version"));
+                } else if (version == 1 && sql.getInt("version") == 2) {
+                    JSONArray migration = sql.getJSONArray("upgradeFrom1");
+                    for (int i = 0; i < migration.length(); i++) db.execSQL(migration.getString(i));
+                    db.setVersion(2);
                 } else if (version != sql.getInt("version")) {
                     throw new IllegalStateException("Unsupported SQLite schema");
                 }
@@ -115,6 +120,33 @@ final class ScopedRecordDatabase implements AutoCloseable {
                 } else throw new IllegalArgumentException("Invalid operation");
             }
             db.execSQL(sql.getString("setToken"), new Object[]{scope,UUID.randomUUID().toString()});
+            db.setTransactionSuccessful();
+            return true;
+        } finally { db.endTransaction(); }
+    }
+
+
+    private static void validateDraftKey(String key) {
+        if (key == null || !DRAFT_KEY.matcher(key).matches())
+            throw new IllegalArgumentException("Invalid draft key");
+    }
+
+    synchronized String readDraft(String key) throws Exception {
+        validateDraftKey(key);
+        try (Cursor cursor = db.rawQuery(sql.getString("draftRead"), new String[]{scope,key})) {
+            return cursor.moveToFirst() ? cursor.getString(0) : null;
+        }
+    }
+
+    synchronized boolean commitDraft(String key, String expected, String payload) throws Exception {
+        validateDraftKey(key);
+        if (payload == null || payload.isEmpty() ||
+            payload.getBytes(StandardCharsets.UTF_8).length > MAX_ROW_BYTES)
+            throw new IllegalArgumentException("Invalid draft payload");
+        db.beginTransactionNonExclusive();
+        try {
+            if (!Objects.equals(expected, readDraft(key))) return false;
+            db.execSQL(sql.getString("draftPut"), new Object[]{scope,key,payload});
             db.setTransactionSuccessful();
             return true;
         } finally { db.endTransaction(); }

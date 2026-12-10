@@ -1,4 +1,4 @@
-# P0 closure register — waves 1–4
+# P0 closure register — waves 1–5
 
 As of 2026-12-10. Owner resumed P0-04/05 and requested larger coherent delivery waves; P1–P4 product epics remain deferred. This is an evidence/closure view of the original eight P0 packages, not replacement acceptance or a claim of production readiness. Source of truth: ROADMAP, STATUS, decisions, exact commit/CI. Baseline main 4f35be1e, 119/119; current review branch adds actual editor recovery and geometry changes. Every wave must use a disposable synthetic fixture and exact-head CI.
 
@@ -31,3 +31,5 @@ Wave 2 PR #31 initial CI Android failed at sdkmanager lookup (before APK build).
 Wave 2 integrated PR #31 `ff176cce` after all three CI jobs and postmerge CI passed; debug APK actual build/identity verified, no physical install. Wave 3 review: actual legacy storage write token, stale-tab recovery, transaction fault/rollback checks, structural JSON equality. 129/129 local and targeted browser passed; isolated merge median 94.48 to 10.93 ms (not whole-app performance). Older JS clients do not honor token; close/reload old tabs. Remaining release gates unchanged.
 
 Wave 3 integrated PR #32 `b69dd935` after all three jobs and main CI. Wave 4 review: shared SQLite SQL, unmounted native Java record database and JS core, real SQLite/Chromium IDB parity across eight states, local 134/134, native emulator gate pending. Read [P0-07 decision](decisions/P0-07-native-sqlite-core.md). No native file/draft/bridge, owner migration, physical device or full acceptance claim.
+
+Wave 4 integrated PR #33 `d4c66f98` after all three exact-head CI jobs including actual native emulator test. Wave 5 review: additive v2 isolated draft table, shared revision rules, native lifetime fencing; 140/140 local, nine scoped browser checks, mandatory two native instrumentation tests pending. Native bridge, file cache, secure login/endpoint, owner migration and physical device gates remain open.

@@ -73,7 +73,7 @@ jobs:
           test -s "$apk"
           unzip -tq "$apk"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/simpul-apk-entries.txt"
-          grep -Fx 'assets/simpul-record-sql-v1.json' "$RUNNER_TEMP/simpul-apk-entries.txt"
+          grep -Fx 'assets/simpul-record-sql-v2.json' "$RUNNER_TEMP/simpul-apk-entries.txt"
           grep -Fx 'assets/public/index.html' "$RUNNER_TEMP/simpul-apk-entries.txt"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/simpul-apk-badging.txt"
           grep -F "package: name='id.simpul.fieldbook'" "$RUNNER_TEMP/simpul-apk-badging.txt"

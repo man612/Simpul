@@ -53,3 +53,6 @@ The existing kv store gains a separate opaque workspace-write-token; atomic snap
 
 ### P0-07 native SQLite core rehearsal (review)
 Versioned shared SQL and per-scope snapshot/token/delta commit, with existing record edit/replication rules reused by JS core. Unmounted package-private Android SQLiteDatabase driver, no bridge. See [P0-07 decision](decisions/P0-07-native-sqlite-core.md) for rehearsal limits and activation gates.
+
+### P0-04/07/08 native draft/lifetime rehearsal (review)
+V2 isolated SQL table for drafts, additive v1 upgrade, independent per-draft CAS and shared revision rules; lifecycle wrapper guards calls/results and waits for started transactions on close. No bridge, native activation, login, credentials, binary cache or actual migration. See P0-07 decision and STATUS.
