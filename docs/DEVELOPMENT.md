@@ -153,3 +153,5 @@ Wave 12: explicit two-class disposable emulator suite requires `OK (15 tests)` i
 Wave 13: three-class disposable Android suite requires `OK (18 tests)` including NativeSessionOwnerTest. Synthetic grants only, not authentication/physical proof. Full three-job CI mandatory.
 
 Wave 14: four native-grant JS test groups and 21-test explicit Android suite. Fastify injection and synthetic grant transport only; no live provider or TLS proof. Exact-head full CI mandatory.
+
+PR #43 repair: hosted Prettier outputs identical on Windows/Linux; apply exact two hunks. 162/162 JS and 21 native tests verified on previous head; builds/browser still require full exact-head CI.

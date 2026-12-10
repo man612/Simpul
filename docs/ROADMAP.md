@@ -145,3 +145,5 @@ PR #40 integrated `fe19b249` (158/158, 12 native tests). Wave 12 P0-06/07/08 rev
 PR #41 integrated `c27ef351` (158/158 JS, 15 native). Wave 13 P0-03/06/07/08 review: native grant validation and single-owner lifecycle; actual trusted credential verification, offline policy and registration remain open. Three new emulator test groups; full exact-head CI required.
 
 PR #42 integrated `72c6edec`, 158/158 and 18 native tests. Wave 14 P0-03/07/08 review: authenticated rehearsal grant endpoint and native HTTPS resolver with verified credential-expiry bound, four JS and three emulator groups. Provider, live TLS, actual plugin and activation remain open. Full CI required.
+
+PR #43 initial CI: 162/162 JS on both OSes and 21 native tests passed; only Prettier failed. Exact identical hosted formatter hunks applied, full exact-head CI required. No P0 acceptance change.

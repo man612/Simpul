@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createExpiringPrincipalResolver, createPrincipalResolver } from '../server/identity/resolve-principal.mjs';
+import {
+  createExpiringPrincipalResolver,
+  createPrincipalResolver,
+} from '../server/identity/resolve-principal.mjs';
 import { createNativeGrant, maxNativeLeaseMs } from '../server/identity/native-grant.mjs';
 import { createAuthenticatedAppForRehearsal } from '../server/identity/authenticated-app.mjs';
 

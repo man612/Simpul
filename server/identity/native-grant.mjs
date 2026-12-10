@@ -11,7 +11,12 @@ export const maxNativeLeaseMs = 15 * 60 * 1000;
 // Native bootstrap is a fresh online authorization, not an offline token.
 // Resolver must independently verify bearer audience/issuer/type/signature and
 // return the internal ID plus verified credential expiry in epoch milliseconds.
-export function createNativeGrant({ deployment, resolveExpiringPrincipal, lookupMembership, now = Date.now }) {
+export function createNativeGrant({
+  deployment,
+  resolveExpiringPrincipal,
+  lookupMembership,
+  now = Date.now,
+}) {
   if (
     !validId(deployment) ||
     typeof resolveExpiringPrincipal !== 'function' ||

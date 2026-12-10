@@ -63,3 +63,5 @@ Wave 11 PR #40 integrated `fe19b249`, all jobs passed. Wave 12 review: bounded n
 Wave 12 PR #41 integrated `c27ef351`, all jobs passed. Wave 13 review: native-only grant seam, internal identity scope and single-owner close fence; no actual authentication or activation, remote revocation, offline policy, quotas, native recovery and physical tests remain open.
 
 Wave 13 PR #42 integrated `72c6edec`, all three jobs passed. Wave 14 review: opt-in authenticated server grant route and native HTTPS resolver; live provider/TLS, actual bridge, offline policy, recovery and physical testing remain gates.
+
+Wave 14 PR #43 initial CI: all JS/native unit tests passed, two format hunks repaired verbatim. Full three-job CI remains mandatory; no activation.
