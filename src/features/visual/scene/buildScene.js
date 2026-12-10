@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { systemColor } from './system-color.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { assetKey } from '../../../equipment-catalog.js';
 import { physicalMeters } from '../../../scene-scale.js';
@@ -8,7 +9,7 @@ import { dispose, disposeRoots, importedRoots, retainImported, releaseSceneConte
 
 // The React effect owns the lifetime; callbacks use the original engine/epoch
 // checks so an older async load cannot attach to a replaced scene.
-export function buildScene({ e, host, floor, rooms, devices, cables, selected, walls, routes, isCurrent, hue }) {
+export function buildScene({ e, host, floor, rooms, devices, cables, selected, walls, routes, isCurrent }) {
 const {root,w,h,span,render}=e;e.animate(()=>{},0,'visual');releaseSceneContents(e);e.guides=new Map();e.equipmentCache.beginBuild();const epoch=Symbol();e.epoch=epoch;e.builds=(e.builds||0)+1;host.dataset.sceneBuilds=String(e.builds);const at=(x,y)=>[(x/100-.5)*w,(y/100-.5)*h];const mat=(c,extra={})=>new T.MeshLambertMaterial({color:c,...extra});
  function mesh(geometry,material,x,y,z,group=root,id){const m=new T.Mesh(geometry,material);m.position.set(x,y,z);if(id){m.userData.id=id;e.objects.push(m)}group.add(m);return m}
  function box(a,b,c,x,y,z,clr,g=root,id){const m=mesh(new T.BoxGeometry(a,b,c),mat(clr),x,y,z,g,id);if(g.userData.wall){const line=new T.LineSegments(new T.EdgesGeometry(m.geometry),new T.LineBasicMaterial({color:'#6f7a7c',transparent:true,opacity:.16}));m.add(line)}return m}
@@ -31,7 +32,7 @@ const {root,w,h,span,render}=e;e.animate(()=>{},0,'visual');releaseSceneContents
  const anchorsById=new Map(e.anchors.map(a=>[a.id,a]));
  for(const c of cables){const a=by.get(c.from),b=by.get(c.to),start=anchorsById.get(c.from)?.center,end=anchorsById.get(c.to)?.center;if(!a||!b||!start||!end)continue;
  const points=c.route3d?[start,...c.route3d.map(([x,y,z])=>{const [xx,zz]=at(x,y);return new T.Vector3(xx,Number(z),zz)}),end]:[start,new T.Vector3(start.x,.13,start.z),...(c.route||[]).map(([x,y])=>{const [xx,zz]=at(x,y);return new T.Vector3(xx,.13,zz)}),new T.Vector3(end.x,.13,end.z),end];
- const active=c.id===selected||c.from===selected||c.to===selected;const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:hue(c.system),transparent:true,opacity:active?.95:selected?.12:.42}));line.userData={id:c.id,from:c.from,to:c.to,system:c.system,routeKind:c.route3d?'recorded':'illustrative'};line.material.userData.baseOpacity=line.material.opacity;routeGroup.add(line);
+ const active=c.id===selected||c.from===selected||c.to===selected;const line=new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:systemColor(c.system),transparent:true,opacity:active?.95:selected?.12:.42}));line.userData={id:c.id,from:c.from,to:c.to,system:c.system,routeKind:c.route3d?'recorded':'illustrative'};line.material.userData.baseOpacity=line.material.opacity;routeGroup.add(line);
  }
 e.equipmentCache.prune();host.dataset.equipmentTemplates=String(e.equipmentCache.size);wallGroup.visible=walls;wallGroup.scale.y=walls?1:.025;routeGroup.visible=routes;render();
 }

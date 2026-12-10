@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as T from 'three';
+import { buildScene } from '../src/features/visual/scene/buildScene.js';
+import { systemColor } from '../src/features/visual/scene/system-color.js';
+import { systemDefinitions } from '../src/domain/records/schema.js';
 import {
   createEquipmentCache, releaseSceneContents, disposeRoots, importedRoots, retainImported,
 } from '../src/features/visual/scene/resources.js';
@@ -150,4 +153,36 @@ test('scene input comparison skips equivalent shallow copies but catches real re
   assert.equal(sameSceneInputs(previous, { ...next, devices: [{ ...next.devices[0], notes: 'changed' }] }), false);
   assert.equal(sameSceneInputs(previous, { ...next, rooms: [{ ...next.rooms[0], bounds: [1, 2, 3, 4] }] }), false);
   assert.equal(sameSceneInputs(previous, { ...next, cables: [] }), false);
+});
+
+test('scene builds connected devices and cable routes without a caller-provided color callback', () => {
+  const e = makeEngine();
+  let renders = 0;
+  Object.assign(e, { w: 20, h: 14, span: 20, animate() {}, render() { renders++; } });
+  const host = { dataset: {} };
+  const floor = { id: 'floor', width: 20, height: 14 };
+  const devices = [
+    { id: 'a', kind: 'device', name: 'Camera', system: 'cctv', x: 20, y: 30 },
+    { id: 'b', kind: 'device', name: 'Switch', system: 'lan', x: 70, y: 60 },
+  ];
+  const cables = [
+    { id: 'c', from: 'a', to: 'b', system: 'lan' },
+    { id: 'd', from: 'a', to: 'b', system: 'unrecognized', route3d: [[40, 50, 1.2]] },
+  ];
+  try {
+    buildScene({ e, host, floor, rooms: [], devices, cables, selected: null,
+      walls: true, routes: true, isCurrent: current => current === e });
+    assert.equal(renders, 1);
+    assert.equal(e.anchors.length, 2);
+    assert.equal(e.routeGroup.children.length, 2);
+    assert.equal(e.routeGroup.children[0].material.color.getHexString(), new T.Color('#398768').getHexString());
+    assert.equal(e.routeGroup.children[1].material.color.getHexString(), new T.Color('#747b84').getHexString());
+    assert.equal(e.routeGroup.children[0].userData.routeKind, 'illustrative');
+    assert.equal(e.routeGroup.children[1].userData.routeKind, 'recorded');
+    assert.equal(host.dataset.sceneBuilds, '1');
+    for (const [id, , color] of systemDefinitions) assert.equal(systemColor(id), color);
+    assert.equal(systemColor(undefined), '#747b84');
+  } finally {
+    releaseSceneContents(e, true);
+  }
 });

@@ -39,7 +39,8 @@ export async function openScopedSession(identity, credential, { fetcher = global
     return work.then(value => { guard(); return value; }).finally(() => active.delete(work));
   }
   const store = Object.fromEntries(['state', 'view', 'mutate', 'resolve', 'prepare',
-    'acknowledge', 'reject', 'applyPage', 'cachedFile', 'cacheFile'].map(method =>
+    'acknowledge', 'reject', 'applyPage', 'cachedFile', 'cacheFile',
+    'readDraft', 'writeDraft', 'discardDraft'].map(method =>
     [method, (...args) => bound(method, ...args)]));
   store.initialize = snapshot => bound('initialize', snapshot, null);
 
@@ -92,5 +93,6 @@ export async function openScopedSession(identity, credential, { fetcher = global
     }
     return closing;
   }
-  return Object.freeze({ scope, view: store.view, mutate: store.mutate, resolve: store.resolve, sync, close });
+  return Object.freeze({ scope, view: store.view, mutate: store.mutate, resolve: store.resolve,
+    readDraft: store.readDraft, writeDraft: store.writeDraft, discardDraft: store.discardDraft, sync, close });
 }
