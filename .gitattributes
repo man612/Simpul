@@ -32,3 +32,4 @@ src/record-sync/bounded-bytes.js text eol=lf
 src/record-sync/file-transport.js text eol=lf
 tests/bounded-attachments.test.mjs text eol=lf
 tests/scoped-attachment-recovery.mjs text eol=lf
+tests/attachment-reuse.test.mjs text eol=lf

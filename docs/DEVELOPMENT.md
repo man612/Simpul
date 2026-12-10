@@ -115,3 +115,5 @@ ENG-12.1 local transaction boundary: `node --test tests/workspace-transaction.te
 Incoming record validation: `node --test tests/incoming-records.test.mjs`; browser feed atomicity scenario also tests invalid initial snapshot and immutable existing record position. Full integration remains required; unknown valid payload fields are not stripped.
 
 Attachment transfer checks: `node --test tests/bounded-attachments.test.mjs`; scoped browser suite now includes attachment recovery with corrupt bytes, stalled reader cancellation and valid retry. Shared 25 MiB per-file transfer ceiling matches server upload; not an aggregate memory/storage or file content safety guarantee.
+
+Attachment reuse: `node --test tests/attachment-reuse.test.mjs` measures lookup/checksum counts and exact canonical encoding parity, not RAM or elapsed performance. Keep memoization within one response/operation; always revalidate later responses and preserve noncanonical opaque fields.

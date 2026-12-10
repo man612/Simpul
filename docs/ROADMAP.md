@@ -101,3 +101,5 @@ PR #25 integrated at `43c1531d` with 105/105 and full exact-head CI. ENG-12.1 re
 PR #26 integrated at `9d24fd68` with 107/107 and full exact-head CI. ENG-12.1 incoming structural validation and expanded feed rollback tests in review; remaining release gates unchanged.
 
 PR #27 integrated at `84991986` with 111/111 and full exact-head CI. ENG-12.1 bounded attachment transfer/recovery in review; aggregate memory, cache retention, actual quota and production gates remain open.
+
+PR #28 integrated at `c04583ad` with 116/116 and full exact-head CI. ENG-12.1 operation-local attachment reuse and bounded base64 conversion in review; aggregate memory/cache retention/actual device and production gates remain open.

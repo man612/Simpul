@@ -16,13 +16,19 @@ export function createRecordApi(request, fetchFile, { signal } = {}) {
     async feed(after, store) {
       const response = await request('changes?files=separate&after=' + after);
       validateFeed(after, response);
-      const batches = [];
-      for (const batch of response.batches) {
-        batches.push({
-          ...batch,
-          changes: await reconstructEntries(batch.changes, store, api.readFile),
-        });
-      }
+      // One page-local verification/conversion map, not a shared session cache.
+      const entries = await reconstructEntries(
+        response.batches.flatMap((batch) => batch.changes),
+        store,
+        api.readFile,
+      );
+      let offset = 0;
+      const batches = response.batches.map((batch) => {
+        const end = offset + batch.changes.length;
+        const changes = entries.slice(offset, end);
+        offset = end;
+        return { ...batch, changes };
+      });
       return { ...response, batches };
     },
     async readFile(hash) {
