@@ -21,7 +21,9 @@ const snapshot = {
 
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), 'simpul-recovery-'));
-  t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  t.after(() =>
+    rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
+  );
   return { directory, path: join(directory, 'active.sqlite') };
 }
 
@@ -68,9 +70,7 @@ test('WAL backup reopens offline work, exact files, drafts and replay identity',
         cursor: 1,
         head: 1,
         sourceHash: 'source',
-        batches: [
-          { cursor: 1, changes: [{ id: 'r', version: 2, position: 0, record: local }] },
-        ],
+        batches: [{ cursor: 1, changes: [{ id: 'r', version: 2, position: 0, record: local }] }],
       };
       assert.equal(await restored.applyPage(0, page), true);
       assert.equal((await restored.view()).dirty, false);
@@ -100,11 +100,18 @@ test('missing or corrupt required files refuse backup despite valid SQLite pages
     assert.throws(() => createRecoverySnapshot(driver.db, directory, [a]), /Recovery file/);
     assert.deepEqual(readdirSync(directory), files);
     await core.cacheFile(hash, bytes);
-    driver.db.prepare('UPDATE file_chunks SET payload=zeroblob(length(payload)) WHERE scope=? AND hash=? AND part=0').run(a, hash);
+    driver.db
+      .prepare(
+        'UPDATE file_chunks SET payload=zeroblob(length(payload)) WHERE scope=? AND hash=? AND part=0',
+      )
+      .run(a, hash);
     assert.throws(() => createRecoverySnapshot(driver.db, directory, [a]), /checksum mismatch/);
     await core.cacheFile(hash, bytes);
     driver.db.prepare('DELETE FROM file_metadata WHERE scope=? AND hash=?').run(a, hash);
-    assert.throws(() => createRecoverySnapshot(driver.db, directory, [a]), /Missing recovery attachment/);
+    assert.throws(
+      () => createRecoverySnapshot(driver.db, directory, [a]),
+      /Missing recovery attachment/,
+    );
     assert.deepEqual(driver.snapshot(), before);
     assert.deepEqual(readdirSync(directory), files);
   } finally {
@@ -127,7 +134,9 @@ test('scope mismatch, unknown schema and malformed packed rows fail without repl
       staging.db.exec('PRAGMA user_version=99');
       assert.throws(() => auditRecovery(copy.path, [a]), /Unsupported recovery schema/);
       staging.db.exec('PRAGMA user_version=3');
-      staging.db.prepare('UPDATE record_rows SET payload=? WHERE bucket=?').run('["bad"]', 'confirmed');
+      staging.db
+        .prepare('UPDATE record_rows SET payload=? WHERE bucket=?')
+        .run('["bad"]', 'confirmed');
       assert.throws(() => auditRecovery(copy.path, [a]), /Invalid SQLite/);
     } finally {
       staging.close();

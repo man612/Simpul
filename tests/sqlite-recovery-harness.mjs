@@ -47,7 +47,10 @@ export function auditRecovery(path, expectedScopes) {
   const db = new DatabaseSync(path, { readOnly: true });
   try {
     db.exec('BEGIN');
-    requireValid(db.prepare('PRAGMA user_version').get().user_version === 3, 'Unsupported recovery schema');
+    requireValid(
+      db.prepare('PRAGMA user_version').get().user_version === 3,
+      'Unsupported recovery schema',
+    );
     const integrity = db.prepare('PRAGMA integrity_check').all();
     requireValid(
       integrity.length === 1 && integrity[0].integrity_check === 'ok',
