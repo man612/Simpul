@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { testAuthenticatedApi } from './authenticated-api-db.mjs';
 import { postgresScopedRecordSyncForRehearsal } from '../server/record-sync.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -87,6 +88,7 @@ export async function testScopedRecords(db) {
     'SELECT thumbnail FROM workspace_record_blob WHERE workspace_id=$1 AND hash=$2', [alpha,imageHash],
   );
   assert.equal(cache.thumbnail, null);
+  await testAuthenticatedApi(db,{alpha,beta,opA,opB,hash,imageHash,bytes,image,sourceA,sourceB});
   await deny(v.upload(hash, bytes, sourceA));
   await deny(outsider.upload(hash, bytes, sourceB));
   const attached = {
