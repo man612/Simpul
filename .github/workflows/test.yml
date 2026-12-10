@@ -41,3 +41,38 @@ jobs:
         run: npm run test:sync-cutover -- --engine=docker
       - if: runner.os == 'Linux'
         run: npm run test:perf -- --samples=1
+
+  android:
+    name: Android debug APK (no deployment)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Android SDK 36
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+          java -version
+      - run: npm ci --no-audit --no-fund
+      - run: npm run android:sync
+      - name: Assemble debug APK
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:assembleDebug
+      - name: Verify APK identity and packaged web shell
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -tq "$apk"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/simpul-apk-entries.txt"
+          grep -Fx 'assets/public/index.html' "$RUNNER_TEMP/simpul-apk-entries.txt"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/simpul-apk-badging.txt"
+          grep -F "package: name='id.simpul.fieldbook'" "$RUNNER_TEMP/simpul-apk-badging.txt"
+          grep -F "targetSdkVersion:'36'" "$RUNNER_TEMP/simpul-apk-badging.txt"
+          echo 'ANDROID DEBUG APK BUILD PASS (not installed or deployed)'

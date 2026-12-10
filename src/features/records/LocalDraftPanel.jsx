@@ -4,6 +4,8 @@ import { SheetFrame, SheetHeading, SheetCloseContext } from '../../SheetFrame';
 import { Button } from '../../components/ActionButton';
 import { kindLabel } from '../../model';
 import { localDrafts } from './local-editor-drafts.js';
+import { draftRecoveryDocument } from './draft-recovery.js';
+import { exportFile } from '../../store.js';
 
 export default function LocalDraftPanel({ open, close, resume }) {
   const [rows, setRows] = useState(null),
@@ -26,13 +28,14 @@ export default function LocalDraftPanel({ open, close, resume }) {
       active = false;
     };
   }, [open]);
-  async function pick(key) {
+  async function pick(key, download = false) {
     setBusy(true);
     setError('');
     try {
       const entry = await localDrafts.read(key);
       if (!entry) throw new Error('Draf sudah tidak tersedia.');
-      resume(entry);
+      if (download) exportFile('simpul-draf-pemulihan.json', draftRecoveryDocument(entry.value));
+      else resume(entry);
     } catch (error) {
       setError(error.message || 'Draf tidak dapat dibuka.');
     } finally {
@@ -67,6 +70,9 @@ export default function LocalDraftPanel({ open, close, resume }) {
                   </small>
                   <Button secondary disabled={busy} onClick={() => pick(row.key)}>
                     Lanjutkan draf
+                  </Button>
+                  <Button secondary disabled={busy} onClick={() => pick(row.key, true)}>
+                    Ekspor draf pemulihan
                   </Button>
                 </>
               )}

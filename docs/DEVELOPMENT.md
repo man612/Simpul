@@ -119,3 +119,5 @@ Attachment transfer checks: `node --test tests/bounded-attachments.test.mjs`; sc
 Attachment reuse: `node --test tests/attachment-reuse.test.mjs` measures lookup/checksum counts and exact canonical encoding parity, not RAM or elapsed performance. Keep memoization within one response/operation; always revalidate later responses and preserve noncanonical opaque fields.
 
 P0 wave 1: `node --test tests/p0-foundations.test.mjs`; after build, `npm run test:legacy -- p0-foundations-test.cjs` tests actual draft recovery and calibration against disposable memory fixture; included in test:ui. See P0-CLOSURE.md for remaining release gates.
+
+P0 wave 2: `node --test tests/draft-journal.test.mjs`; production-build p0-foundations-test now restarts a temporary persistent Chromium profile and verifies recovery export. `npm run test:perf -- --samples=5` exploratory baseline in PERFORMANCE-BASELINE. Android CI third mandatory job: JDK21 + SDK36, npm ci, npm run android:sync, android/gradlew :app:assembleDebug, validate ZIP/index/package/target. No release signing or deployment. Local SDK still unresolved; do not claim physical testing from APK build.

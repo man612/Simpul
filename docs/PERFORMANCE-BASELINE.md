@@ -41,3 +41,22 @@ npm run test:perf -- --engine=docker --samples=20 --trace
 - Opening the 6,170-record browser took 514.55 ms p95 through the first 24 rows. Adding the next 24 took 174.04 ms p95, and searching for one match took 244.99 ms p95. Plan pan and zoom both had 16.8 ms pooled rAF p95, with worst gaps of 50.0 ms and 33.4 ms respectively.
 
 The 20 samples characterize this synthetic workload on one Cloud machine. Driver waits and the scripted drag hold are included in ready times. Browser scheduling, shared CPU and software rendering affect frame gaps. The 16 ms Event Timing threshold and histogram are separate from field INP. React commit counts, GPU/VRAM timings, physical refresh rate and Android measurements were skipped. Use the same method and fixture when comparing a future change.
+
+## 2026-12-10 — P0 wave 2 baseline (five repetitions, built main 8bf4fba5)
+
+Synthetic fixture 6,170 records (1,448,928 bytes, SHA256 0e9f53627edf98ec71f22d74370cba5f24d9eabf167169c866ef84e5007ccfff). One discarded warmup + five samples, 19 scenarios; Windows 10.0.26100, i5-4590, four CPUs, 12.79 GB RAM, Node 24.21.0, Chromium 159.0.8154.6, SwiftShader software WebGL2, headless 390x844, DPR1, memory fixture and service workers blocked. Maintenance tasks ran concurrently, so this is exploratory evidence, not a controlled A/B comparison. The JSON is in ignored test-results/ on the isolated runner. No user data. Nearest rank p95 for five action samples equals max; do not generalize to field INP, physical FPS, total RAM or GPU memory.
+
+| Scenario | Ready ms p50/p95/max | rAF gap ms p50/p95/max | Long tasks (total 5 samples) | JS heap after p50 bytes |
+|---|---:|---:|---:|---:|
+| Cold home | 859.89 / 1054.15 / 1054.15 | 16.7 / 133.3 / 3083.2 | 23 | 7179012 |
+| Warm home | 359.38 / 733.30 / 733.30 | 16.7 / 83.3 / 250 | 12 | 13774800 |
+| Editor open | 392.75 / 1352.14 / 1352.14 | 16.7 / 116.7 / 883.3 | 10 | 15674032 |
+| List search | 181.58 / 435.39 / 435.39 | 16.7 / 33.4 / 316.7 | 3 | 17249180 |
+| Plan open | 534.07 / 2263.58 / 2263.58 | 16.7 / 33.3 / 183.3 | 6 | 23491132 |
+| Plan pan | 180.19 / 448.36 / 448.36 | 16.7 / 16.8 / 50 | 0 | 23808876 |
+| Scene open | 2841.70 / 4701.23 / 4701.23 | 16.7 / 50.1 / 1383.3 | 31 | 20257460 |
+| Scene orbit | 724.36 / 1252.84 / 1252.84 | 33.3 / 116.6 / 183.2 | 6 | 23196916 |
+| Scene select | 825.84 / 1237.19 / 1237.19 | 16.7 / 133.3 / 200 | 20 | 26094784 |
+| Workspace save/sync | 2356.98 / 3370.26 / 3370.26 | 16.7 / 66.6 / 500 | 37 | 31676544 |
+
+Ready is scenario completion including Playwright and relevant waits, not rendering latency. rAF gaps sampled through the settling window; isolated large gaps can reflect host scheduling. Heap is Chromium JS heap after the scenario, not process footprint. No React commit instrumentation or physical measurements yet. Prioritize scene creation/selection and legacy full workspace save; profile controlled equal-fixture conditions before attributing a cause or claiming improvement. Keep historical baseline intact.
