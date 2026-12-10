@@ -18,3 +18,6 @@ PR #33 actual Android emulator test passed, integrated in main. V2 rehearsal add
 
 ## Wave 6 — binary cache
 PR #34 native draft migration and isolation tests passed on Android emulator. V3 additive rehearsal schema introduces scoped binary metadata/chunks, 64 KiB per chunk and existing 25 MiB per file. Verified SHA-256 reads/writes and all-or-nothing repairs, independent record/draft tokens. No arbitrary file path or SQL bridge; current record/draft rows still use existing payload representation, whole-file arrays and rehearsal row limit remain. File cache is not authoritative storage or backup. Actual Android third test and full CI required. Externalization/streaming, aggregate limits, retention and trusted bridge remain future gates.
+
+## Wave 7 — internal attachment references
+Large canonical embedded data URLs become packed tags containing exact prefix and scoped binary hash, while old inline rows remain readable. Commit verified files before publishing record/draft CAS; failure can leave orphan bytes. Required local-only referenced files are not evictable cache; backup/restore and GC must account for every reference. New tags are not backward-readable by old JS, and whole-file/whole-snapshot materialization remains. No schema, bridge or user-store migration. See STATUS for limitations and CI requirements.

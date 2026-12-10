@@ -117,3 +117,5 @@ PR #32 integrated at `b69dd935` (129/129 and three jobs + main CI passed). P0 wa
 PR #33 integrated at `d4c66f98` with 134/134 and actual Android SQLite emulator test. P0 wave 5 review: additive native rehearsal schema v2, independent draft CAS and session lifetime; 140/140 local. No native activation or full P0 acceptance.
 
 PR #34 integrated at `4b77c353` with 140/140 and actual two native emulator tests. P0 wave 6 review: additive v3 isolated chunked binary cache, attachment integrity/repair and lifecycle fencing; 145/145 local. Native activation, reference externalization, backup/restore and physical testing remain open.
+
+PR #35 integrated at `51b83057` with 145/145 and three native Android tests. Wave 7 review: native large attachment references in records, outbox and drafts; no bridge or activation. Full CI pending; see P0-CLOSURE and STATUS.

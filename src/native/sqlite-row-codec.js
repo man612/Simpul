@@ -65,12 +65,19 @@ function checkSize(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > maxRowBytes)
     throw new Error('SQLite rehearsal row exceeds size limit');
 }
-export function encodeRow(value) {
-  const text = JSON.stringify(pack(value));
+export { pack as packRow, unpack as unpackRow };
+export function serializePackedRow(packed) {
+  const text = JSON.stringify(packed);
   checkSize(text);
   return text;
 }
-export function decodeRow(text) {
+export function parsePackedRow(text) {
   checkSize(text);
-  return unpack(JSON.parse(text));
+  return JSON.parse(text);
+}
+export function encodeRow(value) {
+  return serializePackedRow(pack(value));
+}
+export function decodeRow(text) {
+  return unpack(parsePackedRow(text));
 }

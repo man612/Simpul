@@ -13,7 +13,7 @@ export async function sha256(bytes) {
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function base64ToBytes(encoded) {
+export function base64ToBytes(encoded) {
   try {
     const decoded = atob(encoded);
     if (btoa(decoded) !== encoded) return null;
@@ -33,7 +33,7 @@ export async function attachmentHash(url) {
   return bytes ? sha256(bytes) : null;
 }
 
-function bytesToBase64(bytes) {
+export function bytesToBase64(bytes) {
   // Native conversion avoids a temporary binary string where supported.
   if (typeof bytes.toBase64 === 'function') return bytes.toBase64();
   // Multiples of three keep padding only in the last chunk.

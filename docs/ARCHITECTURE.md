@@ -59,3 +59,6 @@ V2 isolated SQL table for drafts, additive v1 upgrade, independent per-draft CAS
 
 ### P0-07 native binary cache rehearsal (review)
 Additive v3 scope/hash chunk tables, transactional checksum-verified cache repair, 64 KiB BLOB rows and existing 25 MiB per-file cap. Unmounted JS/native adapter; no authoritative attachment reference migration, aggregate memory/retention guarantee or trusted bridge. See STATUS and P0-07 decision.
+
+### P0-03/04/07 native attachment references (review)
+Internal packed row tags keep large canonical data URLs as exact prefix + scoped SHA-256 reference; hydration verified, file-first CAS publication, no deletion or eviction. Old inline rows readable, new tags incompatible with old reader. Required local-only blobs must survive backup/restore; no actual bridge or active storage change.
