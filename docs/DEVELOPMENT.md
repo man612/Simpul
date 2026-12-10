@@ -147,3 +147,5 @@ Wave 10: emulator gate requires `OK (9 tests)`; new staged transfer tests cover 
 Wave 11: emulator gate requires `OK (12 tests)`; new session composition and deterministic concurrency/cleanup tests run only in disposable emulator. All three exact-head jobs mandatory; no registered plugin or physical proof.
 
 Offline shell test bootstrap: on first controller timeout only, allow one logged reload when precise ERR_NETWORK_CHANGED registration-script failure, no worker/cache, and successful static manifest audit are observed. Repeat original UI/controller gate before any offline edit. All other failures and any second failure remain fatal. See STATUS; no product resilience or Docker root-cause claim.
+
+Wave 12: explicit two-class disposable emulator suite requires `OK (15 tests)` including NativeSessionWorkerTest. Full three-job CI mandatory; no physical device or active storage proof.

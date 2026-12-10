@@ -35,3 +35,6 @@ Staging on private app-cache disk trades extra I/O/storage for bounded explicit 
 
 ### Wave 11 — native lifetime composition
 Compose the already scoped database, metadata gateway and file transfer behind one native lifetime; deny busy and revoked commands, serialize delivery with revocation, sanitize errors, drain before cleanup. Canonical bounded Base64 for chunks, not an end-to-end RAM guarantee. No authentication, executor, registration or actual WebView delivery yet; future trusted composition must enforce them and fence delayed JS results. See STATUS.
+
+### Wave 12 — bounded background scheduling
+Dedicated one-thread executor, one admitted command, reserved cleanup slot and no caller-runs or unbounded queue. Revoke and drain before closure; cleanup failure stays closed and requires native owner recovery. This is not global session ownership, trusted authentication, WebView delivery or performance proof. See STATUS.

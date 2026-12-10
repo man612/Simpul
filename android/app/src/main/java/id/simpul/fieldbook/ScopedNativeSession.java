@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
  * scoped database and runs dispatch/close on a bounded background executor.
  * No caller-provided scope, path, credential, SQL or session-open command.
  */
-final class ScopedNativeSession implements AutoCloseable {
+final class ScopedNativeSession implements NativeSessionWorker.Endpoint {
     private static final int MAX_CHUNK = ScopedFileCache.CHUNK_BYTES;
     private static final int MAX_ENCODED = ((MAX_CHUNK + 2) / 3) * 4;
     private final NativeSessionFence fence = new NativeSessionFence();
@@ -23,10 +23,10 @@ final class ScopedNativeSession implements AutoCloseable {
         records = new ScopedRecordGateway(database);
     }
 
-    String id() { return fence.id(); }
-    void revoke() { fence.revoke(); }
+    @Override public String id() { return fence.id(); }
+    @Override public void revoke() { fence.revoke(); }
 
-    void dispatch(String id, String message, NativeSessionFence.Reply reply) {
+    @Override public void dispatch(String id, String message, NativeSessionFence.Reply reply) {
         fence.dispatch(id, () -> execute(message), reply);
     }
 
