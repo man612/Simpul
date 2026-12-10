@@ -57,3 +57,5 @@ Wave 9 PR #38 integrated `04e687b9`, all three jobs passed. Wave 10 review: nati
 Wave 10 PR #39 integrated `a833d48f`, all three jobs passed. Wave 11 review: native session composition and stale-response fence; actual trusted identity, WebView delivery, executor, quota, recovery and physical testing remain open.
 
 Wave 11 PR #40 native tests passed, Linux offline bootstrap transport interrupted. Narrow logged single reload on proven initial registration-script network change only; no retry of product operations. Full exact-head CI still required.
+
+Wave 11 PR #40 integrated `fe19b249`, all jobs passed. Wave 12 review: bounded native background scheduling and reserved cleanup; identity/bootstrap, actual WebView delivery, global quotas, native recovery and physical tests remain gates.

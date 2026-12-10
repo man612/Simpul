@@ -71,3 +71,6 @@ One scoped native transfer handle at a time per instance, temporary app-cache st
 
 ### P0-07/08 native session composition (review)
 One pre-bound metadata/file session, fixed command protocol, bounded canonical binary messages, revocation and response delivery fence, one active operation without command queue. Native lifetime ID is not authentication. Actual WebView delivery, trusted bootstrap, background scheduling and activation remain gated.
+
+### P0-06/07/08 native background worker (review)
+One owned native session, dedicated bounded executor, one admitted command, reserved close slot, explicit busy/closed rejection, revoke before cleanup. No registered plugin, trusted identity or active storage cutover. See STATUS and P0-07 decision.

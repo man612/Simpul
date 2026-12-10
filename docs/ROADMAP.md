@@ -139,3 +139,5 @@ PR #38 integrated `04e687b9` (155/155, six native tests). Wave 10 P0-03/04/07/08
 PR #39 integrated `a833d48f`, 155/155 and nine native tests passed. Wave 11 P0-03/04/07/08 review: unregistered native record/file session composition, canonical bounded binary messages and revocation/response fencing; three new emulator groups. No trusted login, actual plugin or activation. Full CI required.
 
 PR #40 initial CI: Windows/Android (12 native tests) green; Linux initial shell failure traced to registerSW.js ERR_NETWORK_CHANGED with 99/99 static audit. One tightly evidenced pre-edit bootstrap retry and classifier tests in review, all offline/replay checks and full CI remain mandatory. See STATUS.
+
+PR #40 integrated `fe19b249` (158/158, 12 native tests). Wave 12 P0-06/07/08 review: bounded background session worker, reserved cleanup and three separate native test groups. Trusted identity, WebView delivery and activation remain open. All three exact-head jobs required.
