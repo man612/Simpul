@@ -120,9 +120,9 @@ PR #12 first CI [47973133025](https://github.com/man612/Simpul/actions/runs/4797
 
 ### Integration evidence
 
-Corrected PR #12 `ff99a6e9` passed [CI 47973667372](https://github.com/man612/Simpul/actions/runs/47973667372): 63/63 tests, 123 runtime source modules, 302 resolved relative references, zero literal import cycles; Linux/Windows build/UI and Linux PostgreSQL/sync/offline/cutover/perf. Merged main `e74ce920d9d1c217db360fead6b5ad0322a704f5`, identical tested tree. Prior main CI 47972587137 passed; post-merge CI 47975008604 running at check.
+Corrected PR #12 `ff99a6e9` passed [CI 47973667372](https://github.com/man612/Simpul/actions/runs/47973667372): 63/63 tests, 123 runtime source modules, 302 resolved relative references, zero literal import cycles; Linux/Windows build/UI and Linux PostgreSQL/sync/offline/cutover/perf. Merged main `e74ce920d9d1c217db360fead6b5ad0322a704f5`, identical tested tree. Prior main CI 47972587137 passed; post-merge CI 47975008604 passed.
 
-## New maintenance review — syntax gate and local server configuration
+## Integrated maintenance — syntax gate and local server configuration (PR #13)
 
 - Branch `maintenance/p0-08-config-quality`, base `e74ce920`, code `28f7b0e6`. ENG-02.1: `npm run check:syntax` runs before existing npm test. TypeScript parser checks root/source/server/shared/scripts/tests JS/JSX/TS, including generated JS read-only, and Node --check validates non-browser JS/CJS/ESM. Reports filename and diagnostics, fails nonzero, no source rewriting or dependency. Pre-commit instruction in AGENTS. Not full lint or type checking.
 - ENG-17.1/14.1: require explicit PostgreSQL DATABASE_URL with host/database path and allowed scheme; reject malformed config without including secrets. Preserve supplied URI and TLS options. Direct node server defaults to 127.0.0.1:4290; explicit container bind 0.0.0.0 in Containerfile retains the existing Podman host loopback publish. Optional SIMPUL_BIND_HOST/SIMPUL_PORT validated. This is a compatibility-relevant change for direct server launches previously relying on wildcard or implicit pg environment defaults. No public listener approval; wildcard warning is not authentication or network enforcement.
@@ -131,9 +131,20 @@ Corrected PR #12 `ff99a6e9` passed [CI 47973667372](https://github.com/man612/Si
 - Draft threat model [ENG-17.1](decisions/ENG-17-local-security-threat-model.md) records trust boundaries, current risks, concrete security gates and proposed provider-independent identity. No provider, login, authorization, TLS, secure native credential storage or public deployment implemented.
 - Registry access still blocked (npm view prettier@3.6.2 DNS EAI_AGAIN); no fabricated dependency lock, formatter/linter remain open. No real data, DB schema, assets, user-facing feature or deployment changes.
 
+### Integration evidence
+
+PR #13 head `07414970` passed [CI 47975916227](https://github.com/man612/Simpul/actions/runs/47975916227): 69/69 tests, 187 parsed files, 84 native Node checks, zero syntax errors; 125 runtime modules, 304 relative references, zero local import cycles; all applicable Linux/Windows suites. Merged to main `96c08267b1e6a3747d203a0323c78a5ef3ba7b2c`; exact tested tree parity. Main CI 48446287309 in progress at check.
+
+## New maintenance review — provider-independent identity contract and consistent reads
+
+- Branch `maintenance/p0-08-identity-read-consistency`, base `96c08267`, code `e2ac48d9`. ENG-09.1 draft [provider portability decision](decisions/ENG-09-identity-portability.md), based on official Firebase, Clerk, Supabase, Keycloak, OIDC, RFC 9700 and OWASP documentation. No provider selected or installed.
+- Experimental server-only principal resolver accepts an injected credential verifier and existing identity mapping lookup; exact issuer/subject, expiry before and after lookup, fail-closed rejection, never use email/client role or auto-link. Returns only internal userId, not permissions. No route registration, credential cryptography, user/membership schema, real login, token storage or account migration. Five real Node22 tests on exact copied source/test passed; strict standalone checkJs passed. tsconfig.contracts.json extends the existing checked scope to this module. Local and committed source FNV fingerprints matched (resolver 52cc410dc2ec5880, tests 38d0ffa67e29b046).
+- ENG-06.1/07: readRecord and changesSince use a single repeatable-read, read-only transaction, as snapshot already did. All authority/state/row/blob reads see one PostgreSQL snapshot. Item read rejects retired staged state. A read already in flight can still return the prior valid snapshot after a concurrent commit; this is not a stronger instant revocation guarantee. Same-client transaction uses existing helper; no schema, write, cursor or API success-payload change. Added deterministic concurrent writer test in the restored synthetic database: writer commits after the reader's first authority SELECT; the in-flight reader must see old version and the later reader/feed new version. PostgreSQL integration execution still pending.
+- Syntax-parsed changed JS in isolated V8 (ESM declarations removed); native Node check on exact copied identity module/test. Full repository check:syntax and Node24/PostgreSQL/browser CI pending. Registry access again failed DNS EAI_AGAIN on 2026-12-10; no fake lockfile or dependency change. No live data, public deployment, asset or product feature changes.
+
 ## Next actionable work
 
-Verify final review CI and main CI. Test actual image build/start on isolated Podman before claiming host compatibility. Continue formatter/linter with registry-backed lockfile, security and portable identity ADR, negative access/isolation tests before remote access, and repeat performance profiling. Do not activate record migration or deploy public API without owner approval.
+Verify final review and main CI; complete real PostgreSQL race regression. Continue scoped formatter/linter with registry-backed lockfile, design persisted unique identity mapping and workspace authorization only after explicit review, and repeat profiling/physical Android and local Podman verification. Do not enable remote access, install providers, or migrate owner data without approval.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.

@@ -32,3 +32,7 @@ For source layout, provider-independent boundaries and executable quality rules,
 ### Local runtime boundary
 
 Direct server configuration requires an explicit PostgreSQL URI and defaults to loopback; container bind is explicitly wildcard for the existing loopback host mapping. Runtime owns HTTP/pool shutdown. This reduces accidental direct exposure, not an authentication guarantee. Current single-user local authority, unchanged relative API and DB schema. See [ENG-17 threat model](decisions/ENG-17-local-security-threat-model.md) for release blockers and proposed identity boundary; no remote or multiuser mode is authorized.
+
+### Proposed identity portability and read consistency
+
+The experimental principal contract is not exposed over HTTP. Provider-specific verification is injected; pre-linked exact issuer/subject resolves internal userId only. Real credential verification, persisted mapping uniqueness, workspace permissions and account isolation remain release gates. See [ENG-09 identity portability](decisions/ENG-09-identity-portability.md). Record item/feed reads use one PostgreSQL repeatable-read snapshot in review, like existing snapshot; consistent in-flight reads can reflect an older authority snapshot and must not be confused with instantaneous revocation. No new schema, data migration or remote access.
