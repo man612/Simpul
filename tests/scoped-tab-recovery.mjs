@@ -115,9 +115,11 @@ export async function testScopedTabRecovery(origin) {
     assert.equal(otherView.data[0].name, 'before');
     assert.deepEqual(await reopened.evaluate(() => window.session.readDraft('editor-r')), { revision: next, value: { name: 'draft v2' } });
     assert.equal(await other.evaluate(() => window.session.readDraft('editor-r')), null);
-    await reopened.evaluate(revision => window.session.discardDraft('editor-r', revision), next);
-    assert.equal(await reopened.evaluate(() => window.session.readDraft('editor-r')), null);
-    const recreated = await reopened.evaluate(() => window.session.writeDraft('editor-r', null, { name: 'recreated' }));
+    const deleted = await reopened.evaluate(revision => window.session.discardDraft('editor-r', revision), next);
+    assert.notEqual(deleted, next);
+    assert.deepEqual(await reopened.evaluate(() => window.session.readDraft('editor-r')), { revision: deleted, deleted: true });
+    await assert.rejects(reopened.evaluate(() => window.session.writeDraft('editor-r', null, { name: 'stale absence' })), /Draft changed/);
+    const recreated = await reopened.evaluate(revision => window.session.writeDraft('editor-r', revision, { name: 'recreated' }), deleted);
     assert.notEqual(recreated, next);
     await assert.rejects(reopened.evaluate(revision => window.session.discardDraft('editor-r', revision), next), /Draft changed/);
     await reopened.evaluate(() => window.session.close());

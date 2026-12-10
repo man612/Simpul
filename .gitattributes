@@ -16,3 +16,6 @@ server/record-sync/record-reads.mjs text eol=lf
 server/record-sync/record-writes.mjs text eol=lf
 server/record-sync/attachment-operations.mjs text eol=lf
 tests/repository-boundaries.test.mjs text eol=lf
+src/record-sync/scoped-drafts.js text eol=lf
+tests/scoped-draft-revisions.test.mjs text eol=lf
+tests/scoped-storage-failures.mjs text eol=lf
