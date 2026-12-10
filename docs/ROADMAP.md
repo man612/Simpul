@@ -71,3 +71,7 @@ P4-01 richer PDF/DXF/IFC reference support and interoperable export; P4-02 verif
 - Touch/mouse/wheel/keyboard, safe area/soft keyboard, 320/390/1280, dark/light, rapid modal reversals, reduced motion.
 - Physical Android 60/120Hz tests, frame pacing and performance metrics. No blanket 120FPS claim.
 - Secure deployment, no raw secrets/customer data in git; verified migration with counts, IDs, links, attachments and rollback.
+
+## Engineering maintenance checkpoint — 2026-12-10
+
+PR #17 merged at `ed4b5818`, exact PR CI green. ENG-10.2 rehearsal verified, production auth still open. ENG-12.1 first isolated browser slice and ENG-05.1 building-cover extraction in review, not accepted until exact-head CI; see [engineering track](roadmaps/SOFTWARE-ENGINEERING.md) and [handoff](HANDOFF.md). P0 acceptance unchanged.

@@ -89,6 +89,8 @@ async function main() {
   }
   if (mode === 'ui' && args.length === 0) {
     await withTestApp(memoryWorkspace(), fixture(), server => testWorkspaceApi(server, fixture()));
+    const { testScopedOfflineBrowser } = await import('./scoped-offline-browser.mjs');
+    await testScopedOfflineBrowser();
     const failures = [];
     for (const script of regression) {
       try {

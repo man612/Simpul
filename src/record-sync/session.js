@@ -1,4 +1,4 @@
-import { filePath, reconstructEntries, separateChanges } from './file-transport.js';
+import { createRecordApi } from './record-api.js';
 
 async function request(path, options) {
   const reply = await fetch('/api/records/' + path, {
@@ -15,45 +15,7 @@ async function fetchFile(path, options) {
   return fetch(path, { cache: 'no-store', signal: AbortSignal.timeout(12000), ...options });
 }
 
-export const recordApi = {
-  async snapshot(store) {
-    const response = await request('snapshot?files=separate');
-    return { ...response, records: await reconstructEntries(response.records, store, recordApi.readFile) };
-  },
-  async feed(after, store) {
-    const response = await request('changes?files=separate&after=' + after);
-    const batches = [];
-    for (const batch of response.batches) {
-      batches.push({ ...batch, changes: await reconstructEntries(batch.changes, store, recordApi.readFile) });
-    }
-    return { ...response, batches };
-  },
-  async readFile(hash) {
-    const reply = await fetchFile(filePath(hash));
-    if (!reply.ok) throw new Error('Lampiran belum tersedia.');
-    return new Uint8Array(await reply.arrayBuffer());
-  },
-  async push({ operationId, sourceHash, changes }, store) {
-    const separated = await separateChanges(changes);
-    for (const [hash, bytes] of separated.blobs) {
-      const existing = await fetchFile(filePath(hash), { method: 'HEAD' });
-      if (existing.status === 404) {
-        const uploaded = await fetchFile(filePath(hash), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/octet-stream', 'X-Simpul-Source': sourceHash },
-          body: bytes,
-        });
-        if (!uploaded.ok) throw Object.assign(new Error('Lampiran belum berhasil diunggah.'), { status: uploaded.status });
-      } else if (!existing.ok) throw new Error('Status lampiran belum tersedia.');
-      await store.cacheFile(hash, bytes);
-    }
-    return request('operations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ operationId, sourceHash, changes: separated.changes }),
-    });
-  },
-};
+export const recordApi = createRecordApi(request, fetchFile);
 
 export async function syncRecords(store, api = recordApi, loadLegacy) {
   const initial = await store.state();
