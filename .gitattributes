@@ -70,3 +70,5 @@ src/record-sync/draft-revision.js text eol=lf
 src/native/sqlite-drafts.js text eol=lf
 src/native/sqlite-session.js text eol=lf
 tests/sqlite-draft-session.test.mjs text eol=lf
+src/native/sqlite-file-cache.js text eol=lf
+tests/sqlite-file-cache.test.mjs text eol=lf

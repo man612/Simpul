@@ -67,3 +67,5 @@ PR #31 integrated after Linux/Windows/Android APK CI; P0 wave 3 review includes 
 PR #32 integrated after all three jobs; wave 4 review extends ENG-12 and P0-07 native storage boundaries and parity. Native activation/identity/binary/draft and device gates remain open.
 
 PR #33 integrated after actual emulator test; wave 5 review extends ENG-12/P0-04/07/08 draft persistence and lifecycle fences, with bridge/trusted identity/binary/device/owner recovery gates still open.
+
+PR #34 integrated after native emulator two tests; wave 6 review extends ENG-12/P0-07 with isolated binary cache. Attachment reference externalization/streaming, trusted bridge, backup/restore and physical device remain open.

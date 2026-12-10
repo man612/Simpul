@@ -2,6 +2,7 @@ import { createLocalEdits } from '../record-sync/local-edits.js';
 import { createReplicationState } from '../record-sync/replication-state.js';
 import { encodeRow, decodeRow } from './sqlite-row-codec.js';
 import { createSqliteDrafts } from './sqlite-drafts.js';
+import { createSqliteFileCache } from './sqlite-file-cache.js';
 
 const empty = () => ({ cursor: null, sourceHash: null, sequence: 0, outbox: null });
 const buckets = ['confirmed', 'pending', 'meta'];
@@ -84,6 +85,7 @@ export function createSqliteRecordCore(driver) {
     ...createLocalEdits({ read, write }),
     ...createReplicationState(write),
     ...createSqliteDrafts(driver),
+    ...createSqliteFileCache(driver),
     state: () => read((state) => state),
     freezeRollback: (sourceHash) =>
       write(async (state, { pending, save }) => {

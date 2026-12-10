@@ -51,7 +51,7 @@ test('additive v1 to v2 rehearsal migration preserves record bytes and token, cr
   const driver = openSqliteHarness(path, a);
   const core = createSqliteRecordCore(driver);
   try {
-    assert.equal(driver.db.prepare('PRAGMA user_version').get().user_version, 2);
+    assert.equal(driver.db.prepare('PRAGMA user_version').get().user_version, 3);
     const before = driver.snapshot();
     assert.deepEqual(before, {
       token: 'original-token',

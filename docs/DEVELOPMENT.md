@@ -129,3 +129,5 @@ P0 wave 3: `node --test tests/legacy-merge-parity.test.mjs`; after build `npm ru
 P0 wave 4: `node --test tests/sqlite-record-core.test.mjs` uses built-in Node 24 SQLite with disposable files. Scoped browser suite compares eight actual SQLite/IndexedDB states. Android CI builds app + instrumentation APK, verifies SQL asset, runs `scripts/test-android-sqlite-emulator.sh` on disposable hosted runner only. Script refuses local/physical targets. All three jobs required including ANDROID SQLITE EMULATOR REHEARSAL PASS. Native engine remains unmounted.
 
 P0 wave 5: `node --test tests/sqlite-draft-session.test.mjs` (real Node SQLite temp files); Android native CI now requires OK (2 tests) and emulator marker, including actual v1->v2 fixture migration/draft CAS. Current Android app remains on existing storage; no physical proof.
+
+P0 wave 6: `node --test tests/sqlite-file-cache.test.mjs` (real Node SQLite files). Android native gate now requires OK (3 tests) including chunked file recovery/rollback. Current Android app still uses existing storage; cache and row-size limits are rehearsal only.

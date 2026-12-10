@@ -1,4 +1,4 @@
-# P0 closure register — waves 1–5
+# P0 closure register — waves 1–6
 
 As of 2026-12-10. Owner resumed P0-04/05 and requested larger coherent delivery waves; P1–P4 product epics remain deferred. This is an evidence/closure view of the original eight P0 packages, not replacement acceptance or a claim of production readiness. Source of truth: ROADMAP, STATUS, decisions, exact commit/CI. Baseline main 4f35be1e, 119/119; current review branch adds actual editor recovery and geometry changes. Every wave must use a disposable synthetic fixture and exact-head CI.
 
@@ -33,3 +33,5 @@ Wave 2 integrated PR #31 `ff176cce` after all three CI jobs and postmerge CI pas
 Wave 3 integrated PR #32 `b69dd935` after all three jobs and main CI. Wave 4 review: shared SQLite SQL, unmounted native Java record database and JS core, real SQLite/Chromium IDB parity across eight states, local 134/134, native emulator gate pending. Read [P0-07 decision](decisions/P0-07-native-sqlite-core.md). No native file/draft/bridge, owner migration, physical device or full acceptance claim.
 
 Wave 4 integrated PR #33 `d4c66f98` after all three exact-head CI jobs including actual native emulator test. Wave 5 review: additive v2 isolated draft table, shared revision rules, native lifetime fencing; 140/140 local, nine scoped browser checks, mandatory two native instrumentation tests pending. Native bridge, file cache, secure login/endpoint, owner migration and physical device gates remain open.
+
+Wave 5 integrated PR #34 `4b77c353` after all three exact-head jobs, including 2 Android native tests. Wave 6 review: v3 chunked scoped binary cache, verified reads, atomic repair, 25 MiB exact ceiling tested on Node SQLite, 145/145 local and nine Chromium checks. Three native tests required in CI. Whole-file memory, embedded record/draft size, bridge trust, migration and device proof still open.

@@ -177,7 +177,7 @@ test('SQLite source fence, invalid feed, retired state and schema mismatch fail 
       store.mutate((rows) => rows),
       /belum siap/,
     );
-    driver.db.exec('PRAGMA user_version=3');
+    driver.db.exec('PRAGMA user_version=4');
     assert.throws(() => openSqliteHarness(path, scope), /Unsupported/);
   } finally {
     store.close();

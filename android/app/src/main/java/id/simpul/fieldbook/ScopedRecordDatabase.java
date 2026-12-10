@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 /**
  * Unmounted SQLite rehearsal. No Capacitor plugin or arbitrary SQL endpoint.
  * Bound to one stable identity; callers must establish trusted identity before
- * any future bridge registration. No file cache, auth tokens or migration.
+ * any future bridge registration. No auth tokens or owner migration.
  */
 final class ScopedRecordDatabase implements AutoCloseable {
     private static final Pattern ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}");
@@ -25,6 +25,7 @@ final class ScopedRecordDatabase implements AutoCloseable {
     private final SQLiteDatabase db;
     private final String scope;
     private final JSONObject sql;
+    private final ScopedFileCache files;
 
     static ScopedRecordDatabase open(Context context, String scope) throws Exception {
         return new ScopedRecordDatabase(context,
@@ -41,7 +42,7 @@ final class ScopedRecordDatabase implements AutoCloseable {
         }
         if ("local".equals(ids.getString(2))) throw new IllegalArgumentException("Invalid scope");
         this.scope = scope;
-        try (InputStream stream = context.getAssets().open("simpul-record-sql-v2.json");
+        try (InputStream stream = context.getAssets().open("simpul-record-sql-v3.json");
              ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096]; int n;
             while ((n = stream.read(buffer)) != -1) bytes.write(buffer, 0, n);
@@ -56,16 +57,18 @@ final class ScopedRecordDatabase implements AutoCloseable {
                     JSONArray schema = sql.getJSONArray("schema");
                     for (int i = 0; i < schema.length(); i++) db.execSQL(schema.getString(i));
                     db.setVersion(sql.getInt("version"));
-                } else if (version == 1 && sql.getInt("version") == 2) {
-                    JSONArray migration = sql.getJSONArray("upgradeFrom1");
-                    for (int i = 0; i < migration.length(); i++) db.execSQL(migration.getString(i));
-                    db.setVersion(2);
-                } else if (version != sql.getInt("version")) {
-                    throw new IllegalStateException("Unsupported SQLite schema");
+                } else {
+                    if (version < 1 || version > sql.getInt("version")) throw new IllegalStateException("Unsupported SQLite schema");
+                    while (version < sql.getInt("version")) {
+                        JSONArray migration = sql.getJSONArray("upgradeFrom" + version);
+                        for (int i = 0; i < migration.length(); i++) db.execSQL(migration.getString(i));
+                        db.setVersion(++version);
+                    }
                 }
                 db.setTransactionSuccessful();
             } finally { db.endTransaction(); }
         } catch (Exception failure) { db.close(); throw failure; }
+        files = new ScopedFileCache(db,sql,scope);
     }
 
     private String token() throws Exception {
@@ -151,6 +154,9 @@ final class ScopedRecordDatabase implements AutoCloseable {
             return true;
         } finally { db.endTransaction(); }
     }
+
+    synchronized byte[] readFile(String hash) throws Exception { return files.read(hash); }
+    synchronized void writeFile(String hash, byte[] bytes) throws Exception { files.write(hash,bytes); }
 
     @Override public synchronized void close() { db.close(); }
 }

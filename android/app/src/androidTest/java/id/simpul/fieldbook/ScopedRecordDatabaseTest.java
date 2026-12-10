@@ -89,7 +89,69 @@ public class ScopedRecordDatabaseTest {
                 assertTrue(reopened.commitDraft(key,"deleted-marker","new"));
             }
             try (SQLiteDatabase check = SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
-                assertEquals(2,check.getVersion());
+                assertEquals(3,check.getVersion());
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
+
+    @Test public void chunkedFileRecoveryIsolationAndAtomicRepair() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-file-rehearsal-", ".sqlite", context.getCacheDir());
+        byte[] bytes = new byte[3 * 1024 * 1024 + 3];
+        for (int i = 0; i < bytes.length; i++) bytes[i] = (byte)(i * 13 + (i >>> 16) * 17);
+        String hash = ScopedFileCache.digest(bytes);
+        byte[] empty = new byte[0];
+        String emptyHash = ScopedFileCache.digest(empty);
+        try {
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context,file,A);
+                 ScopedRecordDatabase b = new ScopedRecordDatabase(context,file,B)) {
+                String before = a.snapshot().toString();
+                assertNull(a.readFile(hash));
+                a.writeFile(hash,bytes);
+                a.writeFile(emptyHash,empty);
+                assertArrayEquals(bytes,a.readFile(hash));
+                assertArrayEquals(empty,a.readFile(emptyHash));
+                assertNull(b.readFile(hash));
+                assertEquals(before,a.snapshot().toString());
+                try {
+                    a.writeFile(hash,new byte[]{1});
+                    fail("Checksum mismatch accepted");
+                } catch (IllegalArgumentException expected) { /* expected */ }
+                assertArrayEquals(bytes,a.readFile(hash));
+            }
+            try (SQLiteDatabase raw = SQLiteDatabase.openOrCreateDatabase(file,null)) {
+                raw.execSQL("UPDATE file_chunks SET payload=? WHERE scope=? AND hash=? AND part=0",new Object[]{new byte[65536],A,hash});
+                raw.execSQL("CREATE TRIGGER fail_chunk BEFORE INSERT ON file_chunks WHEN NEW.part=1 BEGIN SELECT RAISE(ABORT,'injected failure'); END");
+            }
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context,file,A)) {
+                assertNull(a.readFile(hash));
+                try {
+                    a.writeFile(hash,bytes);
+                    fail("Partial repair committed");
+                } catch (android.database.sqlite.SQLiteException expected) { /* expected */ }
+                assertNull(a.readFile(hash));
+            }
+            try (SQLiteDatabase raw = SQLiteDatabase.openOrCreateDatabase(file,null)) {
+                try (android.database.Cursor cursor = raw.rawQuery("SELECT count(*) FROM file_chunks WHERE scope=? AND hash=?",new String[]{A,hash})) {
+                    assertTrue(cursor.moveToFirst());
+                    assertEquals(49,cursor.getInt(0));
+                }
+                try (android.database.Cursor cursor = raw.rawQuery("SELECT payload FROM file_chunks WHERE scope=? AND hash=? AND part=0",new String[]{A,hash})) {
+                    assertTrue(cursor.moveToFirst());
+                    assertArrayEquals(new byte[65536],cursor.getBlob(0));
+                }
+                raw.execSQL("DROP TRIGGER fail_chunk");
+            }
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context,file,A);
+                 ScopedRecordDatabase b = new ScopedRecordDatabase(context,file,B)) {
+                a.writeFile(hash,bytes);
+                assertArrayEquals(bytes,a.readFile(hash));
+                assertArrayEquals(empty,a.readFile(emptyHash));
+                assertNull(b.readFile(hash));
+                try {
+                    a.readFile("../bad");
+                    fail("Invalid hash accepted");
+                } catch (IllegalArgumentException expected) { /* expected */ }
             }
         } finally { SQLiteDatabase.deleteDatabase(file); }
     }
