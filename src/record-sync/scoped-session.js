@@ -22,6 +22,8 @@ export async function openScopedSession(identity, credential, { fetcher = global
   const scope = offlineScope(identity);
   if (typeof credential !== 'string' || credential.length > 8185 || credential !== credential.trim()
       || !credentialPattern.test(credential)) throw new Error('Invalid rehearsal credential');
+  const locks = globalThis.navigator?.locks;
+  if (!locks?.request) throw new Error('Scoped sync requires Web Locks');
   const lifetime = new AbortController();
   const guard = () => lifetime.signal.throwIfAborted();
   const raw = await openRecordWorkspace(scope.databaseName, { scopeKey: scope.key });
@@ -71,7 +73,14 @@ export async function openScopedSession(identity, credential, { fetcher = global
   const api = createRecordApi(request, fetchFile);
   function sync() {
     guard();
-    if (!syncing) syncing = syncRecords(store, api).finally(() => { syncing = null; });
+    if (!syncing) {
+      // Serialize only this stable partition across tabs; local edits still use
+      // IndexedDB transactions, and other account/workspace scopes remain independent.
+      syncing = locks.request('simpul-sync-v1:' + scope.key, { signal: lifetime.signal }, async () => {
+        guard();
+        await syncRecords(store, api);
+      }).finally(() => { syncing = null; });
+    }
     return syncing;
   }
   function close() {

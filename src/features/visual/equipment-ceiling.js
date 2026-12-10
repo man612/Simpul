@@ -1,0 +1,3 @@
+export function buildCeiling(key, { C, detail, box, cyl, ring, sphere, wire, screw, led, socket, screen, panel }) {
+  const red=key==='sounder';cyl(.52,.52,.12,0,-.16,0,red?C.red:C.white);cyl(.49,.41,.22,0,0,0,red?C.red:C.white);cyl(.36,.36,.04,0,.13,0,key==='speaker'?C.dark:C.cream);for(let i=0;i<12;i++){const a=i*Math.PI/6;const m=box(.045,.035,.16,Math.sin(a)*.36,.16,Math.cos(a)*.36,key==='ap'?C.white:C.dark,.005);m.rotation.y=a}if(key==='speaker'){for(let i=0;i<6;i++)for(let j=0;j<6;j++){const x=(i-2.5)*.09,z=(j-2.5)*.09;if(x*x+z*z<.1)cyl(.018,.018,.012,x,.165,z,C.steel,0,0,6)}}else if(key==='heat')cyl(.09,.09,.14,0,.19,0,C.steel);else led(0,.16,.28,red?C.orange:C.green)
+}

@@ -75,3 +75,5 @@ P4-01 richer PDF/DXF/IFC reference support and interoperable export; P4-02 verif
 ## Engineering maintenance checkpoint — 2026-12-10
 
 PR #17 merged at `ed4b5818`, exact PR CI green. ENG-10.2 rehearsal verified, production auth still open. ENG-12.1 first isolated browser slice and ENG-05.1 building-cover extraction in review, not accepted until exact-head CI; see [engineering track](roadmaps/SOFTWARE-ENGINEERING.md) and [handoff](HANDOFF.md). P0 acceptance unchanged.
+
+PR #18 integrated at `15d7272a`; scoped browser rehearsal passed exact-head CI, production authentication still open. ENG-12.1 tab coordination/restart and ENG-05.1 category extraction in review; full acceptance remains open.

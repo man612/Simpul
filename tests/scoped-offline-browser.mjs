@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { testScopedTabRecovery } from './scoped-tab-recovery.mjs';
 
 export async function testScopedOfflineBrowser() {
   const server = await createServer({ configFile: false, server: { host: '127.0.0.1', port: 0, strictPort: true } });
@@ -148,6 +149,7 @@ export async function testScopedOfflineBrowser() {
     });
     assert.ok(result >= 7);
     console.log('SCOPED OFFLINE REHEARSAL PASS');
+    await testScopedTabRecovery(origin);
   } finally {
     try { await browser?.close(); } finally { await server.close(); }
   }
