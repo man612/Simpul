@@ -2,6 +2,8 @@
 
 ## 2026-12-10 — ENG-12.1 first isolated browser slice (review)
 
+- Follow-up review: post-merge main CI 48461543456 completed/success on Linux and Windows. Browser rehearsal additionally blocks late HEAD/PUT responses at deterministic barriers, checks no subsequent upload/POST or stale cache write, same-hash cache isolation and missing scope metadata rejection. Source bodies passed isolated V8 parse after ESM stripping; full native check and real browser CI still pending.
+
 - Base `ed4b581819845acaa2e0baa8be71082e632361d5`. PR #17 merged; [exact PR CI](https://github.com/man612/Simpul/actions/runs/48460587679) Linux and Windows successful (86/86 from prior verified log). [Post-merge main CI](https://github.com/man612/Simpul/actions/runs/48461543456) was still running at initial check.
 - First unmounted authenticated offline rehearsal: versioned, collision-safe IndexedDB partition by trusted deployment/internal account/workspace; metadata checked on open, no fallback to local or legacy reconciliation. Existing local mode and storage unchanged. Captured bearer and explicit account/workspace headers, no ambient cookies or redirects; lifetime guard before store/network calls and after async results. Close aborts and waits for already-started local transactions; cannot undo server commits. Preserve durable operation IDs and replay within same scope. No actual provider or runtime mount.
 - Extract reusable record API construction and building-cover geometry body (verbatim; existing call site and primitive preserved) from equipment-models.js. No intended geometry/visual change. Further category separation, formatting and physical rendering verification remain open.

@@ -66,7 +66,7 @@ export async function testScopedOfflineBrowser() {
       await a.mutate(rows => rows.map(r => ({ ...r, notes: 'pending A' })));
       const pending = a.sync();
       const rejected = reject(() => pending, 'closed sync resolved');
-      await atPost;
+      await Promise.race([atPost, pending.then(() => { throw new Error('POST barrier not reached'); })]);
       await a.close();
       const b = await openScopedSession(other, 'token-b', { fetcher });
       await b.sync();
@@ -94,6 +94,55 @@ export async function testScopedOfflineBrowser() {
       await denied.close();
       await resumed.close();
       await b.close();
+      const { sha256 } = await import('/src/record-sync/file-transport.js');
+      const bytes = Uint8Array.of(0, 1, 2);
+      const hash = await sha256(bytes);
+      for (const stopAt of ['HEAD', 'PUT']) {
+        const fileIdentity = { ...identity, workspaceId: 'file-' + stopAt };
+        const fileScope = offlineScope(fileIdentity);
+        let unlock, entered;
+        const wait = new Promise(resolve => { unlock = resolve; });
+        const enteredFile = new Promise(resolve => { entered = resolve; });
+        const methods = [];
+        const fileFetcher = async (path, options) => {
+          check(options.headers.get('Authorization') === 'Bearer file-old', 'file credential changed');
+          if (path.includes('snapshot')) return response({ cursor: 0, sourceHash, records: [{ id: 'same-id', version: 1, position: 0, record: row('file base') }] });
+          if (path.includes('changes')) return response({ sourceHash, head: 0, cursor: 0, batches: [] });
+          const method = options.method;
+          methods.push(method);
+          check(path.endsWith('/files/' + hash), 'unexpected file request');
+          if (method === stopAt) { entered(); await wait; }
+          return new Response(null, { status: method === 'HEAD' ? 404 : 200 });
+        };
+        const old = await openScopedSession(fileIdentity, 'file-old', { fetcher: fileFetcher });
+        await old.sync();
+        await old.mutate(rows => rows.map(r => ({ ...r, attachments: [{ url: 'data:image/png;base64,AAEC' }] })));
+        const job = old.sync();
+        const failed = reject(() => job, 'closed file sync resolved');
+        await Promise.race([enteredFile, job.then(() => { throw new Error('file barrier not reached'); })]);
+        await old.close();
+        const nextIdentity = { ...fileIdentity, accountId: 'account-b' };
+        const nextScope = offlineScope(nextIdentity);
+        const next = await openScopedSession(nextIdentity, 'file-new', { fetcher: async () => { throw new Error('unexpected new network request'); } });
+        check(!(await next.view()).ready, 'file account inherited data');
+        unlock();
+        await failed;
+        check(methods.join(',') === (stopAt === 'HEAD' ? 'HEAD' : 'HEAD,PUT'), 'late request continued');
+        const oldRaw = await openRecordWorkspace(fileScope.databaseName, { scopeKey: fileScope.key });
+        const nextRaw = await openRecordWorkspace(nextScope.databaseName, { scopeKey: nextScope.key });
+        check((await oldRaw.state()).outbox && !(await oldRaw.cachedFile(hash)), 'outbox lost or stale file cache write');
+        await oldRaw.cacheFile(hash, bytes);
+        check(!(await nextRaw.cachedFile(hash)), 'file hash leaked across accounts');
+        oldRaw.close();
+        nextRaw.close();
+        await next.close();
+      }
+      // A preexisting DB without matching scope metadata must never be claimed.
+      const orphanIdentity = { ...identity, workspaceId: 'orphan' };
+      const orphanScope = offlineScope(orphanIdentity);
+      const orphan = await openRecordWorkspace(orphanScope.databaseName);
+      orphan.close();
+      await reject(() => openScopedSession(orphanIdentity, 'token-x', { fetcher }), 'missing metadata accepted');
       local.close();
       return calls.length;
     });
