@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 import { postgresScopedRecordSyncForRehearsal } from '../server/record-sync.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -74,6 +75,18 @@ export async function testScopedRecords(db) {
     await deny(outsider.file(hash, variant));
     await missing(b.file(hash, variant), 'file-not-found');
   }
+  // Real synthetic raster, no customer file. A read grant must not mutate
+  // the thumbnail cache; decoding runs after the read transaction closes.
+  const image = await sharp({ create: { width: 2, height: 2, channels: 3, background: '#345678' } }).png().toBuffer();
+  const imageHash = digest(image);
+  await a.upload(imageHash, image, sourceA);
+  const thumb = await v.file(imageHash, 'thumbnail');
+  assert.equal((await sharp(thumb).metadata()).format, 'webp');
+  await missing(b.file(imageHash, 'thumbnail'), 'file-not-found');
+  const {rows:[cache]} = await db.query(
+    'SELECT thumbnail FROM workspace_record_blob WHERE workspace_id=$1 AND hash=$2', [alpha,imageHash],
+  );
+  assert.equal(cache.thumbnail, null);
   await deny(v.upload(hash, bytes, sourceA));
   await deny(outsider.upload(hash, bytes, sourceB));
   const attached = {
