@@ -29,3 +29,6 @@ Test-only consistent whole-database staging copy (VACUUM INTO), read-only audit 
 
 ### Wave 9 — native gateway rehearsal
 Use a package-private, fixed-scope, owned handle and four strictly shaped metadata commands. 1 MiB serialized UTF-8 / 1024 rows are rehearsal caps, not full memory guarantees. No SQL/path/scope or binary commands; synchronized close cannot be reopened. Not a registered Capacitor plugin or authorization, and no proof of response fencing after an already-started operation. Trusted session composition, origin/navigation security, background bounded executor, sanitized bridge error contract, streaming, actual device measurement, owner recovery approval remain required. See STATUS.
+
+### Wave 10 — bounded native binary transfer
+Staging on private app-cache disk trades extra I/O/storage for bounded explicit chunk buffers and no open SQL transaction across transport calls. Verified publication in one scoped transaction; verified staging before download handle; no raw path, caller scope or registered plugin. One active transfer per instance, no global quota, cache eviction/process-death cleanup or native recovery proof. Retain existing whole-buffer paths, 25 MiB limit, current active store. Measure disk, journal and RAM on target devices before activation. See STATUS.

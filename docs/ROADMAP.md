@@ -133,3 +133,5 @@ PR #37 initial CI format failure repaired from identical Linux/Windows formatter
 PR #37 second CI: all quality gates green on both OSes, 154/155 tests passed; exact missing-chunk assertion corrected. Reduced SQLite mechanism probe passed all three corruption branches and repaired copy. Full exact-head CI required; no P0 acceptance change.
 
 PR #37 integrated at `b531207f`, 155/155 and all three jobs passed. Wave 9 P0-03/04/07/08 review: package-private native scoped command gateway, byte/row bounds and three new emulator scenarios; no registered plugin, trusted login or activation. All three exact-head jobs required.
+
+PR #38 integrated `04e687b9` (155/155, six native tests). Wave 10 P0-03/04/07/08: staged native attachment streaming and atomic verified publication; three new emulator test groups in review. No bridge registration or active store switch. See STATUS.
