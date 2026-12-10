@@ -155,3 +155,5 @@ Wave 13: three-class disposable Android suite requires `OK (18 tests)` including
 Wave 14: four native-grant JS test groups and 21-test explicit Android suite. Fastify injection and synthetic grant transport only; no live provider or TLS proof. Exact-head full CI mandatory.
 
 PR #43 repair: hosted Prettier outputs identical on Windows/Linux; apply exact two hunks. 162/162 JS and 21 native tests verified on previous head; builds/browser still require full exact-head CI.
+
+Wave 15: five-class disposable emulator suite requires `OK (22 tests)` including real Capacitor WebView instrumentation with synthetic temp database. Actual nativePromise calls, not mock PluginCall; no physical or production activation proof. Full three-job CI mandatory.

@@ -140,6 +140,12 @@ final class NativeSessionOwner {
         return worker.id();
     }
 
+    // Recheck at the native delivery boundary, not only before submission.
+    boolean isCurrent(String id) {
+        Slot slot = current;
+        return slot != null && !closing && slot.worker.id().equals(id) && fresh(slot.grant);
+    }
+
     void submit(String id, String message, NativeSessionFence.Reply reply) {
         Objects.requireNonNull(reply);
         Slot slot = current;

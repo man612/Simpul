@@ -65,3 +65,5 @@ Wave 12 PR #41 integrated `c27ef351`, all jobs passed. Wave 13 review: native-on
 Wave 13 PR #42 integrated `72c6edec`, all three jobs passed. Wave 14 review: opt-in authenticated server grant route and native HTTPS resolver; live provider/TLS, actual bridge, offline policy, recovery and physical testing remain gates.
 
 Wave 14 PR #43 initial CI: all JS/native unit tests passed, two format hunks repaired verbatim. Full three-job CI remains mandatory; no activation.
+
+Wave 14 PR #43 integrated `82e0bba1`, all three jobs passed. Wave 15 review: instance-bound Capacitor adapter and actual packaged WebView roundtrip instrumentation; production bridge registration, JS generation fence, trust, resource/recovery and physical gates remain open.

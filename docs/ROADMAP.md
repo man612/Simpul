@@ -147,3 +147,5 @@ PR #41 integrated `c27ef351` (158/158 JS, 15 native). Wave 13 P0-03/06/07/08 rev
 PR #42 integrated `72c6edec`, 158/158 and 18 native tests. Wave 14 P0-03/07/08 review: authenticated rehearsal grant endpoint and native HTTPS resolver with verified credential-expiry bound, four JS and three emulator groups. Provider, live TLS, actual plugin and activation remain open. Full CI required.
 
 PR #43 initial CI: 162/162 JS on both OSes and 21 native tests passed; only Prettier failed. Exact identical hosted formatter hunks applied, full exact-head CI required. No P0 acceptance change.
+
+PR #43 integrated `82e0bba1` (162/162 JS, 21 native). Wave 15 P0-03/06/07/08 review: real Capacitor plugin instance and actual WebView transport rehearsal, one new emulator group. No normal registration, active-store cutover or real provider. Full exact-head CI required.
