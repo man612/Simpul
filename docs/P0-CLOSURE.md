@@ -47,3 +47,5 @@ PR #36 third format check: exact head `87ab89f6`, [CI 48539262628](https://githu
 Wave 7 integrated PR #36 `b8cb20e3`, all three jobs passed. Wave 8 review: isolated Node SQLite staging copy and recovery audit, no production backup or activation. All three exact-head jobs required.
 
 Wave 8 PR #37 initial CI failed at formatting only; exact hosted formatter output applied, runtime tests now independently report even when quality fails. All three exact-head jobs remain mandatory.
+
+Wave 8 second CI: quality green, 154/155 on both OSes. Specific case-sensitive assertion repaired; all three exact-head jobs remain mandatory.

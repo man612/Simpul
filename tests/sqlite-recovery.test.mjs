@@ -97,7 +97,7 @@ test('missing or corrupt required files refuse backup despite valid SQLite pages
     const before = driver.snapshot();
     const files = readdirSync(directory);
     driver.db.prepare('DELETE FROM file_chunks WHERE scope=? AND hash=? AND part=0').run(a, hash);
-    assert.throws(() => createRecoverySnapshot(driver.db, directory, [a]), /Recovery file/);
+    assert.throws(() => createRecoverySnapshot(driver.db, directory, [a]), /file chunks/);
     assert.deepEqual(readdirSync(directory), files);
     await core.cacheFile(hash, bytes);
     driver.db
