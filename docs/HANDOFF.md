@@ -1,5 +1,15 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — ENG-12.1 first isolated browser slice (review)
+
+- Follow-up review: post-merge main CI 48461543456 completed/success on Linux and Windows. Browser rehearsal additionally blocks late HEAD/PUT responses at deterministic barriers, checks no subsequent upload/POST or stale cache write, same-hash cache isolation and missing scope metadata rejection. Source bodies passed isolated V8 parse after ESM stripping; full native check and real browser CI still pending.
+
+- Base `ed4b581819845acaa2e0baa8be71082e632361d5`. PR #17 merged; [exact PR CI](https://github.com/man612/Simpul/actions/runs/48460587679) Linux and Windows successful (86/86 from prior verified log). [Post-merge main CI](https://github.com/man612/Simpul/actions/runs/48461543456) was still running at initial check.
+- First unmounted authenticated offline rehearsal: versioned, collision-safe IndexedDB partition by trusted deployment/internal account/workspace; metadata checked on open, no fallback to local or legacy reconciliation. Existing local mode and storage unchanged. Captured bearer and explicit account/workspace headers, no ambient cookies or redirects; lifetime guard before store/network calls and after async results. Close aborts and waits for already-started local transactions; cannot undo server commits. Preserve durable operation IDs and replay within same scope. No actual provider or runtime mount.
+- Extract reusable record API construction and building-cover geometry body (verbatim; existing call site and primitive preserved) from equipment-models.js. No intended geometry/visual change. Further category separation, formatting and physical rendering verification remain open.
+- Added browser rehearsal to test:ui with real IndexedDB, injected deterministic transport, account/server/workspace partition checks, committed-lost-response replay, old credential isolation, rejection on denied session, local data preservation. Full CI pending; no claim of browser test execution or native syntax gate locally. No production data, dependency, schema, provider, asset, deployment or cutover change.
+- Remaining ENG-12.1: HEAD/PUT and file-cache isolation, metadata corruption/quota/failed writes, actual process restart, multi-tab, scoped drafts/mode/thumbnail UI and retention policy; server generation and deployment binding must be trusted, not user input. This rehearsal is not an offline authorization grant, XSS protection or encryption. Never activate in production without review.
+
 ## 2026-12-10 — authenticated API rehearsal and context screen modularization
 
 - Base `c47a7a53`; PR #16 exact tree/CI 48455670859 verified 82/82 tests, 196 parsed/93 native/0 errors, 129 runtime files/305 references/0 cycles and SCOPED RECORD PASS. Post-merge main CI 48459022120: completed/success at check.

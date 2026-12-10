@@ -25,18 +25,30 @@ async function transact(db, mode, run) {
   }
 }
 
-export async function openRecordWorkspace(name = 'simpul-record-workspace') {
+export async function openRecordWorkspace(name = 'simpul-record-workspace', { scopeKey } = {}) {
+  if (scopeKey !== undefined && name !== 'simpul-scoped-records-v1:' + scopeKey) {
+    throw new Error('Invalid scoped database name');
+  }
   const db = await openDB(name, 2, {
-    upgrade(connection, previous) {
+    upgrade(connection, previous, _next, transaction) {
       if (previous < 1) {
         connection.createObjectStore('confirmed', { keyPath: 'id' });
         connection.createObjectStore('pending', { keyPath: 'id' });
         connection.createObjectStore('meta');
+        if (scopeKey !== undefined) transaction.objectStore('meta').put(scopeKey, 'scope');
       }
       connection.createObjectStore('files');
     },
     blocking() { db.close(); },
   });
+  if (scopeKey !== undefined) {
+    try {
+      if (await db.get('meta', 'scope') !== scopeKey) throw new Error('Scoped database metadata mismatch');
+    } catch (error) {
+      db.close();
+      throw error;
+    }
+  }
   const read = run => transact(db, 'readonly', run);
   const write = run => transact(db, 'readwrite', run);
 
