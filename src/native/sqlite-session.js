@@ -8,7 +8,7 @@ export function createSqliteSession(driver) {
   let closing;
   const guard = () => lifetime.signal.throwIfAborted();
   const guardedDriver = Object.fromEntries(
-    ['snapshot', 'commit', 'readDraft', 'commitDraft'].map((method) => [
+    ['snapshot', 'commit', 'readDraft', 'commitDraft', 'readFile', 'writeFile'].map((method) => [
       method,
       async (...args) => {
         guard();

@@ -56,3 +56,6 @@ Versioned shared SQL and per-scope snapshot/token/delta commit, with existing re
 
 ### P0-04/07/08 native draft/lifetime rehearsal (review)
 V2 isolated SQL table for drafts, additive v1 upgrade, independent per-draft CAS and shared revision rules; lifecycle wrapper guards calls/results and waits for started transactions on close. No bridge, native activation, login, credentials, binary cache or actual migration. See P0-07 decision and STATUS.
+
+### P0-07 native binary cache rehearsal (review)
+Additive v3 scope/hash chunk tables, transactional checksum-verified cache repair, 64 KiB BLOB rows and existing 25 MiB per-file cap. Unmounted JS/native adapter; no authoritative attachment reference migration, aggregate memory/retention guarantee or trusted bridge. See STATUS and P0-07 decision.
