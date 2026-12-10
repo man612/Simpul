@@ -56,9 +56,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Test SDK preparation logic
+        run: bash tests/android-sdk-preparation.sh
       - name: Prepare Android SDK 36
         run: |
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+          bash scripts/prepare-android-sdk.sh
           java -version
       - run: npm ci --no-audit --no-fund
       - run: npm run android:sync

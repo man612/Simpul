@@ -25,3 +25,5 @@ Exit: all eight original acceptance requirements in ROADMAP plus release scenari
 Wave 1 local evidence: 123/123 unit tests, 262 syntax checks, build and full Chromium UI suite passed; Java 25 present, ANDROID_HOME and adb PATH absent. No physical-device or full release acceptance claim.
 
 Wave 1 integrated in PR #30 at `8bf4fba5` after full exact-head CI. Wave 2 review: five repeated exploratory profile samples, 19 scenarios; persistent-browser draft recovery and explicit export; actual draft journal race fix; third mandatory Android debug APK job pending. Full local 127/127 tests, build and targeted UI passed. No full P0 acceptance. Future merge must check all THREE CI jobs (including Android), not only Linux/Windows browser matrix. See STATUS for unresolved limits.
+
+Wave 2 PR #31 initial CI Android failed at sdkmanager lookup (before APK build). Explicit SDK discovery/verification and simulated fallback tests added to same PR; Linux/Windows originally passed. Exact-head all-three-job verification remains open.

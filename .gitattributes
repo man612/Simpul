@@ -51,3 +51,5 @@ tests/browser-regressions/p0-foundations-test.cjs text eol=lf
 src/features/records/draft-journal.js text eol=lf
 src/features/records/draft-recovery.js text eol=lf
 tests/draft-journal.test.mjs text eol=lf
+scripts/prepare-android-sdk.sh text eol=lf
+tests/android-sdk-preparation.sh text eol=lf

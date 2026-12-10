@@ -107,3 +107,5 @@ PR #28 integrated at `c04583ad` with 116/116 and full exact-head CI. ENG-12.1 op
 PR #29 integrated at `4f35be1e` with 119/119 exact-head and postmerge CI. Owner resumed P0-04/P0-05. Wave 1 actual editor draft recovery and physical plan projection/calibration in review; see [P0 closure register](P0-CLOSURE.md). Original P0 acceptance remains in force. P1–P4 remain deferred.
 
 PR #30 integrated at `8bf4fba5` (123/123 full CI). P0 closure wave 2 review: repeated profile, draft journal race/recovery export/persistent process restart, mandatory debug APK build gate. P0-01/04/06/07 acceptance still partial; see P0-CLOSURE and PERFORMANCE-BASELINE.
+
+PR #31 first CI: Linux/Windows passed, Android preparation failed before build (exit 127). P0-07 repair in same PR with explicit SDK root, validated installed tools and synthetic regression. All three new-head jobs required.
