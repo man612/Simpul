@@ -37,3 +37,5 @@ Wave 4 integrated PR #33 `d4c66f98` after all three exact-head CI jobs including
 Wave 5 integrated PR #34 `4b77c353` after all three exact-head jobs, including 2 Android native tests. Wave 6 review: v3 chunked scoped binary cache, verified reads, atomic repair, 25 MiB exact ceiling tested on Node SQLite, 145/145 local and nine Chromium checks. Three native tests required in CI. Whole-file memory, embedded record/draft size, bridge trust, migration and device proof still open.
 
 Wave 6 integrated PR #35 `51b83057` after all three exact-head jobs including native file cache. Wave 7 review: internal attachment references, file-first publication and missing-file denial. Four new real SQLite tests registered, local runner unavailable; full exact-head CI required. No complete P0 acceptance or native activation.
+
+Wave 7 repair in PR #36: initial Android pass, Linux/Windows formatting failure. Full preflight and concurrent publication tests added; local runner unavailable. All three exact-head jobs required.

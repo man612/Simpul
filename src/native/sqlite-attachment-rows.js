@@ -19,7 +19,9 @@ function visit(node, fn) {
     for (const child of node[1]) visit(child, fn);
   } else if (node[0] === 'o' && Array.isArray(node[1])) {
     for (const pair of node[1]) {
-      if (!Array.isArray(pair) || pair.length !== 2) throw Error('Invalid SQLite record payload');
+      if (!Array.isArray(pair) || pair.length !== 2) {
+        throw Error('Invalid SQLite record payload');
+      }
       visit(pair[1], fn);
     }
   } else fn(node);
@@ -35,8 +37,9 @@ export function createAttachmentRows(cache) {
   async function encodePacked(packed) {
     const candidates = [];
     visit(packed, (node) => {
-      if (node[0] === 'v' && typeof node[1] === 'string' && node[1].length > inlineDataUrlLimit)
+      if (node[0] === 'v' && typeof node[1] === 'string' && node[1].length > inlineDataUrlLimit) {
         candidates.push(node);
+      }
     });
     for (const node of candidates) {
       const value = node[1];
@@ -49,7 +52,9 @@ export function createAttachmentRows(cache) {
       if (hash === undefined) {
         const bytes = base64ToBytes(body);
         if (!bytes) continue;
-        if (bytes.byteLength > rawFileByteLimit) throw Error('SQLite attachment exceeds size limit');
+        if (bytes.byteLength > rawFileByteLimit) {
+          throw Error('SQLite attachment exceeds size limit');
+        }
         hash = await sha256(bytes);
         byBody.set(body, hash);
         staged.set(hash, bytes);
@@ -61,10 +66,9 @@ export function createAttachmentRows(cache) {
   async function decode(payload) {
     const packed = parsePackedRow(payload);
     const references = [];
-    visit(packed, (node) => {
-      if (node[0] === 'f') references.push(node);
-    });
-    for (const node of references) {
+    // Validate every tag, object key and reference before any cache read.
+    // The ordinary codec still rejects reference tags unless explicitly enabled.
+    unpackRow(packed, (node) => {
       const [, prefix, hash] = node;
       if (
         node.length !== 3 ||
@@ -73,6 +77,11 @@ export function createAttachmentRows(cache) {
         !fileHashPattern.test(hash)
       )
         throw Error('Invalid SQLite attachment reference');
+      references.push(node);
+      return null;
+    });
+    for (const node of references) {
+      const [, prefix, hash] = node;
       if (!decoded.has(hash)) {
         const bytes = await cache.cachedFile(hash);
         if (!bytes)

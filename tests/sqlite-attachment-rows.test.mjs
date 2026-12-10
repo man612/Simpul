@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createSqliteRecordCore } from '../src/native/sqlite-record-core.js';
-import { encodeRow, maxRowBytes } from '../src/native/sqlite-row-codec.js';
+import { decodeRow, encodeRow, maxRowBytes } from '../src/native/sqlite-row-codec.js';
+import { createAttachmentRows } from '../src/native/sqlite-attachment-rows.js';
 import { sha256 } from '../src/record-sync/file-transport.js';
 import { openSqliteHarness } from './sqlite-harness.mjs';
 
@@ -32,7 +33,7 @@ function pathFor(t) {
   return join(dir, 'test.sqlite');
 }
 
-test('large attachments round-trip through records, draft, outbox and reopen without inline copies', async (t) => {
+test('large attachments survive record, draft and outbox reopen without inline copies', async (t) => {
   const path = pathFor(t);
   let driver = openSqliteHarness(path, a);
   let core = createSqliteRecordCore(driver);
@@ -43,7 +44,10 @@ test('large attachments round-trip through records, draft, outbox and reopen wit
     const revision = await core.writeDraft('editor', null, { base: row, draft: row });
     await core.mutate((rows) => rows.map((r) => ({ ...r, name: 'Local' })));
     const outbox = await core.prepare(0);
-    const stored = [...driver.snapshot().rows.map((r) => r.payload), driver.readDraft('draft-v1:editor')];
+    const stored = [
+      ...driver.snapshot().rows.map((r) => r.payload),
+      driver.readDraft('draft-v1:editor'),
+    ];
     for (const payload of stored) {
       assert.ok(Buffer.byteLength(payload) < 4096);
       assert.ok(!payload.includes(body));
@@ -53,7 +57,10 @@ test('large attachments round-trip through records, draft, outbox and reopen wit
     core.close();
     driver = openSqliteHarness(path, a);
     core = createSqliteRecordCore(driver);
-    assert.deepEqual(await core.readDraft('editor'), { revision, value: { base: row, draft: row } });
+    assert.deepEqual(await core.readDraft('editor'), {
+      revision,
+      value: { base: row, draft: row },
+    });
     assert.deepEqual((await core.state()).outbox, outbox);
     assert.deepEqual((await core.view()).data, [{ ...row, name: 'Local' }]);
     await core.acknowledge(outbox.operationId, { cursor: 1 });
@@ -79,7 +86,7 @@ test('large attachments round-trip through records, draft, outbox and reopen wit
   }
 });
 
-test('missing binary reference rejects reads and writes without overwriting record or draft', async (t) => {
+test('missing binary blocks reads and writes without overwriting metadata', async (t) => {
   const driver = openSqliteHarness(pathFor(t), a);
   const core = createSqliteRecordCore(driver);
   try {
@@ -103,7 +110,7 @@ test('missing binary reference rejects reads and writes without overwriting reco
   }
 });
 
-test('file failure prevents publication; failed row commit leaves only reusable orphan bytes', async (t) => {
+test('file failure blocks publication; row failure retains reusable orphan bytes', async (t) => {
   const driver = openSqliteHarness(pathFor(t), a);
   const core = createSqliteRecordCore(driver);
   try {
@@ -131,7 +138,7 @@ test('file failure prevents publication; failed row commit leaves only reusable 
   }
 });
 
-test('old inline rows and opaque strings stay readable; oversized non-file data fails closed', async (t) => {
+test('old inline rows stay readable; oversized non-file data fails closed', async (t) => {
   const driver = openSqliteHarness(pathFor(t), a);
   const core = createSqliteRecordCore(driver);
   try {
@@ -143,7 +150,8 @@ test('old inline rows and opaque strings stay readable; oversized non-file data 
     };
     const entry = { id: 's', position: 0, version: 1, record: small };
     const payload = encodeRow(entry);
-    assert.equal(driver.commit(null, [{ op: 'put', bucket: 'confirmed', key: 's', payload }]), true);
+    const change = { op: 'put', bucket: 'confirmed', key: 's', payload };
+    assert.equal(driver.commit(null, [change]), true);
     assert.deepEqual((await core.view()).data, [small]);
     const before = driver.snapshot();
     await assert.rejects(core.writeDraft('editor', null, 'x'.repeat(maxRowBytes)), /size limit/);
@@ -152,5 +160,63 @@ test('old inline rows and opaque strings stay readable; oversized non-file data 
     assert.equal(driver.db.prepare('SELECT count(*) AS n FROM file_metadata').get().n, 0);
   } finally {
     core.close();
+  }
+});
+
+test('invalid packed row or late invalid reference is rejected before any binary read', async () => {
+  let reads = 0;
+  const cache = {
+    cachedFile: async () => {
+      reads++;
+      return bytes;
+    },
+  };
+  const rows = createAttachmentRows(cache);
+  const hash = await sha256(bytes);
+  const ref = ['f', 'data:image/png;base64,', hash];
+  const invalid = [
+    ['a', [ref, ['f', 'data:image/png;base64,', 'bad']]],
+    ['a', [ref, ['unknown']]],
+    ['o', [['duplicate', ref], ['duplicate', ['v', null]]]],
+    ['a', [ref], 'extra'],
+  ];
+  for (const packed of invalid) {
+    await assert.rejects(rows.decode(JSON.stringify(packed)), /Invalid SQLite/);
+    assert.equal(reads, 0);
+  }
+  assert.throws(() => decodeRow(JSON.stringify(ref)), /Invalid SQLite/);
+  assert.deepEqual(await rows.decode(JSON.stringify(['a', [ref, ref]])), [url, url]);
+  assert.equal(reads, 1);
+});
+
+test('competing record publication retains winner and unreferenced file for recovery', async (t) => {
+  const path = pathFor(t);
+  const driver = openSqliteHarness(path, a);
+  const rival = createSqliteRecordCore(openSqliteHarness(path, a));
+  const core = createSqliteRecordCore(driver);
+  try {
+    const plain = { id: 'r', kind: 'floor', name: 'Original' };
+    await core.initialize({ ...snapshot, records: [{ ...snapshot.records[0], record: plain }] });
+    const commit = driver.commit;
+    let winning;
+    driver.commit = async (...args) => {
+      driver.commit = commit;
+      await rival.mutate((records) => records.map((record) => ({ ...record, name: 'Winner' })));
+      winning = driver.snapshot();
+      return commit(...args);
+    };
+    await assert.rejects(
+      core.mutate((records) => records.map((record) => ({ ...record, background: url }))),
+      { code: 'sqlite-stale' },
+    );
+    assert.deepEqual(driver.snapshot(), winning);
+    assert.deepEqual((await core.view()).data, [{ ...plain, name: 'Winner' }]);
+    assert.deepEqual(await core.cachedFile(await sha256(bytes)), bytes);
+    await core.mutate((records) => records.map((record) => ({ ...record, background: url })));
+    assert.deepEqual((await core.view()).data, [{ ...plain, name: 'Winner', background: url }]);
+    assert.equal(driver.db.prepare('SELECT count(*) AS n FROM file_metadata').get().n, 1);
+  } finally {
+    core.close();
+    rival.close();
   }
 });

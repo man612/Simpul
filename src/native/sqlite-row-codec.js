@@ -29,10 +29,11 @@ function pack(value) {
   }
   return bad();
 }
-function unpack(node) {
+function unpack(node, reference) {
   if (!Array.isArray(node)) return bad();
   const [tag, value] = node;
   if (tag === 'u' && node.length === 1) return undefined;
+  if (tag === 'f' && reference) return reference(node);
   if (node.length !== 2) return bad();
   if (
     tag === 'v' &&
@@ -42,7 +43,7 @@ function unpack(node) {
       (typeof value === 'number' && Number.isFinite(value)))
   )
     return value;
-  if (tag === 'a' && Array.isArray(value)) return value.map(unpack);
+  if (tag === 'a' && Array.isArray(value)) return value.map((item) => unpack(item, reference));
   if (tag === 'o' && Array.isArray(value)) {
     const keys = new Set();
     return Object.fromEntries(
@@ -55,7 +56,7 @@ function unpack(node) {
         )
           return bad();
         keys.add(pair[0]);
-        return [pair[0], unpack(pair[1])];
+        return [pair[0], unpack(pair[1], reference)];
       }),
     );
   }

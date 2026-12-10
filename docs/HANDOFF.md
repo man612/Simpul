@@ -1,5 +1,13 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — P0 wave 7 review repair and packed-row preflight (PR #36)
+
+- Initial head `143d3693204a6c84ddd887b67127e9818de37b9c`, [CI 48517189272](https://github.com/man612/Simpul/actions/runs/48517189272): Android build and actual emulator OK (3 tests) passed; Linux/Windows stopped at Prettier (two files: sqlite-attachment-rows.js and sqlite-attachment-rows.test.mjs), before Node unit tests. No evidence of runtime failure or success in the new JS path yet. Main remains `51b83057`.
+- Repair formatting explicitly according to existing .prettierrc.json (single quotes, semicolons, 100-column preference). No quality-gate changes or bypass. The local connector remains offline and sandbox has no installed Prettier or GitHub DNS; edits are manual, not formatter-verified. New exact-head CI is required.
+- Strengthen packed-row hydration: reuse the ordinary unpack validator with an explicit internal reference callback to check the complete packed tree, object keys, arity and reference tags before any cache read. Ordinary decodeRow still rejects references; valid references are hydrated only after preflight, and then decoded through the same validator. Adds metadata traversal/allocation, not a measured performance improvement. No change in reference format, no native bridge, no schema/dependency changes.
+- Add two regression tests: invalid later reference/unknown tag/duplicate key/invalid arity before any cache I/O; real SQLite concurrent record CAS after file commit (winner preserved, unreferenced verified bytes retained, explicit retry reuses file). Six new wave-7 tests registered in the existing file, not locally executed. File-first publication deliberately does not claim cross-transaction atomicity; see SQLite https://www.sqlite.org/atomiccommit.html and Prettier https://prettier.io/docs/rationale . Do not enable cache pruning until reference-aware recovery and retention are proven.
+- All three exact-head jobs remain mandatory. No owner checkout, data, deployment or active store changes. Next after verified integration: backup/recovery design and trusted native bridge, not automatic activation.
+
 ## 2026-12-10 — P0 closure wave 7: attachment references in native records and drafts (review)
 
 - PR #35 exact head `f3cb88cba113fb43cd72f697ad662b9451d5680e`, [CI 48512037346](https://github.com/man612/Simpul/actions/runs/48512037346) all three jobs passed: Linux/Windows 145/145, SQLite/IndexedDB eight-state parity, Linux DB/offline replay/rollback, actual Android emulator OK (3 tests). Merged `51b83057d7b81efc8313f726ea9ce344e6df291e`; exact tested tree comparison zero differences. Main CI 48516234856 was in progress at check.
