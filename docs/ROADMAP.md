@@ -125,3 +125,5 @@ PR #36 initial CI stopped on format checks in Linux/Windows; Android emulator pa
 PR #36 second CI still stops at one test file's Prettier check. Repair and failure-only formatter diagnostics in review; all three exact-head jobs required. P0-02/03/04/07/08 recovery acceptance refined in STATUS/HANDOFF; backup/restore and trusted bridge remain unimplemented.
 
 PR #36 third format check: exact head `87ab89f6`, [CI 48539262628](https://github.com/man612/Simpul/actions/runs/48539262628), Android passed, Linux/Windows stopped at Prettier before unit tests. The failure-only diagnostic ran lockfile-pinned formatter and emitted exactly two hunks in sqlite-attachment-rows.test.mjs. Applied both verbatim with context verification; no test semantics, source, dependencies or gate changes. New exact-head three-job CI required. No backup implementation or owner store changes.
+
+PR #36 merged `b8cb20e3` after all three exact-head jobs. P0-02/03/04/07/08 wave 8 review: real SQLite isolated backup/restore rehearsal, packed reference and chunk audit; four test groups pending full CI. Native activation and owner recovery remain open. See STATUS/HANDOFF.
