@@ -15,6 +15,7 @@
   "include": [
     "shared/contracts/**/*.js",
     "src/domain/numbers.js",
-    "src/domain/calculations.js"
+    "src/domain/calculations.js",
+    "server/identity/resolve-principal.mjs"
   ]
 }
