@@ -111,3 +111,5 @@ ENG-06.1 repository tests: `node --test tests/repository-boundaries.test.mjs` ch
 ENG-12.1: `node --test tests/scoped-draft-revisions.test.mjs` checks draft revision semantics. `testScopedOfflineBrowser` now runs a real IndexedDB transaction fault-injection scenario (aborted draft commit, synthetic quota error after pending write queued). No physical disk filling; actual quota override did not reliably induce an error on local Chromium and is not claimed as verified.
 
 ENG-12.1 local transaction boundary: `node --test tests/workspace-transaction.test.mjs`; scoped browser rehearsal includes `testScopedFeedAtomicity` with malformed second batch, stale page and subsequent local edit preservation. Real IndexedDB, synthetic feed; existing actual PostgreSQL/browser/performance checks remain mandatory.
+
+Incoming record validation: `node --test tests/incoming-records.test.mjs`; browser feed atomicity scenario also tests invalid initial snapshot and immutable existing record position. Full integration remains required; unknown valid payload fields are not stripped.

@@ -2,6 +2,7 @@ import { createRecordApi } from './record-api.js';
 import { openRecordWorkspace } from './record-store.js';
 import { syncRecords } from './session.js';
 import { createScopedPreview } from './scoped-preview.js';
+import { validateFeed } from './incoming-records.js';
 
 // Rehearsal only. A trusted caller must establish deployment and identity.
 // Persist only the stable partition, never the credential or session lifetime.
@@ -85,6 +86,7 @@ export async function openScopedSession(identity, credential, { fetcher = global
   const api = createRecordApi(request, fetchFile);
   api.verifySource = async (cursor, sourceHash) => {
     const page = await request('changes?files=separate&after=' + cursor);
+    validateFeed(cursor, page);
     if (page.sourceHash !== sourceHash || !Number.isSafeInteger(page.head) || page.head < cursor) {
       throw new Error('Sumber sinkronisasi berubah.');
     }
