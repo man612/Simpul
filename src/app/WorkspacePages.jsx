@@ -1,33 +1,19 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useLayoutEffect,
-  useMemo,
-  useCallback,
-} from "react";
-import { motion, AnimatePresence } from "motion/react";
-import * as I from "lucide-react";
-import {
-  ContextHome,
-  ContextBrowse,
-  LocationOverview,
-  ProjectOverview,
-} from "../context-ui";
-import { SystemGallery } from "../polished-ui";
-import { PageMotion, AnimatedText } from "../motion-system";
-import { Button } from "../components/ActionButton";
-import { ConflictPanel } from "../form-controls";
-import { seed, kinds } from "../model";
-import { exportFile } from "../store";
-import RecordBrowser from "../features/records/RecordBrowser";
+import React, { useState, useEffect, useRef, useLayoutEffect, useMemo, useCallback } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import * as I from 'lucide-react';
+import { ContextHome, ContextBrowse, LocationOverview, ProjectOverview } from '../context-ui';
+import { SystemGallery } from '../polished-ui';
+import { PageMotion, AnimatedText } from '../motion-system';
+import { Button } from '../components/ActionButton';
+import { ConflictPanel } from '../form-controls';
+import { seed, kinds } from '../model';
+import { exportFile } from '../store';
+import RecordBrowser from '../features/records/RecordBrowser';
 const VisualWorkspace = React.lazy(() =>
-  import("../visual-workspace").then((m) => ({ default: m.VisualWorkspace })),
+  import('../visual-workspace').then((m) => ({ default: m.VisualWorkspace })),
 );
-const MapStudio = React.lazy(() =>
-  import("../studio").then((m) => ({ default: m.MapStudio })),
-);
-import Tools from "../features/tools/Tools";
+const MapStudio = React.lazy(() => import('../studio').then((m) => ({ default: m.MapStudio })));
+import Tools from '../features/tools/Tools';
 export default React.memo(function WorkspacePages({
   page,
   current,
@@ -74,14 +60,14 @@ export default React.memo(function WorkspacePages({
     setToolProject,
   } = A;
   const title = {
-    home: "Buku kerja.",
-    projects: "Proyek",
-    workspace: current?.name || "Ruang kerja",
-    tools: "Toolbox",
-    library: "Pustaka",
-    more: "Pengaturan",
-    map: "Denah",
-    all: "Semua data",
+    home: 'Buku kerja.',
+    projects: 'Proyek',
+    workspace: current?.name || 'Ruang kerja',
+    tools: 'Toolbox',
+    library: 'Pustaka',
+    more: 'Pengaturan',
+    map: 'Denah',
+    all: 'Semua data',
   }[page];
   return (
     <main className="page-shell">
@@ -93,16 +79,12 @@ export default React.memo(function WorkspacePages({
             </div>
           }
         >
-          {![
-            "workspace",
-            "home",
-            "projects",
-            "projectOverview",
-            "locationOverview",
-          ].includes(page) && (
+          {!['workspace', 'home', 'projects', 'projectOverview', 'locationOverview'].includes(
+            page,
+          ) && (
             <div className="pagehead">
               <div className="eyebrow">
-                SIMPUL / {page === "workspace" ? "RUANG KERJA" : "FIELD BOOK"}
+                SIMPUL / {page === 'workspace' ? 'RUANG KERJA' : 'FIELD BOOK'}
               </div>
               <h1>
                 <AnimatedText value={title} />
@@ -110,19 +92,19 @@ export default React.memo(function WorkspacePages({
               <p className="muted">
                 <AnimatedText
                   value={
-                    page === "home"
-                      ? "Seluruh pekerjaan teknis dalam satu tempat."
-                      : page === "workspace"
-                        ? "Dokumentasi, perangkat dan koneksi."
-                        : page === "tools"
-                          ? "Hitung, periksa dan dokumentasikan."
+                    page === 'home'
+                      ? 'Seluruh pekerjaan teknis dalam satu tempat.'
+                      : page === 'workspace'
+                        ? 'Dokumentasi, perangkat dan koneksi.'
+                        : page === 'tools'
+                          ? 'Hitung, periksa dan dokumentasikan.'
                           : status
                   }
                 />
               </p>
             </div>
           )}
-          {page === "home" && (
+          {page === 'home' && (
             <>
               <ContextHome
                 idx={idx}
@@ -133,9 +115,9 @@ export default React.memo(function WorkspacePages({
                 openBrowse={openBrowse}
                 create={create}
                 onDetail={setDetail}
-                onSearch={() => go("all")}
-                openTools={() => openTools("")}
-                openLibrary={() => go("library")}
+                onSearch={() => go('all')}
+                openTools={() => openTools('')}
+                openLibrary={() => go('library')}
               />
               <div className="sectionhead">
                 <h2>Jelajahi sistem</h2>
@@ -144,13 +126,13 @@ export default React.memo(function WorkspacePages({
               <SystemGallery
                 data={data}
                 onSelect={(k) => {
-                  go("all");
+                  go('all');
                   setFilter(k);
                 }}
               />
             </>
           )}
-          {page === "projects" && (
+          {page === 'projects' && (
             <ContextBrowse
               idx={idx}
               mode={browseMode}
@@ -159,8 +141,8 @@ export default React.memo(function WorkspacePages({
               openLocation={openLocation}
               create={create}
             />
-          )}{" "}
-          {page === "projectOverview" && current && (
+          )}{' '}
+          {page === 'projectOverview' && current && (
             <ProjectOverview
               p={current}
               idx={idx}
@@ -172,8 +154,8 @@ export default React.memo(function WorkspacePages({
               openTools={openTools}
               save={save}
             />
-          )}{" "}
-          {page === "locationOverview" && (
+          )}{' '}
+          {page === 'locationOverview' && (
             <LocationOverview
               g={idx.locations.find((g) => g.id === locationId)}
               idx={idx}
@@ -184,17 +166,9 @@ export default React.memo(function WorkspacePages({
               edit={(r) => setEditor({ ...r })}
             />
           )}
-          {page === "workspace" && current && (
+          {page === 'workspace' && current && (
             <VisualWorkspace
-              key={
-                current.id +
-                ":" +
-                startFloor +
-                ":" +
-                startView +
-                ":" +
-                startLayer
-              }
+              key={current.id + ':' + startFloor + ':' + startView + ':' + startLayer}
               initialFloor={startFloor}
               initialView={startView}
               initialLayer={startLayer}
@@ -206,12 +180,12 @@ export default React.memo(function WorkspacePages({
               editProject={() => setEditor({ ...current })}
               editMap={(id) => {
                 setFloor(id);
-                go("map");
+                go('map');
               }}
               notify={notify}
             />
           )}
-          {(page === "all" || page === "library") && (
+          {(page === 'all' || page === 'library') && (
             <RecordBrowser
               key={page}
               page={page}
@@ -224,10 +198,10 @@ export default React.memo(function WorkspacePages({
               openProject={A.openProject}
               openLocation={A.openLocation}
               onDetail={A.setDetail}
-              onCreate={() => A.setModal("create")}
+              onCreate={() => A.setModal('create')}
             />
           )}
-          {page === "map" && (
+          {page === 'map' && (
             <MapStudio
               data={data}
               scope={scope}
@@ -239,7 +213,7 @@ export default React.memo(function WorkspacePages({
               notify={notify}
             />
           )}
-          {page === "tools" && (
+          {page === 'tools' && (
             <>
               {toolProject && (
                 <div className="ctx-tool-context">
@@ -247,43 +221,40 @@ export default React.memo(function WorkspacePages({
                   <span>
                     Hasil untuk <b>{idx.by.get(toolProject)?.name}</b>
                   </span>
-                  <button onClick={() => setToolProject("")}>Lepaskan</button>
+                  <button onClick={() => setToolProject('')}>Lepaskan</button>
                 </div>
               )}
               <Tools
                 tool={tool}
                 setTool={setTool}
                 onSave={(t) =>
-                  create("note", {
-                    name: "Hasil kalkulator",
+                  create('note', {
+                    name: 'Hasil kalkulator',
                     notes: t,
-                    projectId: toolProject || "",
+                    projectId: toolProject || '',
                   })
                 }
               />
             </>
           )}
-          {page === "more" && (
+          {page === 'more' && (
             <>
               <div className="surface settings">
                 <h2>Ruang kerja lokal</h2>
                 <p>
                   <AnimatedText value={status} />
                 </p>
-                <ConflictPanel
-                  conflicts={ws.conflicts || []}
-                  resolve={resolve}
-                />
+                <ConflictPanel conflicts={ws.conflicts || []} resolve={resolve} />
+                <Button secondary onClick={() => A.setModal('drafts')}>
+                  Draf lokal
+                </Button>
                 <Button onClick={sync}>
                   <I.RefreshCw size={17} /> Sinkronisasi
                 </Button>
                 <Button
                   secondary
                   onClick={() =>
-                    exportFile(
-                      "simpul-backup.json",
-                      JSON.stringify({ version: 1, data }, null, 2),
-                    )
+                    exportFile('simpul-backup.json', JSON.stringify({ version: 1, data }, null, 2))
                   }
                 >
                   <I.Download size={17} /> Ekspor backup JSON
@@ -299,24 +270,17 @@ export default React.memo(function WorkspacePages({
                         const j = JSON.parse(await e.target.files[0].text());
                         if (
                           !Array.isArray(j.data) ||
-                          j.data.some(
-                            (r) =>
-                              !r.id ||
-                              !kinds[r.kind] ||
-                              typeof r.name !== "string",
-                          )
+                          j.data.some((r) => !r.id || !kinds[r.kind] || typeof r.name !== 'string')
                         )
                           throw Error();
                         await mutate((old) => [
-                          ...new Map(
-                            [...old, ...j.data].map((r) => [r.id, r]),
-                          ).values(),
+                          ...new Map([...old, ...j.data].map((r) => [r.id, r])).values(),
                         ]);
-                        notify("Backup digabung");
+                        notify('Backup digabung');
                       } catch {
-                        notify("Backup tidak valid");
+                        notify('Backup tidak valid');
                       }
-                      e.target.value = "";
+                      e.target.value = '';
                     }}
                   />
                 </label>
@@ -324,9 +288,7 @@ export default React.memo(function WorkspacePages({
                   secondary
                   onClick={async () => {
                     if (data.length) {
-                      notify(
-                        "Contoh hanya dapat ditambah ke ruang kerja kosong",
-                      );
+                      notify('Contoh hanya dapat ditambah ke ruang kerja kosong');
                       return;
                     }
                     try {
@@ -337,16 +299,15 @@ export default React.memo(function WorkspacePages({
                   Muat contoh proyek
                 </Button>
                 <Button secondary onClick={() => setDark(!dark)}>
-                  Tema {dark ? "terang" : "gelap"}
+                  Tema {dark ? 'terang' : 'gelap'}
                 </Button>
               </div>
               <div className="surface">
                 <h2>Tentang Simpul</h2>
                 <p>
-                  Versi 0.1 · Local workspace. AGPL-3.0, UI turunan TREK /
-                  Langkah. Jangan publikasikan layanan ini tanpa autentikasi.
-                  Referensi keselamatan wajib diverifikasi dengan manual dan
-                  teknisi kompeten.
+                  Versi 0.1 · Local workspace. AGPL-3.0, UI turunan TREK / Langkah. Jangan
+                  publikasikan layanan ini tanpa autentikasi. Referensi keselamatan wajib
+                  diverifikasi dengan manual dan teknisi kompeten.
                 </p>
               </div>
             </>

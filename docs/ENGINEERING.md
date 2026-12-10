@@ -30,3 +30,6 @@ Structured protocols per system/model/manual: method, instrument model/serial/ca
 
 ## Safety and verification
 Fire alarm/nurse call affect life safety. Require applicable jurisdiction/standard edition, vendor manual, competent reviewer and measured results for signoff; no invented spacing/coverage/terminal scheme or generic auto certification. Research SNI/local regulations separately for actual project context; audit did not verify full compliance. All numerical outputs distinguish estimated vs measured and unknown. Engineering unit tests must cover coordinate transforms, 30x10 vs 10x30 floor, known distances/vertical route, ports/loops/cycles, cable allocation, IPv4 /0,/31,/32, invalid inputs and precision.
+
+### P0-05 projection and calibration wave (review)
+Plan, MiniPlan and MapStudio now project recorded floor ratio uniformly while keeping legacy normalized points. Image contain preserves aspect; explicit legacy stretched comparison is not registered geometry. Uniform two-point calibration assumes existing ratio, stores provenance and only changes floor dimensions; independent axes, rotation/registration and dependent estimate review remain open.

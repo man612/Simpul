@@ -44,3 +44,6 @@ The experimental principal contract is not exposed over HTTP. Provider-specific 
 ### Scoped repository rehearsal
 
 The existing local facade remains local-only. An unmounted candidate record repository uses explicit non-local workspace context and a trusted principal; membership and actual queries use that exact scope. Reads use one snapshot; writes hold user/membership share locks before workspace/state locks. This is coarse workspace permission checking only. Legacy local migration planner remains local-only, no scoped provisioning. Actual HTTP auth, identity/session revocation, project/object/file-level policy beyond workspace, offline partition, least-privilege DB role/RLS and owner approval remain gates. See ENG-10 follow-on decision.
+
+### P0-04 local editor journal (review)
+Separate same-origin local-only IndexedDB journal with per-editor revision CAS, base record and draft payload. Not a committed record, account partition, server backup or native SQLite implementation. See P0-CLOSURE and STATUS for failure/retention/physical gates.
