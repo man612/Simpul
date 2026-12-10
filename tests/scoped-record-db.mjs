@@ -80,7 +80,7 @@ export async function testScopedRecords(db) {
     operationId: 'attach', sourceHash: sourceB,
     changes: [{ ...change('Beta attachment', 1), record: { ...change('Beta attachment',1).record,
       attachments: [{name:'private.txt',type:'text/plain'}] },
-      files: [{field:'url',index:0,hash,mime:'text/plain'}] }],
+      files: [{field:'url',index:0,hash,prefix:'data:text/plain;base64,'}] }],
   };
   // Use the canonical file-link shape from the local protocol. A known hash
   // does not permit linking bytes uploaded solely to another workspace.
@@ -89,12 +89,60 @@ export async function testScopedRecords(db) {
   assert.deepEqual(await b.file(hash,'raw'), bytes);
   assert.equal((await a.snapshot()).cursor,1);
   assert.equal((await b.snapshot()).cursor,1);
+  assert.deepEqual(await b.apply(attached), { cursor: 2, versions: [{ id: 'same-id', version: 2 }] });
+  assert.equal((await b.readRecord('same-id')).record.attachments[0].url, 'data:text/plain;base64,' + bytes.toString('base64'));
+  assert.equal((await a.readRecord('same-id')).record.name, 'Alpha only');
+  const split = await b.readRecord('same-id', true);
+  assert.equal(split.files[0].hash, hash);
+  assert.equal(split.record.attachments[0].url, undefined);
+  await b.apply({ operationId: 'delete-beta', sourceHash: sourceB, changes: [{ id: 'same-id', expectedVersion: 2, record: null }] });
+  assert.equal((await b.readRecord('same-id')).record, null);
+  assert.equal((await a.readRecord('same-id')).record.name, 'Alpha only');
+
+  // Verify the actual write transaction holds both membership and account
+  // row locks. A competing UPDATE on either row must fail under a short
+  // lock timeout. Use a second transaction and rollback; no timing sleeps.
+  let locked = false;
+  const probePool = {
+    async connect() {
+      const client = await db.connect();
+      return {
+        async query(sql, params) {
+          const result = await client.query(sql, params);
+          if (sql.includes('FOR SHARE OF m, u')) {
+            assert.equal(locked, false);
+            locked = true;
+            for (const [statement, values] of [
+              ['UPDATE simpul_workspace_membership SET active=false WHERE workspace_id=$1 AND user_id=$2', [alpha, owner.userId]],
+              ['UPDATE simpul_user SET active=false WHERE id=$1', [owner.userId]],
+            ]) {
+              const contender = await db.connect();
+              try {
+                await contender.query('BEGIN');
+                await contender.query("SET LOCAL lock_timeout = '200ms'");
+                await assert.rejects(contender.query(statement, values), error => error.code === '55P03');
+              } finally {
+                try { await contender.query('ROLLBACK'); } finally { contender.release(); }
+              }
+            }
+          }
+          return result;
+        },
+        release(discard) { client.release(discard); },
+      };
+    },
+  };
+  const lockedWriter = postgresScopedRecordSyncForRehearsal(probePool, {workspaceId:alpha, principal:owner});
+  assert.deepEqual(await lockedWriter.apply({
+    operationId: 'locked-update', sourceHash: sourceA, changes: [change('Alpha updated', 1)],
+  }), { cursor: 2, versions: [{id:'same-id',version:2}] });
+  assert.equal(locked, true);
 
   // Membership is read each time, not cached on the repository instance.
   await db.query("UPDATE simpul_workspace_membership SET active=false WHERE workspace_id=$1 AND user_id='qa-owner'", [alpha]);
   await deny(a.snapshot());
   await deny(a.apply(opA));
-  assert.equal((await b.readRecord('same-id')).record.name,'Beta only');
-  assert.equal((await v.readRecord('same-id')).record.name,'Alpha only');
+  assert.equal((await b.readRecord('same-id')).record,null);
+  assert.equal((await v.readRecord('same-id')).record.name,'Alpha updated');
   console.log('SCOPED RECORD PASS: overlapping record/operation IDs and cursors, file isolation, replay denial and membership revocation');
 }

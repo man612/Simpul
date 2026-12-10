@@ -251,7 +251,7 @@ function recordSyncForWorkspace(pool, workspaceId, rehearsal, authorize) {
         UPDATE workspace_record_state SET cursor = $2, next_position = $3 WHERE workspace_id = $1
       `, [workspaceId, cursor, nextPosition]);
       return acknowledgement(cursor, entries);
-    });
+    }, authorize ? 'BEGIN ISOLATION LEVEL READ COMMITTED' : 'BEGIN');
   }
 
   async function upload(hash, bytes, sourceHash) {
@@ -266,7 +266,7 @@ function recordSyncForWorkspace(pool, workspaceId, rehearsal, authorize) {
         INSERT INTO workspace_record_blob (workspace_id, hash, bytes) VALUES ($1, $2, $3)
         ON CONFLICT (workspace_id, hash) DO NOTHING
       `, [workspaceId, hash, bytes]);
-    });
+    }, authorize ? 'BEGIN ISOLATION LEVEL READ COMMITTED' : 'BEGIN');
   }
 
   async function file(hash, variant) {
