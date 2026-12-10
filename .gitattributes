@@ -66,3 +66,7 @@ tests/sqlite-record-core.test.mjs text eol=lf
 tests/storage-core-scenario.mjs text eol=lf
 tests/sqlite-idb-parity.mjs text eol=lf
 scripts/test-android-sqlite-emulator.sh text eol=lf
+src/record-sync/draft-revision.js text eol=lf
+src/native/sqlite-drafts.js text eol=lf
+src/native/sqlite-session.js text eol=lf
+tests/sqlite-draft-session.test.mjs text eol=lf

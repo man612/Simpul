@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 const sql = JSON.parse(
   readFileSync(
-    new URL('../android/app/src/main/assets/simpul-record-sql-v1.json', import.meta.url),
+    new URL('../android/app/src/main/assets/simpul-record-sql-v2.json', import.meta.url),
     'utf8',
   ),
 );
@@ -30,6 +30,9 @@ export function openSqliteHarness(path, scope) {
       if (version === 0) {
         for (const query of sql.schema) db.exec(query);
         db.exec('PRAGMA user_version = ' + sql.version);
+      } else if (version === 1 && sql.version === 2) {
+        for (const query of sql.upgradeFrom1) db.exec(query);
+        db.exec('PRAGMA user_version=2');
       } else if (version !== sql.version) throw Error('Unsupported SQLite schema');
     });
   } catch (error) {
@@ -37,7 +40,15 @@ export function openSqliteHarness(path, scope) {
     throw error;
   }
   const token = () => db.prepare(sql.token).get(scope)?.token ?? null;
+  const readDraft = (key) => db.prepare(sql.draftRead).get(scope, key)?.payload ?? null;
   return {
+    readDraft,
+    commitDraft: (key, expected, payload) =>
+      transaction(() => {
+        if (readDraft(key) !== expected) return false;
+        db.prepare(sql.draftPut).run(scope, key, payload);
+        return true;
+      }),
     snapshot: () =>
       transaction(() => ({
         token: token(),
