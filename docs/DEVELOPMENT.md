@@ -157,3 +157,5 @@ Wave 14: four native-grant JS test groups and 21-test explicit Android suite. Fa
 PR #43 repair: hosted Prettier outputs identical on Windows/Linux; apply exact two hunks. 162/162 JS and 21 native tests verified on previous head; builds/browser still require full exact-head CI.
 
 Wave 15: five-class disposable emulator suite requires `OK (22 tests)` including real Capacitor WebView instrumentation with synthetic temp database. Actual nativePromise calls, not mock PluginCall; no physical or production activation proof. Full three-job CI mandatory.
+
+PR #44 repair: register rehearsal plugin via Capacitor 8.6.3 builder before activity STARTED in separate non-exported debug-source-set Activity. Test normal activity absence and generated proxy roundtrip; retain 22 tests and all CI gates.

@@ -47,3 +47,5 @@ Explicit authenticated rehearsal route, existing verified identity expiry and au
 
 ### Wave 15 — actual Capacitor transport rehearsal
 Instance-bound PluginCall adapter with fixed session and native main delivery check. Register only in instrumented packaged WebView, verify real JS/native roundtrip with synthetic SQLite and stale/invalid rejection. No normal registration, production JS driver, actual authentication, navigation-generation guarantee or active-store change. See STATUS.
+
+Wave 15 repair: AndroidX requires activity-result registration before STARTED. Use Capacitor 8.6.3 builder.addPluginInstance before bridge creation in separate debug-only Activity rather than dynamically registering in resumed MainActivity. See STATUS.

@@ -34,7 +34,8 @@ public class NativeCapacitorBridgeTest {
         long deadline = SystemClock.elapsedRealtime() + 30000;
         do {
             if ("true".equals(evaluate(bridge,
-                "location.origin === 'https://localhost' && typeof window.Capacitor?.nativePromise === 'function'")))
+                "location.origin === 'https://localhost' && " +
+                "typeof window.Capacitor?.Plugins?.SimpulScopedStorage?.command === 'function'")))
                 return;
             Thread.sleep(100);
         } while (SystemClock.elapsedRealtime() < deadline);
@@ -42,11 +43,9 @@ public class NativeCapacitorBridgeTest {
     }
 
     private static JSONObject invoke(Bridge bridge, JSONObject envelope) throws Exception {
-        // Use the actual Capacitor transport, not a direct Java PluginCall mock.
-        // nativePromise is used because instrumentation registers the instance
-        // after the initial document's generated plugin headers were loaded.
-        evaluate(bridge, "window.__simpulQaReply=null;window.Capacitor.nativePromise(" +
-            JSONObject.quote(PLUGIN) + ",'command'," + envelope.toString() +
+        // Use the actual generated Capacitor plugin proxy, not a mock call.
+        evaluate(bridge, "window.__simpulQaReply=null;window.Capacitor.Plugins." +
+            PLUGIN + ".command(" + envelope.toString() +
             ").then(value=>{window.__simpulQaReply={ok:true,value};},error=>{" +
             "window.__simpulQaReply={ok:false,code:error.code||'',message:error.message||''};});void 0");
         long deadline = SystemClock.elapsedRealtime() + 10000;
@@ -88,16 +87,23 @@ public class NativeCapacitorBridgeTest {
             scope -> new ScopedNativeSession(context, new ScopedRecordDatabase(context, file, scope)),
             SystemClock::elapsedRealtime);
         try {
+            try (ActivityScenario<MainActivity> normal = ActivityScenario.launch(MainActivity.class)) {
+                normal.onActivity(activity -> {
+                    assertNotNull(activity.getBridge());
+                    assertNull("Normal activity must not register storage plugin", activity.getBridge().getPlugin(PLUGIN));
+                });
+            }
             String session = owner.open("qa-work");
             ScopedStoragePlugin plugin = new ScopedStoragePlugin(owner, session);
-            try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            BridgeRehearsalActivity.arm(plugin);
+            try (ActivityScenario<BridgeRehearsalActivity> scenario =
+                     ActivityScenario.launch(BridgeRehearsalActivity.class)) {
                 AtomicReference<Bridge> reference = new AtomicReference<>();
                 scenario.onActivity(activity -> {
                     Bridge bridge = activity.getBridge();
                     assertNotNull(bridge);
-                    assertNull("Production activity must not register storage plugin", bridge.getPlugin(PLUGIN));
-                    bridge.registerPluginInstance(plugin);
                     assertNotNull(bridge.getPlugin(PLUGIN));
+                    assertSame(plugin, bridge.getPlugin(PLUGIN).getInstance());
                     reference.set(bridge);
                 });
                 Bridge bridge = reference.get();
@@ -126,6 +132,9 @@ public class NativeCapacitorBridgeTest {
                 scenario.onActivity(activity -> plugin.invalidate());
                 denied(bridge, envelope(session, command("snapshot")), "session-closed");
                 assertTrue(owner.close(5, TimeUnit.SECONDS));
+            } finally {
+                BridgeRehearsalActivity.disarm(plugin);
+                plugin.invalidate();
             }
             try (ScopedRecordDatabase reopened = new ScopedRecordDatabase(context, file, SCOPE)) {
                 assertEquals("bridge-persisted", reopened.readDraft("draft-v1:qa"));

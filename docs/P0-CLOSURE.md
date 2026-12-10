@@ -67,3 +67,5 @@ Wave 13 PR #42 integrated `72c6edec`, all three jobs passed. Wave 14 review: opt
 Wave 14 PR #43 initial CI: all JS/native unit tests passed, two format hunks repaired verbatim. Full three-job CI remains mandatory; no activation.
 
 Wave 14 PR #43 integrated `82e0bba1`, all three jobs passed. Wave 15 review: instance-bound Capacitor adapter and actual packaged WebView roundtrip instrumentation; production bridge registration, JS generation fence, trust, resource/recovery and physical gates remain open.
+
+Wave 15 PR #44 initial CI: Android lifecycle registration failed before WebView command. Separate non-exported debug activity registers one-shot instance during bridge creation; normal activity unchanged. Full exact-head CI required.

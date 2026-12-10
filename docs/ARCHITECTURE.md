@@ -83,3 +83,5 @@ Optional authenticated rehearsal endpoint derives internal identity and membersh
 
 ### P0-03/07/08 Capacitor transport rehearsal (review)
 Explicit instance-bound plugin, fixed native owner/session, bounded envelope and pending delivery, main-thread recheck. Only instrumentation registers it; no normal registration or store cutover. See STATUS.
+
+Wave 15 lifecycle repair: debug-only non-exported Activity with one-shot native instance registration during bridge creation; normal MainActivity unchanged. Generated JS proxy exercised by instrumentation. No release activation.

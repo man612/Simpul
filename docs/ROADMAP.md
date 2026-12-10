@@ -149,3 +149,5 @@ PR #42 integrated `72c6edec`, 158/158 and 18 native tests. Wave 14 P0-03/07/08 r
 PR #43 initial CI: 162/162 JS on both OSes and 21 native tests passed; only Prettier failed. Exact identical hosted formatter hunks applied, full exact-head CI required. No P0 acceptance change.
 
 PR #43 integrated `82e0bba1` (162/162 JS, 21 native). Wave 15 P0-03/06/07/08 review: real Capacitor plugin instance and actual WebView transport rehearsal, one new emulator group. No normal registration, active-store cutover or real provider. Full exact-head CI required.
+
+PR #44 initial CI: Linux/Windows green, Android 21/22; late plugin registration violated AndroidX lifecycle. Debug-only early builder registration and generated JS proxy rehearsal repaired; all three exact-head CI jobs still required. No P0 acceptance change.
