@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — ENG-12.1 scoped source and preview boundary (review)
+
+- PR #20 exact head `a3cffc48` [CI 48468126879](https://github.com/man612/Simpul/actions/runs/48468126879) passed Linux and Windows, 91/91 tests, no literal import cycles, scoped draft/tab recovery passed on both, connected 3D route test and Linux one-sample profile passed. Merged `819e56197587583a69ea6f3965682414c600fd4e`, compare shows zero changed files against tested head. Main CI 48470118863 running at check.
+- Rehearsal only: read scoped mode via authenticated request without global localStorage or fallback; observation not cutover. Feed generation checked before file hydration/cache; before durable outbox replay, check remote generation/head using metadata from changes response. Preserve pending/outbox on mismatch. Server sourceHash fencing on upload/operation remains mandatory; preflight alone cannot close restore races or authenticate deployment. Extra read before each scoped replay; local runtime unchanged.
+- Scoped preview capability: authenticated thumbnail request, strict hash/path and WebP MIME, bounded 1 MiB streamed body, transient object URL per request, explicit release or automatic revoke on session abort/denial. No persistent thumbnail cache or UI mount; no raw blob hash entitlement. Revocation does not erase already decoded/copied pixels; future UI must unmount on session change. Tests use same hash/different accounts, invalid MIME/hash, over-limit body, 404, close during delayed stream, 403 revocation, mode observation, restored source with durable outbox, and no attempted write. Synthetic bytes test transport/lifetime, not image decoding. Full CI pending; actual provider, bootstrap trust, quota, abrupt process kill, global logout/retention and Android remain open. No production changes, new dependencies, schema or migration.
+
 ## 2026-12-10 — PR #20 3D regression correction (review)
 
 - Initial [CI 48466853814](https://github.com/man612/Simpul/actions/runs/48466853814): Windows success, Linux failure only at final performance step (scene-open readiness locator, 12000 ms timeout). Linux 90/90 Node tests, SCOPED DRAFT RECOVERY PASS, SCOPED TAB RECOVERY PASS, UI 320/390/1280, DB/migration/authenticated API/sync/cutover/rollback passed. Main post-merge CI 48466440105 passed both OSes.
