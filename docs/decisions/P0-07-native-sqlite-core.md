@@ -41,3 +41,6 @@ Dedicated one-thread executor, one admitted command, reserved cleanup slot and n
 
 ### Wave 13 — native grant and owner contract
 Keep stable internal identity separate from provider identity. Native trusted resolver prerequisite; validate deployment/workspace/active editor or owner/monotonic lease before opening; deny viewer until read-only contract. One owner instance retains worker until successful cleanup; expiry fences commands/results, not committed writes or already delivered data. Experimental 15-minute in-memory horizon, no persisted offline grant, no actual auth or plugin. See STATUS.
+
+### Wave 14 — online native grant transport
+Explicit authenticated rehearsal route, existing verified identity expiry and authoritative membership, bounded non-cacheable TTL; native HTTPS-only resolver with strict JSON and monotonic request-start deadline. No signed offline entitlement, provider choice or live credential ownership; no registered plugin or public runtime. See STATUS.

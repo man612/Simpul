@@ -4,11 +4,12 @@ import { postgresScopedRecordSyncForRehearsal } from '../record-sync.mjs';
 import { workspaceBodyLimit } from '../workspace-limits.mjs';
 import { WorkspaceAccessError } from './workspace-access.mjs';
 import { RequestIdentityError, resolveRequestContext } from './request-context.mjs';
+import { registerNativeGrantRoute } from './native-grant.mjs';
 
 // Isolated injection rehearsal. Never imported by server/runtime.mjs.
 // No static fallback, legacy data routes, operator endpoints or cookie auth.
 // Caller owns pool; verifier must validate credentials on every invocation.
-export async function createAuthenticatedAppForRehearsal(pool, { resolvePrincipal } = {}) {
+export async function createAuthenticatedAppForRehearsal(pool, { resolvePrincipal, nativeGrant } = {}) {
   if (typeof pool?.connect !== 'function' || typeof resolvePrincipal !== 'function') {
     throw new Error('Explicit pool and trusted principal resolver required');
   }
@@ -22,7 +23,9 @@ export async function createAuthenticatedAppForRehearsal(pool, { resolvePrincipa
 
   app.addHook('onRequest', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
-    contexts.set(request, await resolveRequestContext(request.headers, resolvePrincipal));
+    if (!request.routeOptions.config?.nativeGrant) {
+      contexts.set(request, await resolveRequestContext(request.headers, resolvePrincipal));
+    }
   });
   app.setErrorHandler((error, _request, reply) => {
     reply.header('Cache-Control', 'no-store');
@@ -44,6 +47,7 @@ export async function createAuthenticatedAppForRehearsal(pool, { resolvePrincipa
   app.setNotFoundHandler((_request, reply) => reply.header('Cache-Control', 'no-store')
     .code(404).send({ error: 'not-found' }));
   app.get('/api/workspace/mode', async request => repositoryFor(request).mode());
+  if (nativeGrant) registerNativeGrantRoute(app, pool, nativeGrant);
   await app.register(recordSyncRoutes, { repositoryFor });
   return app;
 }

@@ -77,3 +77,6 @@ One owned native session, dedicated bounded executor, one admitted command, rese
 
 ### P0-03/07/08 native session ownership (review)
 Native-only owner validates trusted resolver grant against deployment, internal user, workspace, role and monotonic expiry; one worker per owner and no replacement until close succeeds. Resolver is not a credential verifier implementation; no actual plugin or active store cutover. See P0-07 decision.
+
+### P0-03/07/08 online native grant (review)
+Optional authenticated rehearsal endpoint derives internal identity and membership from verified bearer and PostgreSQL, returns bounded TTL. Native HTTPS resolver derives conservative monotonic deadline from request start. No public runtime exposure, provider, persistent credentials or plugin. See STATUS.
