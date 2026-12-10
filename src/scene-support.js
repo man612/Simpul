@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {mountType,mountHeight,nearestWall} from './scene-mount';
+import {mountType,mountHeight,nearestWall} from './scene-mount.js';
 const upBase=new Set(['ap','smoke','heat','speaker','bullet']);
 const surface='#b8c2c6', frame='#84959e', pale='#dce4e5';
 export function placeMounted({device,key,model,x,z,floor,rooms,group,box,meters}){

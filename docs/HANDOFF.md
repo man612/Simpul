@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — PR #20 3D regression correction (review)
+
+- Initial [CI 48466853814](https://github.com/man612/Simpul/actions/runs/48466853814): Windows success, Linux failure only at final performance step (scene-open readiness locator, 12000 ms timeout). Linux 90/90 Node tests, SCOPED DRAFT RECOVERY PASS, SCOPED TAB RECOVERY PASS, UI 320/390/1280, DB/migration/authenticated API/sync/cutover/rollback passed. Main post-merge CI 48466440105 passed both OSes.
+- Static root cause verified in exact failed head `55b1ad0467ef45b2331336358301935fc1ae6b0c`: ScenePins extraction moved the lexical `hue` helper, but Visual3D still evaluated the undefined identifier in buildScene options. Syntax and import graph checks do not detect an undeclared ordinary identifier; the failing profiler did not report captured browser errors before throwing its readiness timeout. This is a real regression, not evidence of a slow runner. Actual page exception wasn't printed by original log.
+- Shared systemColor uses the same canonical systemDefinitions colors and original fallback; pin rendering and buildScene import it directly, removing the obsolete callback argument at the caller and callee. Explicit .js extension on scene-support import enables a Node regression exercising actual Three.js scene creation with two devices and both illustrative/recorded cables, known/unknown system colors and render scheduling. Profile now logs captured page errors on scenario failure without skipping, retrying, or changing the timeout. No change to geometry, CSS, drafts, migration, or production data. Full native Node/build/scene/browser/perf CI pending; no local native test execution available in this session.
+
 ## 2026-12-10 — ENG-05.1 editor/scene/CSS boundaries + ENG-12.1 draft rehearsal (review)
 
 - PR #19 exact head `f49b59b1` [CI 48465323603](https://github.com/man612/Simpul/actions/runs/48465323603) passed both OSes, 88/88 tests, 146 runtime files/342 references/zero cycles; SCOPED OFFLINE REHEARSAL and SCOPED TAB RECOVERY PASS on both. Merged `08a98f475e865e4f0f2af70ce791dc6d1cbb552d`, comparison to tested head shows zero changed files.

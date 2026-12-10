@@ -122,6 +122,8 @@ export async function profile(server, args, postgres = null) {
             const result = await measure(run, options);
             if (iteration > 0) (report.samples[name] ??= []).push(result);
           } catch (error) {
+            // Report captured browser errors even when readiness times out.
+            if (errors.length) console.error('Uncaught app errors during ' + name + ':', JSON.stringify(errors));
             throw new Error(name + ' failed on iteration ' + iteration, { cause: error });
           }
         }, graphics.webgl2);
