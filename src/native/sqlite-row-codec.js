@@ -1,0 +1,76 @@
+// SQLite rehearsal: explicitly preserve missing/undefined fields in conflict
+// records. Reject unsupported values instead of silently JSON-coercing them.
+export const maxRowBytes = 256 * 1024;
+const bad = () => {
+  throw new Error('Invalid SQLite record payload');
+};
+function pack(value) {
+  if (value === undefined) return ['u'];
+  if (
+    value === null ||
+    typeof value === 'boolean' ||
+    typeof value === 'string' ||
+    (typeof value === 'number' && Number.isFinite(value) && !Object.is(value, -0))
+  )
+    return ['v', value];
+  if (Array.isArray(value)) {
+    if (
+      Object.keys(value).length !== value.length ||
+      Array.from({ length: value.length }, (_, i) => i).some((i) => !Object.hasOwn(value, i))
+    )
+      bad();
+    return ['a', value.map(pack)];
+  }
+  if (
+    value &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
+  ) {
+    return ['o', Object.entries(value).map(([key, item]) => [key, pack(item)])];
+  }
+  return bad();
+}
+function unpack(node) {
+  if (!Array.isArray(node)) return bad();
+  const [tag, value] = node;
+  if (tag === 'u' && node.length === 1) return undefined;
+  if (node.length !== 2) return bad();
+  if (
+    tag === 'v' &&
+    (value === null ||
+      typeof value === 'boolean' ||
+      typeof value === 'string' ||
+      (typeof value === 'number' && Number.isFinite(value)))
+  )
+    return value;
+  if (tag === 'a' && Array.isArray(value)) return value.map(unpack);
+  if (tag === 'o' && Array.isArray(value)) {
+    const keys = new Set();
+    return Object.fromEntries(
+      value.map((pair) => {
+        if (
+          !Array.isArray(pair) ||
+          pair.length !== 2 ||
+          typeof pair[0] !== 'string' ||
+          keys.has(pair[0])
+        )
+          return bad();
+        keys.add(pair[0]);
+        return [pair[0], unpack(pair[1])];
+      }),
+    );
+  }
+  return bad();
+}
+function checkSize(text) {
+  if (typeof text !== 'string' || new TextEncoder().encode(text).length > maxRowBytes)
+    throw new Error('SQLite rehearsal row exceeds size limit');
+}
+export function encodeRow(value) {
+  const text = JSON.stringify(pack(value));
+  checkSize(text);
+  return text;
+}
+export function decodeRow(text) {
+  checkSize(text);
+  return unpack(JSON.parse(text));
+}

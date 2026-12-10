@@ -43,9 +43,9 @@ jobs:
         run: npm run test:perf -- --samples=1
 
   android:
-    name: Android debug APK (no deployment)
+    name: Android debug APK and SQLite emulator (no deployment)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,15 +66,21 @@ jobs:
       - run: npm run android:sync
       - name: Assemble debug APK
         working-directory: android
-        run: bash ./gradlew --no-daemon :app:assembleDebug
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Verify APK identity and packaged web shell
         run: |
           apk=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
           unzip -tq "$apk"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/simpul-apk-entries.txt"
+          grep -Fx 'assets/simpul-record-sql-v1.json' "$RUNNER_TEMP/simpul-apk-entries.txt"
           grep -Fx 'assets/public/index.html' "$RUNNER_TEMP/simpul-apk-entries.txt"
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/simpul-apk-badging.txt"
           grep -F "package: name='id.simpul.fieldbook'" "$RUNNER_TEMP/simpul-apk-badging.txt"
           grep -F "targetSdkVersion:'36'" "$RUNNER_TEMP/simpul-apk-badging.txt"
+          test -s android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          unzip -tq android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          echo 'ANDROID INSTRUMENTATION APK BUILD PASS (tests compiled, not executed)'
           echo 'ANDROID DEBUG APK BUILD PASS (not installed or deployed)'
+      - name: Execute native SQLite rehearsal in disposable emulator
+        run: bash scripts/test-android-sqlite-emulator.sh

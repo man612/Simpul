@@ -50,3 +50,6 @@ Separate same-origin local-only IndexedDB journal with per-editor revision CAS, 
 
 ### P0-03 legacy write fence (review)
 The existing kv store gains a separate opaque workspace-write-token; atomic snapshot/token reads and conditional readwrite commits prevent stale current-version tabs from overwriting unsent local data. Missing token handles pre-existing snapshots. No DB version change; rollback resume fences old handles. Stale tab stops local writes/retries, preserves draft and requires explicit reload/recovery; old JS clients must be closed/reloaded. Remote requests already in flight remain subject to server revision CAS and later reconciliation. Not per-record activation, account partition or native SQLite. See STATUS and P0-CLOSURE for proof and limits.
+
+### P0-07 native SQLite core rehearsal (review)
+Versioned shared SQL and per-scope snapshot/token/delta commit, with existing record edit/replication rules reused by JS core. Unmounted package-private Android SQLiteDatabase driver, no bridge. See [P0-07 decision](decisions/P0-07-native-sqlite-core.md) for rehearsal limits and activation gates.

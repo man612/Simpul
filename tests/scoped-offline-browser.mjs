@@ -7,6 +7,7 @@ import { testScopedStorageFailures } from './scoped-storage-failures.mjs';
 import { testScopedFeedAtomicity } from './scoped-feed-atomicity.mjs';
 import { testScopedAttachmentRecovery } from './scoped-attachment-recovery.mjs';
 import { testLegacyWriteFence } from './legacy-write-fence.mjs';
+import { testSqliteIdbParity } from './sqlite-idb-parity.mjs';
 
 export async function testScopedOfflineBrowser() {
   const server = await createServer({ configFile: false, server: { host: '127.0.0.1', port: 0, strictPort: true } });
@@ -160,6 +161,7 @@ export async function testScopedOfflineBrowser() {
     await testScopedFeedAtomicity(browser, origin);
     await testScopedAttachmentRecovery(browser, origin);
     await testLegacyWriteFence(browser, origin);
+    await testSqliteIdbParity(browser, origin);
   } finally {
     try { await browser?.close(); } finally { await server.close(); }
   }
