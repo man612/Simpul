@@ -7,6 +7,7 @@ import { recordSyncRoutes } from '../server/record-sync-api.mjs';
 import { planWorkspace } from '../server/migration/workspace-plan.mjs';
 import { migrationFixture } from './migration-fixture.mjs';
 import { seedIdentityFixture, assertIdentityFixture } from './identity-db.mjs';
+import { testScopedRecords } from './scoped-record-db.mjs';
 
 const encode = value => JSON.parse(JSON.stringify(value));
 const change = (record, expectedVersion = null) => ({ id: record.id, expectedVersion, record });
@@ -257,6 +258,7 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
       assert.equal(feed.cursor, 9);
       assert.equal(feed.batches[0].changes[0].version, 4);
       console.log('READ CONSISTENCY PASS: authority, record and feed share a repeatable read snapshot');
+      await testScopedRecords(restored);
     } finally {
       await restored.end();
     }

@@ -1,7 +1,7 @@
 // Read-only adapter. Linking, provisioning and membership changes require a
 // separately reviewed, authorized transaction; this module cannot perform them.
 // Accept a pool or an already checked-out transaction client.
-export function postgresIdentity(db) {
+export function postgresIdentity(db, { lockMembership = false } = {}) {
   async function lookupIdentity(issuer, subject) {
     const { rows: [mapping] } = await db.query(`
       SELECT i.user_id AS "userId", (i.active AND u.active) AS active
@@ -18,6 +18,7 @@ export function postgresIdentity(db) {
       FROM simpul_workspace_membership AS m
       JOIN simpul_user AS u ON u.id = m.user_id
       WHERE m.user_id = $1 AND m.workspace_id = $2
+      ${lockMembership ? 'FOR SHARE OF m, u' : ''}
     `, [userId, workspaceId]);
     return membership ?? null;
   }
