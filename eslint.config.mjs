@@ -1,0 +1,20 @@
+import globals from 'globals';
+
+export default [
+  { ignores: ['src/generated-scene-meshes.js', 'src/mobile/**', 'dist/**', 'test-results/**'] },
+  {
+    files: ['src/**/*.{js,jsx}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      parserOptions: { ecmaFeatures: { jsx: true } },
+      globals: globals.browser,
+    },
+    rules: { 'no-undef': 'error' },
+  },
+  {
+    files: ['server/**/*.{js,mjs}', 'shared/**/*.{js,mjs}'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.nodeBuiltin },
+    rules: { 'no-undef': 'error' },
+  },
+];
