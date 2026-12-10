@@ -28,9 +28,9 @@ export class IdentityResolutionError extends Error {
  * together. It must not create, link or reactivate accounts as a side effect.
  * The returned userId does not grant any workspace permissions.
  * @param {PrincipalDependencies} dependencies
- * @returns {(credential: unknown) => Promise<Principal>}
+ * @returns {(credential: unknown) => Promise<Principal & {expiresAt: number}>}
  */
-export function createPrincipalResolver({ issuer, verifyCredential, lookupIdentity, now = Date.now }) {
+export function createExpiringPrincipalResolver({ issuer, verifyCredential, lookupIdentity, now = Date.now }) {
   if (typeof issuer !== 'string' || !issuer || issuer !== issuer.trim() ||
       typeof verifyCredential !== 'function' || typeof lookupIdentity !== 'function' ||
       typeof now !== 'function') {
@@ -71,6 +71,18 @@ export function createPrincipalResolver({ issuer, verifyCredential, lookupIdenti
     if (typeof mapping.userId !== 'string' || !mapping.userId.trim()) {
       throw new IdentityResolutionError('identity-unavailable');
     }
-    return { userId: mapping.userId };
+    return { userId: mapping.userId, expiresAt: proof.expiresAt };
+  };
+}
+
+/** Preserve the existing principal-only contract for record routes.
+ * @param {PrincipalDependencies} dependencies
+ * @returns {(credential: unknown) => Promise<Principal>}
+ */
+export function createPrincipalResolver(dependencies) {
+  const resolve = createExpiringPrincipalResolver(dependencies);
+  return async credential => {
+    const { userId } = await resolve(credential);
+    return { userId };
   };
 }

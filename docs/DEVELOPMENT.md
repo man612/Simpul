@@ -151,3 +151,5 @@ Offline shell test bootstrap: on first controller timeout only, allow one logged
 Wave 12: explicit two-class disposable emulator suite requires `OK (15 tests)` including NativeSessionWorkerTest. Full three-job CI mandatory; no physical device or active storage proof.
 
 Wave 13: three-class disposable Android suite requires `OK (18 tests)` including NativeSessionOwnerTest. Synthetic grants only, not authentication/physical proof. Full three-job CI mandatory.
+
+Wave 14: four native-grant JS test groups and 21-test explicit Android suite. Fastify injection and synthetic grant transport only; no live provider or TLS proof. Exact-head full CI mandatory.
