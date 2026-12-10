@@ -137,3 +137,5 @@ PR #37 integrated at `b531207f`, 155/155 and all three jobs passed. Wave 9 P0-03
 PR #38 integrated `04e687b9` (155/155, six native tests). Wave 10 P0-03/04/07/08: staged native attachment streaming and atomic verified publication; three new emulator test groups in review. No bridge registration or active store switch. See STATUS.
 
 PR #39 integrated `a833d48f`, 155/155 and nine native tests passed. Wave 11 P0-03/04/07/08 review: unregistered native record/file session composition, canonical bounded binary messages and revocation/response fencing; three new emulator groups. No trusted login, actual plugin or activation. Full CI required.
+
+PR #40 initial CI: Windows/Android (12 native tests) green; Linux initial shell failure traced to registerSW.js ERR_NETWORK_CHANGED with 99/99 static audit. One tightly evidenced pre-edit bootstrap retry and classifier tests in review, all offline/replay checks and full CI remain mandatory. See STATUS.
