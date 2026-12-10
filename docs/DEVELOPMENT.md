@@ -113,3 +113,5 @@ ENG-12.1: `node --test tests/scoped-draft-revisions.test.mjs` checks draft revis
 ENG-12.1 local transaction boundary: `node --test tests/workspace-transaction.test.mjs`; scoped browser rehearsal includes `testScopedFeedAtomicity` with malformed second batch, stale page and subsequent local edit preservation. Real IndexedDB, synthetic feed; existing actual PostgreSQL/browser/performance checks remain mandatory.
 
 Incoming record validation: `node --test tests/incoming-records.test.mjs`; browser feed atomicity scenario also tests invalid initial snapshot and immutable existing record position. Full integration remains required; unknown valid payload fields are not stripped.
+
+Attachment transfer checks: `node --test tests/bounded-attachments.test.mjs`; scoped browser suite now includes attachment recovery with corrupt bytes, stalled reader cancellation and valid retry. Shared 25 MiB per-file transfer ceiling matches server upload; not an aggregate memory/storage or file content safety guarantee.

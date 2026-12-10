@@ -99,3 +99,5 @@ PR #24 integrated at `ee133954` with 102/102 and full exact-head/main CI. ENG-12
 PR #25 integrated at `43c1531d` with 105/105 and full exact-head CI. ENG-12.1 record-store split and feed atomicity in review; actual quota/production gates remain open.
 
 PR #26 integrated at `9d24fd68` with 107/107 and full exact-head CI. ENG-12.1 incoming structural validation and expanded feed rollback tests in review; remaining release gates unchanged.
+
+PR #27 integrated at `84991986` with 111/111 and full exact-head CI. ENG-12.1 bounded attachment transfer/recovery in review; aggregate memory, cache retention, actual quota and production gates remain open.

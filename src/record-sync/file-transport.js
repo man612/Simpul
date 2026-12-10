@@ -1,17 +1,25 @@
-import { base64PrefixPattern, fileHashPattern, fileSlots, fileOwner } from '../../shared/contracts/record-sync.js';
+import {
+  base64PrefixPattern,
+  fileHashPattern,
+  fileSlots,
+  fileOwner,
+  rawFileByteLimit,
+} from '../../shared/contracts/record-sync.js';
 
-export const filePath = hash => '/api/records/files/' + hash;
+export const filePath = (hash) => '/api/records/files/' + hash;
 
 export async function sha256(bytes) {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 function base64ToBytes(encoded) {
   try {
     const decoded = atob(encoded);
     if (btoa(decoded) !== encoded) return null;
-    return Uint8Array.from(decoded, char => char.charCodeAt(0));
+    const bytes = new Uint8Array(decoded.length);
+    for (let index = 0; index < decoded.length; index++) bytes[index] = decoded.charCodeAt(index);
+    return bytes;
   } catch {
     return null;
   }
@@ -58,6 +66,8 @@ export async function separateChanges(changes) {
   return { changes: separated, blobs };
 }
 
+const validBytes = (bytes) => bytes instanceof Uint8Array && bytes.byteLength <= rawFileByteLimit;
+
 export async function reconstructEntries(entries, { cachedFile, cacheFile }, readFile) {
   const blobs = new Map();
   const result = [];
@@ -65,15 +75,20 @@ export async function reconstructEntries(entries, { cachedFile, cacheFile }, rea
     const record = structuredClone(encoded);
     const slots = record ? fileSlots(record) : [];
     for (const { field, index, hash, prefix } of files) {
-      if (!slots.some(slot => slot.field === field && slot.index === index)
-          || !fileHashPattern.test(hash) || !base64PrefixPattern.test(prefix)) throw new Error('Referensi lampiran tidak valid.');
+      if (
+        !slots.some((slot) => slot.field === field && slot.index === index) ||
+        !fileHashPattern.test(hash) ||
+        !base64PrefixPattern.test(prefix)
+      )
+        throw new Error('Referensi lampiran tidak valid.');
       const owner = fileOwner(record, index);
       if (Object.hasOwn(owner, field)) throw new Error('Referensi lampiran ganda.');
       if (!blobs.has(hash)) {
         let bytes = await cachedFile(hash);
-        if (!bytes || await sha256(bytes) !== hash) {
+        if (!validBytes(bytes) || (await sha256(bytes)) !== hash) {
           bytes = await readFile(hash);
-          if (await sha256(bytes) !== hash) throw new Error('Checksum lampiran tidak cocok.');
+          if (!validBytes(bytes) || (await sha256(bytes)) !== hash)
+            throw new Error('Checksum lampiran tidak cocok.');
           await cacheFile(hash, bytes);
         }
         blobs.set(hash, bytesToBase64(bytes));

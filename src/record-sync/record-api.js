@@ -1,7 +1,9 @@
 import { filePath, reconstructEntries, separateChanges } from './file-transport.js';
 import { validateSnapshot, validateFeed } from './incoming-records.js';
+import { rawFileByteLimit, fileHashPattern } from '../../shared/contracts/record-sync.js';
+import { readBoundedBytes } from './bounded-bytes.js';
 
-export function createRecordApi(request, fetchFile) {
+export function createRecordApi(request, fetchFile, { signal } = {}) {
   const api = {
     async snapshot(store) {
       const response = await request('snapshot?files=separate');
@@ -24,12 +26,22 @@ export function createRecordApi(request, fetchFile) {
       return { ...response, batches };
     },
     async readFile(hash) {
+      signal?.throwIfAborted();
+      if (typeof hash !== 'string' || !fileHashPattern.test(hash))
+        throw new Error('Referensi lampiran tidak valid.');
       const reply = await fetchFile(filePath(hash));
-      if (!reply.ok) throw new Error('Lampiran belum tersedia.');
-      return new Uint8Array(await reply.arrayBuffer());
+      if (reply.status !== 200) {
+        void reply.body?.cancel().catch(() => {});
+        throw new Error('Lampiran belum tersedia.');
+      }
+      return readBoundedBytes(reply, rawFileByteLimit, signal);
     },
     async push({ operationId, sourceHash, changes }, store) {
       const separated = await separateChanges(changes);
+      // Preflight ALL uploads before any network/cache side effects.
+      if ([...separated.blobs.values()].some((bytes) => bytes.byteLength > rawFileByteLimit)) {
+        throw new Error('Lampiran terlalu besar.');
+      }
       for (const [hash, bytes] of separated.blobs) {
         const existing = await fetchFile(filePath(hash), { method: 'HEAD' });
         if (existing.status === 404) {
