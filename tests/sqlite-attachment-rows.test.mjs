@@ -97,7 +97,10 @@ test('missing binary blocks reads and writes without overwriting metadata', asyn
     const hash = await sha256(bytes);
     driver.db.prepare('DELETE FROM file_chunks WHERE scope=? AND hash=? AND part=0').run(a, hash);
     await assert.rejects(core.view(), { code: 'sqlite-file-missing' });
-    await assert.rejects(core.mutate((rows) => rows), { code: 'sqlite-file-missing' });
+    await assert.rejects(
+      core.mutate((rows) => rows),
+      { code: 'sqlite-file-missing' },
+    );
     await assert.rejects(core.readDraft('editor'), { code: 'sqlite-file-missing' });
     await assert.rejects(core.discardDraft('editor', revision), { code: 'sqlite-file-missing' });
     assert.deepEqual(driver.snapshot(), before);
@@ -177,7 +180,13 @@ test('invalid packed row or late invalid reference is rejected before any binary
   const invalid = [
     ['a', [ref, ['f', 'data:image/png;base64,', 'bad']]],
     ['a', [ref, ['unknown']]],
-    ['o', [['duplicate', ref], ['duplicate', ['v', null]]]],
+    [
+      'o',
+      [
+        ['duplicate', ref],
+        ['duplicate', ['v', null]],
+      ],
+    ],
     ['a', [ref], 'extra'],
   ];
   for (const packed of invalid) {

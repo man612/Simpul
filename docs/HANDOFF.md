@@ -1,5 +1,9 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — PR #36 apply exact CI formatter output
+
+PR #36 third format check: exact head `87ab89f6`, [CI 48539262628](https://github.com/man612/Simpul/actions/runs/48539262628), Android passed, Linux/Windows stopped at Prettier before unit tests. The failure-only diagnostic ran lockfile-pinned formatter and emitted exactly two hunks in sqlite-attachment-rows.test.mjs. Applied both verbatim with context verification; no test semantics, source, dependencies or gate changes. New exact-head three-job CI required. No backup implementation or owner store changes.
+
 ## 2026-12-10 — PR #36 second repair and recovery research
 
 Exact head `3f11249e` [CI 48534217692](https://github.com/man612/Simpul/actions/runs/48534217692): Android passed, Linux/Windows stopped at Prettier for only `tests/sqlite-attachment-rows.test.mjs`. Syntax gate 282 parsed, 133 Node checks, zero errors; runtime tests did not execute. Simplify the stale-publication assertion without changing its promise, expected error or remaining assertions. Add failure-only CI formatter diff in the disposable checkout; original npm test remains mandatory and failed jobs remain failed, no auto-commit. Local device offline, no installed formatter or GitHub DNS in sandbox; new exact-head CI required.

@@ -41,3 +41,5 @@ Wave 6 integrated PR #35 `51b83057` after all three exact-head jobs including na
 Wave 7 repair in PR #36: initial Android pass, Linux/Windows formatting failure. Full preflight and concurrent publication tests added; local runner unavailable. All three exact-head jobs required.
 
 Wave 7 second repair: one remaining format failure, no new runtime test evidence. See STATUS/HANDOFF recovery acceptance and CI diagnostic. No native activation or P0 closure.
+
+PR #36 third format check: exact head `87ab89f6`, [CI 48539262628](https://github.com/man612/Simpul/actions/runs/48539262628), Android passed, Linux/Windows stopped at Prettier before unit tests. The failure-only diagnostic ran lockfile-pinned formatter and emitted exactly two hunks in sqlite-attachment-rows.test.mjs. Applied both verbatim with context verification; no test semantics, source, dependencies or gate changes. New exact-head three-job CI required. No backup implementation or owner store changes.
