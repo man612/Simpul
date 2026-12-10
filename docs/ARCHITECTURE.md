@@ -68,3 +68,6 @@ Package-private gateway owns one pre-bound database, accepts fixed record/draft 
 
 ### P0-07/08 bounded native binary transfer (review)
 One scoped native transfer handle at a time per instance, temporary app-cache staging, exact chunks, verified transactional publication; read staging verified before exposure. No bridge registration or production storage cutover. See P0-07 decision.
+
+### P0-07/08 native session composition (review)
+One pre-bound metadata/file session, fixed command protocol, bounded canonical binary messages, revocation and response delivery fence, one active operation without command queue. Native lifetime ID is not authentication. Actual WebView delivery, trusted bootstrap, background scheduling and activation remain gated.

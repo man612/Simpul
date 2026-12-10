@@ -422,4 +422,149 @@ public class ScopedRecordDatabaseTest {
             }
         } finally { SQLiteDatabase.deleteDatabase(file); }
     }
+
+    private static final class SessionReply implements NativeSessionFence.Reply {
+        JSONObject value;
+        String error;
+        int calls;
+        @Override public void success(JSONObject result) { value = result; calls++; }
+        @Override public void failure(String code) { error = code; calls++; }
+    }
+
+    private static SessionReply sessionCall(ScopedNativeSession session, String id, JSONObject command) {
+        SessionReply reply = new SessionReply();
+        session.dispatch(id, command.toString(), reply);
+        assertEquals(1, reply.calls);
+        return reply;
+    }
+
+    private static JSONObject sessionOk(ScopedNativeSession session, JSONObject command) {
+        SessionReply reply = sessionCall(session, session.id(), command);
+        assertNull(reply.error);
+        assertNotNull(reply.value);
+        return reply.value;
+    }
+
+    @Test public void nativeSessionComposesRecordsAndCanonicalChunkTransport() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-session-", ".sqlite", context.getCacheDir());
+        byte[] bytes = streamBytes(65537);
+        String hash = ScopedFileCache.digest(bytes);
+        try {
+            try (ScopedNativeSession a = new ScopedNativeSession(context, new ScopedRecordDatabase(context, file, A));
+                 ScopedNativeSession b = new ScopedNativeSession(context, new ScopedRecordDatabase(context, file, B))) {
+                assertTrue(sessionOk(a, writeCommand(JSONObject.NULL, new JSONArray().put(put("r", "a"))))
+                    .getBoolean("committed"));
+                String id = sessionOk(a, command("beginWrite").put("hash", hash).put("size", bytes.length))
+                    .getString("token");
+                assertEquals("session-closed", sessionCall(b, a.id(), command("snapshot")).error);
+                assertFalse(sessionOk(b, command("beginRead").put("hash", hash)).getBoolean("found"));
+                JSONObject first = command("append").put("token", id).put("offset", 0);
+                String data = android.util.Base64.encodeToString(java.util.Arrays.copyOf(bytes, 65536), android.util.Base64.NO_WRAP);
+                assertEquals("invalid-command", sessionCall(a, a.id(), first.put("data", data + "\n")).error);
+                sessionOk(a, first.put("data", data));
+                sessionOk(a, command("append").put("token", id).put("offset", 65536)
+                    .put("data", android.util.Base64.encodeToString(new byte[]{bytes[65536]}, android.util.Base64.NO_WRAP)));
+                sessionOk(a, command("finishWrite").put("token", id));
+                JSONObject read = sessionOk(a, command("beginRead").put("hash", hash));
+                assertEquals(bytes.length, read.getInt("size"));
+                String token = read.getString("token");
+                assertArrayEquals(java.util.Arrays.copyOf(bytes, 65536), android.util.Base64.decode(
+                    sessionOk(a, command("read").put("token", token).put("offset", 0)).getString("data"), android.util.Base64.NO_WRAP));
+                assertArrayEquals(new byte[]{bytes[65536]}, android.util.Base64.decode(
+                    sessionOk(a, command("read").put("token", token).put("offset", 65536)).getString("data"), android.util.Base64.NO_WRAP));
+                sessionOk(a, command("finishRead").put("token", token));
+                assertFalse(sessionOk(b, command("beginRead").put("hash", hash)).getBoolean("found"));
+                assertEquals("invalid-command", sessionCall(a, a.id(), command("snapshot").put("scope", B)).error);
+                assertEquals("invalid-command", sessionCall(a, a.id(), command("beginWrite").put("hash", hash).put("size", 1.5)).error);
+                SessionReply oversized = new SessionReply();
+                a.dispatch(a.id(), new String(new char[ScopedRecordGateway.MAX_MESSAGE_BYTES + 1]), oversized);
+                assertEquals("invalid-command", oversized.error);
+                a.revoke();
+                assertEquals("session-closed", sessionCall(a, a.id(), command("snapshot")).error);
+                assertTrue(sessionOk(b, command("snapshot")).isNull("token"));
+            }
+            try (ScopedNativeSession fresh = new ScopedNativeSession(context, new ScopedRecordDatabase(context, file, A))) {
+                assertEquals("a", sessionOk(fresh, command("snapshot")).getJSONArray("rows").getJSONObject(0).getString("payload"));
+                assertTrue(sessionOk(fresh, command("beginRead").put("hash", hash)).getBoolean("found"));
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
+
+    @Test public void nativeFenceRejectsBusyAndRevokedInFlightResult() throws Exception {
+        NativeSessionFence fence = new NativeSessionFence();
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicInteger runs = new java.util.concurrent.atomic.AtomicInteger();
+        SessionReply old = new SessionReply();
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            java.util.concurrent.Future<?> job = executor.submit(() -> fence.dispatch(fence.id(), () -> {
+                runs.incrementAndGet();
+                entered.countDown();
+                if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                    throw new IllegalStateException("Test timed out");
+                return new JSONObject().put("private", "old result");
+            }, old));
+            assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            SessionReply busy = new SessionReply();
+            fence.dispatch(fence.id(), () -> { runs.incrementAndGet(); return new JSONObject(); }, busy);
+            assertEquals("session-busy", busy.error);
+            assertEquals(1, busy.calls);
+            fence.revoke();
+            release.countDown();
+            job.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals("session-closed", old.error);
+            assertNull(old.value);
+            assertEquals(1, old.calls);
+            SessionReply stale = new SessionReply();
+            fence.dispatch(fence.id(), () -> { runs.incrementAndGet(); return new JSONObject(); }, stale);
+            assertEquals("session-closed", stale.error);
+            assertEquals(1, runs.get());
+            fence.drain(() -> null);
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
+
+    @Test public void nativeFenceSanitizesFailureAndDrainsBeforeCleanup() throws Exception {
+        NativeSessionFence fence = new NativeSessionFence();
+        SessionReply failed = new SessionReply();
+        fence.dispatch(fence.id(), () -> { throw new java.io.IOException("private path or SQL"); }, failed);
+        assertEquals("operation-failed", failed.error);
+        assertNull(failed.value);
+        assertEquals(1, failed.calls);
+        java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.atomic.AtomicBoolean cleaned = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            SessionReply reply = new SessionReply();
+            java.util.concurrent.Future<?> job = executor.submit(() -> fence.dispatch(fence.id(), () -> {
+                entered.countDown();
+                if (!release.await(5, java.util.concurrent.TimeUnit.SECONDS))
+                    throw new IllegalStateException("Test timed out");
+                finished.set(true);
+                return new JSONObject();
+            }, reply));
+            assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            fence.revoke();
+            java.util.concurrent.Future<?> close = executor.submit(() -> {
+                fence.drain(() -> { assertTrue(finished.get()); cleaned.set(true); return null; });
+                return null;
+            });
+            assertFalse(cleaned.get());
+            release.countDown();
+            job.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            close.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertTrue(cleaned.get());
+            assertEquals("session-closed", reply.error);
+            assertEquals(1, reply.calls);
+        } finally {
+            release.countDown();
+            executor.shutdownNow();
+        }
+    }
 }

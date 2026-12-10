@@ -32,3 +32,6 @@ Use a package-private, fixed-scope, owned handle and four strictly shaped metada
 
 ### Wave 10 — bounded native binary transfer
 Staging on private app-cache disk trades extra I/O/storage for bounded explicit chunk buffers and no open SQL transaction across transport calls. Verified publication in one scoped transaction; verified staging before download handle; no raw path, caller scope or registered plugin. One active transfer per instance, no global quota, cache eviction/process-death cleanup or native recovery proof. Retain existing whole-buffer paths, 25 MiB limit, current active store. Measure disk, journal and RAM on target devices before activation. See STATUS.
+
+### Wave 11 — native lifetime composition
+Compose the already scoped database, metadata gateway and file transfer behind one native lifetime; deny busy and revoked commands, serialize delivery with revocation, sanitize errors, drain before cleanup. Canonical bounded Base64 for chunks, not an end-to-end RAM guarantee. No authentication, executor, registration or actual WebView delivery yet; future trusted composition must enforce them and fence delayed JS results. See STATUS.

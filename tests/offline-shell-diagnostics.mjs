@@ -95,5 +95,5 @@ export function createOfflineShellDiagnostics(app) {
     } catch { audit.unavailable = true; }
     return { events, audit };
   }
-  return { attach, report, stop() { recording = false; } };
+  return { attach, report, stop() { recording = false; }, restart() { events.length = 0; recording = true; } };
 }

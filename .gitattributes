@@ -76,3 +76,5 @@ src/native/sqlite-attachment-rows.js text eol=lf
 tests/sqlite-attachment-rows.test.mjs text eol=lf
 tests/sqlite-recovery-harness.mjs text eol=lf
 tests/sqlite-recovery.test.mjs text eol=lf
+tests/offline-shell-retry.mjs text eol=lf
+tests/offline-shell-retry.test.mjs text eol=lf

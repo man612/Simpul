@@ -9,6 +9,7 @@ import Fastify from 'fastify';
 import { chromium } from 'playwright';
 import browserOptions from './browser.cjs';
 import { createOfflineShellDiagnostics } from './offline-shell-diagnostics.mjs';
+import { canRetryShellBootstrap } from './offline-shell-retry.mjs';
 import { postgresWorkspace } from '../server/postgres-workspace.mjs';
 import { installRecordSyncSchema } from '../server/record-sync-schema.mjs';
 import { recordSyncRoutes } from '../server/record-sync-api.mjs';
@@ -99,29 +100,37 @@ export async function testOfflineRecordSync(pool) {
     const synced = (page) => page.getByRole('button', { name: 'Status penyimpanan: Tersinkron', exact: true }).waitFor();
 
     let page = await start({ observeShell: true });
-    await (await detailFor(page, demo.name)).getByText(demo.notes, { exact: true }).waitFor();
-    try {
-      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-    } catch (error) {
-      // Preserve the original failure/timeout; collect only synthetic test
-      // lifecycle state and cache counts, not cached payloads or user data.
-      const diagnostic = await page.evaluate(async () => {
-        const registration = await navigator.serviceWorker.getRegistration();
-        const cacheNames = await caches.keys();
-        return {
-          secureContext: window.isSecureContext,
-          controlled: Boolean(navigator.serviceWorker.controller),
-          installing: registration?.installing?.state ?? null,
-          waiting: registration?.waiting?.state ?? null,
-          active: registration?.active?.state ?? null,
-          cacheCount: cacheNames.length,
-          cachedRequests: await Promise.all(cacheNames.map(async name => (await (await caches.open(name)).keys()).length)),
-        };
-      }).catch(() => ({ unavailable: true }));
-      console.error('OFFLINE SHELL CONTROL TIMEOUT:', JSON.stringify(diagnostic));
-      const evidence = await shellDiagnostics.report(dist).catch(() => ({ unavailable: true }));
-      console.error('OFFLINE SHELL INSTALL EVIDENCE:', JSON.stringify(evidence));
-      throw error;
+    for (let attempt = 0; ; attempt++) {
+      await (await detailFor(page, demo.name)).getByText(demo.notes, { exact: true }).waitFor();
+      try {
+        await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+        break;
+      } catch (error) {
+        // Preserve failure evidence; collect only synthetic test
+        // lifecycle state and cache counts, not cached payloads or user data.
+        const diagnostic = await page.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          const cacheNames = await caches.keys();
+          return {
+            secureContext: window.isSecureContext,
+            controlled: Boolean(navigator.serviceWorker.controller),
+            installing: registration?.installing?.state ?? null,
+            waiting: registration?.waiting?.state ?? null,
+            active: registration?.active?.state ?? null,
+            cacheCount: cacheNames.length,
+            cachedRequests: await Promise.all(cacheNames.map(async name => (await (await caches.open(name)).keys()).length)),
+          };
+        }).catch(() => ({ unavailable: true }));
+        console.error('OFFLINE SHELL CONTROL TIMEOUT:', JSON.stringify(diagnostic));
+        const evidence = await shellDiagnostics.report(dist).catch(() => ({ unavailable: true }));
+        console.error('OFFLINE SHELL INSTALL EVIDENCE:', JSON.stringify(evidence));
+        // Only this pre-edit bootstrap may recover from a proven transient
+        // transport failure. The original 15s controller gate is repeated.
+        if (!canRetryShellBootstrap(attempt, diagnostic, evidence)) throw error;
+        console.warn('OFFLINE SHELL BOOTSTRAP RETRY: registerSW.js ERR_NETWORK_CHANGED (1/1)');
+        shellDiagnostics.restart();
+        await page.reload({ waitUntil: 'domcontentloaded' });
+      }
     }
     shellDiagnostics.stop();
     await context.setOffline(true);

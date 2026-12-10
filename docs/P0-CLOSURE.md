@@ -53,3 +53,7 @@ Wave 8 second CI: quality green, 154/155 on both OSes. Specific case-sensitive a
 Wave 8 PR #37 integrated `b531207f` (155/155; all three jobs passed). Wave 9 in review: fixed scoped native JSON command boundary with bounded metadata snapshots/commits. Trusted session establishment, binary transport, WebView registration, resource budgets, native backup and physical proof remain open.
 
 Wave 9 PR #38 integrated `04e687b9`, all three jobs passed. Wave 10 review: native staged chunk transfer with transactional verified write and verified read-before-exposure. Global quotas, cleanup after process death, bridge composition, native recovery and physical testing remain open.
+
+Wave 10 PR #39 integrated `a833d48f`, all three jobs passed. Wave 11 review: native session composition and stale-response fence; actual trusted identity, WebView delivery, executor, quota, recovery and physical testing remain open.
+
+Wave 11 PR #40 native tests passed, Linux offline bootstrap transport interrupted. Narrow logged single reload on proven initial registration-script network change only; no retry of product operations. Full exact-head CI still required.
