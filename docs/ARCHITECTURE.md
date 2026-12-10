@@ -36,3 +36,7 @@ Direct server configuration requires an explicit PostgreSQL URI and defaults to 
 ### Proposed identity portability and read consistency
 
 The experimental principal contract is not exposed over HTTP. Provider-specific verification is injected; pre-linked exact issuer/subject resolves internal userId only. Real credential verification, persisted mapping uniqueness, workspace permissions and account isolation remain release gates. See [ENG-09 identity portability](decisions/ENG-09-identity-portability.md). Record item/feed reads use one PostgreSQL repeatable-read snapshot in review, like existing snapshot; consistent in-flight reads can reflect an older authority snapshot and must not be confused with instantaneous revocation. No new schema, data migration or remote access.
+
+### Candidate membership persistence (rehearsal only)
+
+[ENG-10 workspace access](decisions/ENG-10-workspace-access.md) defines additive candidate internal user/external identity/membership tables, read-only adapters and coarse workspace policy. The installer is invoked only by disposable DB tests. The existing local repository and HTTP API are NOT scoped per authenticated principal or workspace; membership decisions alone cannot isolate data. Do not expose remote or multiuser mode until authenticated composition, explicit scope in every repository method, project/object/file authorization, offline partition, TLS and recovery gates pass. No live schema migration approved.

@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — integrate PR #14; identity persistence and workspace access rehearsal
+
+- PR #14 `5ec4db06` -> `deadc109`, exact tree. [CI 48447225835](https://github.com/man612/Simpul/actions/runs/48447225835): 74/74 tests, syntax 189 parsed/86 native/0 errors, 126 runtime modules/304 references/0 cycles, Linux/Windows full applicable suite and READ CONSISTENCY PASS. Prior main CI 48446287309 passed; current 48451100857 running at check.
+- `maintenance/p0-08-workspace-access` code `4a35fc1f`: explicit rehearsal-only three-table identity/membership schema, read-only pg adapter, coarse deny-by-default workspace access contract. Five Node test groups pass isolated actual JS assertion harness; native CI/checkJs and PostgreSQL constraint/restore test pending. New ENG-10.1 task and decision. No live schema install, real login, provider, route mounting, repository tenant isolation or permission management. Existing local endpoints unchanged; do not expose publicly.
+- Two synthetic workspaces, five users, seven external mappings, six memberships in existing disposable sync DB suite; verify duplicate/FK/check rejection, exact case, pre-linked identities, disabled/revoked accounts and wrong-workspace denial, then repeat after pg_dump/pg_restore. No actual owner data or backup. Continue full workspace repository scoping and file/object authz only after final CI; no provider selected. Registry access blocker unchanged from prior recorded attempt, no new attempt claimed.
+
 ## 2026-12-10 — integrate PR #13; identity portability and consistent reads
 
 - PR #13 `07414970` merged to `96c08267`; exact tree. [CI 47975916227](https://github.com/man612/Simpul/actions/runs/47975916227) passed 69/69 tests, syntax 187 parsed/84 native checks/0 errors, 125 runtime modules/304 references/0 local cycles and applicable Linux/Windows suites. Main CI 48446287309 running at check.

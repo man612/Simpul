@@ -46,3 +46,7 @@ Sources:
 - https://supabase.com/docs/guides/auth/signing-keys
 - https://www.keycloak.org/server/importExport
 - https://www.keycloak.org/docs/latest/server_admin/
+
+### Follow-on rehearsal (ENG-10.1, 2026-12-10)
+
+Candidate identity and membership persistence, read-only PG adapter and coarse workspace policy are in review; see [ENG-10](ENG-10-workspace-access.md). This supersedes the prior statement that no candidate schema code exists, not the no-live-schema/no-provider/no-route gate. All installation is explicit and limited to disposable test DB; pre-linked identities are synthetic, not real migration.
