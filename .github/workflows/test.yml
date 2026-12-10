@@ -24,11 +24,14 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Run npm test
-        id: unit
-        run: npm test
-      - name: Show formatter diff after failed tests
-        if: failure() && steps.unit.conclusion == 'failure'
+      - name: Run quality gates
+        id: quality
+        run: npm run test:quality
+      - name: Run unit tests (even after a quality failure)
+        if: success() || (failure() && steps.quality.conclusion == 'failure')
+        run: npm run test:unit
+      - name: Show formatter diff after failed quality gates
+        if: failure() && steps.quality.conclusion == 'failure'
         run: |
           npm run format:write
           git --no-pager diff --exit-code

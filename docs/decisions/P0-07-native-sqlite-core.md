@@ -23,3 +23,6 @@ PR #34 native draft migration and isolation tests passed on Android emulator. V3
 Large canonical embedded data URLs become packed tags containing exact prefix and scoped binary hash, while old inline rows remain readable. Commit verified files before publishing record/draft CAS; failure can leave orphan bytes. Required local-only referenced files are not evictable cache; backup/restore and GC must account for every reference. New tags are not backward-readable by old JS, and whole-file/whole-snapshot materialization remains. No schema, bridge or user-store migration. See STATUS for limitations and CI requirements.
 
 Wave 7 review repair: validate the full packed tree before hydrating any reference; ordinary decoder still refuses reference tags. Added late-invalid and concurrent publication regression. No cross-transaction atomicity, eviction, downgrade or activation claim. Initial CI failed format only; new exact head must pass.
+
+### Wave 8 — recovery rehearsal
+Test-only consistent whole-database staging copy (VACUUM INTO), read-only audit of packed refs and scoped chunks, strict expected fixture scope set, independent replay test. No production import/export, native activation, encryption or user backup claim. See STATUS for evidence and limits.

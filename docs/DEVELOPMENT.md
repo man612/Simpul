@@ -135,3 +135,7 @@ P0 wave 6: `node --test tests/sqlite-file-cache.test.mjs` (real Node SQLite file
 P0 wave 7: `node --test tests/sqlite-attachment-rows.test.mjs`; four real SQLite tests registered in npm test. Native emulator still requires three tests; new packed JS format has no mounted WebView bridge. Local runner unavailable at review, full CI mandatory.
 
 PR #36 repair: six wave-7 SQLite test groups in sqlite-attachment-rows.test.mjs. Do not bypass Prettier; verify all three jobs. New tests cover validation before I/O and stale publication after file commit.
+
+Wave 8: `node --test tests/sqlite-recovery.test.mjs` uses disposable Node SQLite files only. Never pass owner data to the rehearsal. CI requires all three jobs; formatter diagnostic prints exact diff on failure.
+
+PR #37 CI policy: local `npm test` still runs all quality gates and the complete unit suite. Hosted Linux/Windows expose `npm run test:quality` and `npm run test:unit` as separate required steps so a quality failure does not hide unit failures; a failed gate still blocks build and merge. Formatter diagnostics occur only after those steps, on the disposable checkout. Run `npm run format:write` and `npm test` on an isolated checkout before pushing when available. Do not use `test:unit` alone as acceptance.

@@ -43,3 +43,9 @@ Wave 7 repair in PR #36: initial Android pass, Linux/Windows formatting failure.
 Wave 7 second repair: one remaining format failure, no new runtime test evidence. See STATUS/HANDOFF recovery acceptance and CI diagnostic. No native activation or P0 closure.
 
 PR #36 third format check: exact head `87ab89f6`, [CI 48539262628](https://github.com/man612/Simpul/actions/runs/48539262628), Android passed, Linux/Windows stopped at Prettier before unit tests. The failure-only diagnostic ran lockfile-pinned formatter and emitted exactly two hunks in sqlite-attachment-rows.test.mjs. Applied both verbatim with context verification; no test semantics, source, dependencies or gate changes. New exact-head three-job CI required. No backup implementation or owner store changes.
+
+Wave 7 integrated PR #36 `b8cb20e3`, all three jobs passed. Wave 8 review: isolated Node SQLite staging copy and recovery audit, no production backup or activation. All three exact-head jobs required.
+
+Wave 8 PR #37 initial CI failed at formatting only; exact hosted formatter output applied, runtime tests now independently report even when quality fails. All three exact-head jobs remain mandatory.
+
+Wave 8 second CI: quality green, 154/155 on both OSes. Specific case-sensitive assertion repaired; all three exact-head jobs remain mandatory.

@@ -27,6 +27,26 @@ function visit(node, fn) {
   } else fn(node);
 }
 
+export function inspectAttachmentRow(payload) {
+  const packed = parsePackedRow(payload);
+  const references = [];
+  // Validate every tag, object key and reference before any cache read.
+  // The ordinary codec still rejects reference tags unless explicitly enabled.
+  const value = unpackRow(packed, (node) => {
+    const [, prefix, hash] = node;
+    if (
+      node.length !== 3 ||
+      !validPrefix(prefix) ||
+      typeof hash !== 'string' ||
+      !fileHashPattern.test(hash)
+    )
+      throw Error('Invalid SQLite attachment reference');
+    references.push(node);
+    return null;
+  });
+  return { packed, references, value };
+}
+
 // One instance per logical operation. No persistent memoization, eviction or
 // cross-scope cache. Files commit first; failed row CAS may leave orphan bytes.
 // Never remove a blob here: it may also be referenced by another draft/outbox.
@@ -64,22 +84,7 @@ export function createAttachmentRows(cache) {
     return serializePackedRow(packed);
   }
   async function decode(payload) {
-    const packed = parsePackedRow(payload);
-    const references = [];
-    // Validate every tag, object key and reference before any cache read.
-    // The ordinary codec still rejects reference tags unless explicitly enabled.
-    unpackRow(packed, (node) => {
-      const [, prefix, hash] = node;
-      if (
-        node.length !== 3 ||
-        !validPrefix(prefix) ||
-        typeof hash !== 'string' ||
-        !fileHashPattern.test(hash)
-      )
-        throw Error('Invalid SQLite attachment reference');
-      references.push(node);
-      return null;
-    });
+    const { packed, references } = inspectAttachmentRow(payload);
     for (const node of references) {
       const [, prefix, hash] = node;
       if (!decoded.has(hash)) {
