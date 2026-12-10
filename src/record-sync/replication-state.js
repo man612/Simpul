@@ -1,5 +1,6 @@
 import { equal } from '../sync-merge.js';
-import { mergePending, validatePage } from './model.js';
+import { mergePending } from './model.js';
+import { validateFeed } from './incoming-records.js';
 
 export function createReplicationState(write) {
   function prepare(after) {
@@ -50,7 +51,7 @@ export function createReplicationState(write) {
   }
 
   function applyPage(after, page) {
-    validatePage(after, page);
+    validateFeed(after, page);
     return write(async (state, { confirmed, pending, save }) => {
       if (
         state.retired ||
@@ -79,6 +80,8 @@ export function createReplicationState(write) {
           const prior = await confirmed.get(entry.id);
           if (entry.version !== (prior?.version ?? 0) + 1)
             throw new Error('Versi rekaman terputus.');
+          if (prior && entry.position !== prior.position)
+            throw new Error('Posisi rekaman berubah.');
           await confirmed.put(entry);
           const intent = await pending.get(entry.id);
           if (!intent) continue;

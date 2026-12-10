@@ -1,6 +1,7 @@
 import { equal, resolveRecord } from '../sync-merge.js';
 import { reconcileLegacy } from './legacy-reconcile.js';
 import { editIntents, workspaceView } from './model.js';
+import { validateSnapshot } from './incoming-records.js';
 
 export function createLocalEdits({ read, write }) {
   function view() {
@@ -19,14 +20,7 @@ export function createLocalEdits({ read, write }) {
     return write(async (state, { confirmed, pending, save }) => {
       // A second tab may have downloaded the same initial snapshot.
       if (state.cursor !== null) return;
-      if (
-        !Number.isSafeInteger(snapshot.cursor) ||
-        snapshot.cursor < 0 ||
-        typeof snapshot.sourceHash !== 'string' ||
-        !snapshot.sourceHash
-      ) {
-        throw new Error('Data awal sinkronisasi tidak valid.');
-      }
+      validateSnapshot(snapshot);
       const candidates = reconcileLegacy(legacy, snapshot);
       await Promise.all([
         ...snapshot.records.map((record) => confirmed.add(record)),

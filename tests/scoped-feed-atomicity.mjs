@@ -33,6 +33,18 @@ export async function testScopedFeedAtomicity(browser, origin) {
         draft: await db.readDraft('editor'),
       });
       try {
+        const badSnapshot = {
+          cursor: 0,
+          sourceHash: 'feed-source',
+          records: [row('a', 'original'), { ...row('b', 'bad'), position: 0 }],
+        };
+        let initialError;
+        try {
+          await db.initialize(badSnapshot);
+        } catch (error) {
+          initialError = error.message;
+        }
+        const uninitialized = await snapshot();
         await db.initialize({
           cursor: 0,
           sourceHash: 'feed-source',
@@ -63,6 +75,14 @@ export async function testScopedFeedAtomicity(browser, origin) {
           makePage(2, 'wrong receipt'),
           makePage(3),
           makePage(2, 'sent edit', 'wrong-source'),
+          {
+            ...makePage(2),
+            batches: [
+              makePage(2).batches[0],
+              { cursor: 2, changes: [{ ...row('b', 'remote B', 2), position: 9 }] },
+            ],
+          },
+          { ...makePage(2), batches: [makePage(2).batches[0], { cursor: 2, changes: [] }] },
         ]) {
           try {
             await db.applyPage(0, invalid);
@@ -78,6 +98,8 @@ export async function testScopedFeedAtomicity(browser, origin) {
         const afterStale = await snapshot();
         const next = await db.prepare(2);
         return {
+          initialError,
+          uninitialized,
           before,
           errors,
           preserved,
@@ -96,7 +118,12 @@ export async function testScopedFeedAtomicity(browser, origin) {
       'Isi perubahan berbeda dari tanda terima.',
       'Versi rekaman terputus.',
       'Sumber sinkronisasi berubah.',
+      'Posisi rekaman berubah.',
+      'Isi rekaman sinkronisasi tidak valid.',
     ]);
+    assert.equal(result.initialError, 'Isi rekaman sinkronisasi tidak valid.');
+    assert.equal(result.uninitialized.view.ready, false);
+    assert.deepEqual(result.uninitialized.view.data, []);
     for (const state of result.preserved) assert.deepEqual(state, result.before);
     assert.equal(result.applied, true);
     assert.equal(result.after.state.cursor, 2);

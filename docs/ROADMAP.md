@@ -97,3 +97,5 @@ PR #23 integrated at `a79ff531` with 97/97 and full exact-head CI. ENG-06.1 repo
 PR #24 integrated at `ee133954` with 102/102 and full exact-head/main CI. ENG-12.1 draft deletion revision fence and injected storage failure recovery in review. Actual quota and production UI remain open; full P0 acceptance unchanged.
 
 PR #25 integrated at `43c1531d` with 105/105 and full exact-head CI. ENG-12.1 record-store split and feed atomicity in review; actual quota/production gates remain open.
+
+PR #26 integrated at `9d24fd68` with 107/107 and full exact-head CI. ENG-12.1 incoming structural validation and expanded feed rollback tests in review; remaining release gates unchanged.

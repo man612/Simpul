@@ -25,3 +25,6 @@ src/record-sync/local-edits.js text eol=lf
 src/record-sync/replication-state.js text eol=lf
 tests/workspace-transaction.test.mjs text eol=lf
 tests/scoped-feed-atomicity.mjs text eol=lf
+src/record-sync/incoming-records.js text eol=lf
+src/record-sync/record-api.js text eol=lf
+tests/incoming-records.test.mjs text eol=lf
