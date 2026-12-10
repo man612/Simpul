@@ -63,3 +63,5 @@ Every legacy ID is indexed in at least one of these two tracks. P4-04 is explici
 PR #30 actual P0-04/05 integrated; wave 2 review covers ENG-12 draft writer/recovery and ENG-13 performance evidence plus Android build gate. Check original P0 acceptance in master and P0-CLOSURE. No completed epic claim.
 
 PR #31 integrated after Linux/Windows/Android APK CI; P0 wave 3 review includes ENG-12 legacy local concurrency fence and ENG-13 measured structural comparison optimization. No full epic acceptance.
+
+PR #32 integrated after all three jobs; wave 4 review extends ENG-12 and P0-07 native storage boundaries and parity. Native activation/identity/binary/draft and device gates remain open.

@@ -1,0 +1,14 @@
+# P0-07 native SQLite record core — isolated candidate
+
+Status: review, not mounted. P0-03/07/08. PostgreSQL remains authoritative on server; current client IndexedDB remains active on web and Android. No owner migration or provider choice.
+
+## Alternatives
+- Capacitor community SQLite package: mature bridge and optional features, but additional dependency/release/license/encryption/migration decisions; do not adopt blindly.
+- Android platform SQLiteDatabase: built-in transaction engine, minimal fixed native surface, no added package. Chosen for Android-only rehearsal. Does not itself supply encryption, account authorization, backup, sync or storage policy.
+- Whole snapshot replacement: simple but repeats large payloads and stale writes. Candidate reads a consistent snapshot then commits changed rows plus scope token atomically; still materializes all metadata, so bounded incremental query/commit design remains a performance gate.
+
+## Contract
+SQL asset is versioned and shared by Java and Node test driver. Scope is the canonical stable deployment/account/workspace tuple, not a secret. Every query is parameterized and scoped; commit requires token equality and never retries arbitrary callbacks. Read/commit are separate transactions, CAS detects intervening changes. Logical records and state reuse existing synchronization rules; no separate implementation of conflict/replay. Explicit tagged JSON supports undefined sentinel; unsupported values and 256 KiB encoded rows fail before commit. This bound is intentionally rehearsal-only; real application can have much larger records/outboxes. Files, drafts, bridge session lifetime, secure storage, schema upgrade, backup, retention and migration are not implemented for this adapter.
+
+## Evidence and release gates
+Node SQLite actual file tests and real IndexedDB comparison run locally and in browser CI; Android instrumentation tests actual Java class on disposable emulator when exact-head CI passes. Different SQLite engine versions and synthetic scenarios are not full parity, physical durability or performance proof. No auto switch on Android. Before any registration/activation require trusted deployment bootstrap, native scoped handle/session denial, secure tokens and TLS, bounded row/file handling, draft parity, explicit owner-approved migration/backup/restore and physical Android tests. Keep native rehearsal DB separate; never reset existing user stores. See STATUS and P0-CLOSURE for verification and blockers.

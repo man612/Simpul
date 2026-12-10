@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "schema": [
+    "CREATE TABLE scope_tokens (scope TEXT PRIMARY KEY NOT NULL, token TEXT NOT NULL)",
+    "CREATE TABLE record_rows (scope TEXT NOT NULL, bucket TEXT NOT NULL CHECK(bucket IN ('confirmed','pending','meta')), row_key TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(scope,bucket,row_key))"
+  ],
+  "token": "SELECT token FROM scope_tokens WHERE scope = ?",
+  "rows": "SELECT bucket,row_key,payload FROM record_rows WHERE scope = ? ORDER BY bucket,row_key",
+  "put": "INSERT OR REPLACE INTO record_rows(scope,bucket,row_key,payload) VALUES (?,?,?,?)",
+  "remove": "DELETE FROM record_rows WHERE scope = ? AND bucket = ? AND row_key = ?",
+  "setToken": "INSERT OR REPLACE INTO scope_tokens(scope,token) VALUES (?,?)"
+}
