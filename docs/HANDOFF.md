@@ -1,5 +1,16 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — authenticated API rehearsal and context screen modularization
+
+- Base `c47a7a53`; PR #16 exact tree/CI 48455670859 verified 82/82 tests, 196 parsed/93 native/0 errors, 129 runtime files/305 references/0 cycles and SCOPED RECORD PASS. Post-merge main CI 48459022120: completed/success at check.
+- `maintenance/p0-08-authenticated-api-context`: `de9d1af9` adds unmounted request-authenticated Fastify composition, reuses local routes via request repository selector; immutable verified account/workspace binding, safe errors, no operator/legacy/static fallback. Also splits context-ui into seven modules, 16 exact component/helper definitions, facade 486 chars. `fbf12523` four Node groups and restored disposable PG/Fastify route scenario, source-size audit command. First request-context group passed isolated actual JS harness; changed JS bodies parsed after ESM stripping; full native/Fastify/PG/browser CI pending. No real provider/session, login, schema/data/deployment or dependency change.
+- Includes earlier research docs from `5d64f30b`. Measured actual main authored sizes/line counts: mobile.css 947 lines, RecordEditor 526, App 376, record-sync 327; compressed visual-3d/context-ui/equipment-models max lines 3972/5169/2235. Generated 790KB geometry separate. No arbitrary line cap or complete formatting claim. Next ENG-12.1 and remaining modularization, full CI before merge.
+
+## 2026-12-10 — integrate PR #16; research authenticated HTTP and offline session isolation
+
+- PR #16 `47578e8c` -> `c47a7a53`, exact tested tree. [CI 48455670859](https://github.com/man612/Simpul/actions/runs/48455670859): 82/82 tests, 196 parsed/93 native/0 errors, 129 runtime modules/305 references/0 cycles; SCOPED RECORD PASS and IDENTITY RESTORE PASS in Linux. Main CI 48459022120 in progress at check.
+- Research-only follow-on [decision](decisions/ENG-10-authenticated-offline-session-research.md). Audited real API/runtime/resolver, client record/legacy stores, session transport, thumbnail, bootstrap, Vite PWA and Android manifest/config. Existing local API unprotected, fixed browser DB/mode, global relative transport, no session-wide cancellation; late sync can still run after UI unmount. Candidate API and offline boundaries with negative tests. Android backup currently enabled; no custom rules identified, verify merged manifest/device behavior. No production changes, provider or migration. Proposed ENG-10.2 and ENG-12.1 require implementation approval; keep outbox on logout/switch and never auto-claim legacy data.
+
 ## 2026-12-10 — integrate PR #15; scoped record repository rehearsal
 
 - PR #15 `c0466083` -> `87b79505`, exact tree. [CI 48451774500](https://github.com/man612/Simpul/actions/runs/48451774500): 79/79 tests, syntax 194 parsed/91 native/0 errors, 129 runtime modules/304 references/0 cycles; identity constraints and restore explicitly pass in Linux. Main CI 48454668257: completed/success at check.
