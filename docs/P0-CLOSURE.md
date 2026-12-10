@@ -39,3 +39,5 @@ Wave 5 integrated PR #34 `4b77c353` after all three exact-head jobs, including 2
 Wave 6 integrated PR #35 `51b83057` after all three exact-head jobs including native file cache. Wave 7 review: internal attachment references, file-first publication and missing-file denial. Four new real SQLite tests registered, local runner unavailable; full exact-head CI required. No complete P0 acceptance or native activation.
 
 Wave 7 repair in PR #36: initial Android pass, Linux/Windows formatting failure. Full preflight and concurrent publication tests added; local runner unavailable. All three exact-head jobs required.
+
+Wave 7 second repair: one remaining format failure, no new runtime test evidence. See STATUS/HANDOFF recovery acceptance and CI diagnostic. No native activation or P0 closure.

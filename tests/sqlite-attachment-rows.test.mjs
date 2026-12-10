@@ -205,10 +205,8 @@ test('competing record publication retains winner and unreferenced file for reco
       winning = driver.snapshot();
       return commit(...args);
     };
-    await assert.rejects(
-      core.mutate((records) => records.map((record) => ({ ...record, background: url }))),
-      { code: 'sqlite-stale' },
-    );
+    const publication = core.mutate((records) => records.map((r) => ({ ...r, background: url })));
+    await assert.rejects(publication, { code: 'sqlite-stale' });
     assert.deepEqual(driver.snapshot(), winning);
     assert.deepEqual((await core.view()).data, [{ ...plain, name: 'Winner' }]);
     assert.deepEqual(await core.cachedFile(await sha256(bytes)), bytes);

@@ -24,7 +24,14 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm test
+      - name: Run npm test
+        id: unit
+        run: npm test
+      - name: Show formatter diff after failed tests
+        if: failure() && steps.unit.conclusion == 'failure'
+        run: |
+          npm run format:write
+          git --no-pager diff --exit-code
       - run: npm run build
       - if: runner.os == 'Linux'
         run: npx playwright install --with-deps chromium

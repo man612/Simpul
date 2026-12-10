@@ -121,3 +121,5 @@ PR #34 integrated at `4b77c353` with 140/140 and actual two native emulator test
 PR #35 integrated at `51b83057` with 145/145 and three native Android tests. Wave 7 review: native large attachment references in records, outbox and drafts; no bridge or activation. Full CI pending; see P0-CLOSURE and STATUS.
 
 PR #36 initial CI stopped on format checks in Linux/Windows; Android emulator passed. Same PR repair adds full packed-row preflight and concurrent publication regression. Six new wave-7 tests await full CI; no merge until all three jobs pass.
+
+PR #36 second CI still stops at one test file's Prettier check. Repair and failure-only formatter diagnostics in review; all three exact-head jobs required. P0-02/03/04/07/08 recovery acceptance refined in STATUS/HANDOFF; backup/restore and trusted bridge remain unimplemented.
