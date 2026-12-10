@@ -34,15 +34,21 @@ export async function attachmentHash(url) {
 }
 
 function bytesToBase64(bytes) {
-  let text = '';
-  for (let i = 0; i < bytes.length; i += 8192) {
-    text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  // Native conversion avoids a temporary binary string where supported.
+  if (typeof bytes.toBase64 === 'function') return bytes.toBase64();
+  // Multiples of three keep padding only in the last chunk.
+  const chunkSize = 8190;
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    chunks.push(btoa(String.fromCharCode(...bytes.subarray(i, i + chunkSize))));
   }
-  return btoa(text);
+  return chunks.join('');
 }
 
 export async function separateChanges(changes) {
   const blobs = new Map();
+  // Only this operation may reuse a successfully validated canonical body.
+  const hashesByBody = new Map();
   const separated = [];
   for (const { record: source, ...change } of changes) {
     const record = structuredClone(source);
@@ -54,10 +60,15 @@ export async function separateChanges(changes) {
       const comma = value.indexOf(',');
       const prefix = value.slice(0, comma + 1);
       if (!base64PrefixPattern.test(prefix) || prefix.length > 1024) continue;
-      const bytes = base64ToBytes(value.slice(comma + 1));
-      if (!bytes) continue;
-      const hash = await sha256(bytes);
-      blobs.set(hash, bytes);
+      const body = value.slice(comma + 1);
+      let hash = hashesByBody.get(body);
+      if (hash === undefined) {
+        const bytes = base64ToBytes(body);
+        if (!bytes) continue;
+        hash = await sha256(bytes);
+        hashesByBody.set(body, hash);
+        blobs.set(hash, bytes);
+      }
       files.push({ ...slot, hash, prefix });
       delete owner[slot.field];
     }
