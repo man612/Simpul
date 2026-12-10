@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — recurring PWA install failure investigation (PR #21)
+
+- First run 48470425527 on `df9ac01e`: Windows passed, Linux 91/91 unit, all scoped source/preview/draft/tab, UI and DB/auth checks passed. Existing offline browser test failed waiting 15s for controller: no installing/waiting/active registration, one cache with 10 requests; generated precache has 97 entries. Prior PR #11 identical symptom passed on unchanged-head rerun. Main 819e5619 postmerge CI 48470118863 passed.
+- Failed-only rerun reported Linux failure, but job 148897988091 has no step metadata and log endpoint returned 404 BlobNotFound twice. Cannot establish whether second failure is the same test. Do not assert root cause or retry blindly.
+- Add passive, bounded test-only server and browser request/status/failure tracing, Chromium service-worker version/error events where supported, and on timeout a non-executing TypeScript AST read of generated Workbox manifest plus static HTTP injection/body comparison against build files. Capture only synthetic build paths, not API payloads, secrets or query strings. Diagnostic injection is not actual browser transport. Preserve the original 15s controller condition and failure; no retries, cache clearing, skipped tests or PWA/runtime changes. Full native CI pending; this is instrumentation, not a proven fix. Sources: https://playwright.dev/docs/service-workers ; https://chromedevtools.github.io/devtools-protocol/tot/ServiceWorker/ ; https://developer.chrome.com/docs/workbox/modules/workbox-precaching . Next use failed asset/worker evidence to select repair, then exact-head full CI before merge.
+
 ## 2026-12-10 — ENG-12.1 scoped source and preview boundary (review)
 
 - PR #20 exact head `a3cffc48` [CI 48468126879](https://github.com/man612/Simpul/actions/runs/48468126879) passed Linux and Windows, 91/91 tests, no literal import cycles, scoped draft/tab recovery passed on both, connected 3D route test and Linux one-sample profile passed. Merged `819e56197587583a69ea6f3965682414c600fd4e`, compare shows zero changed files against tested head. Main CI 48470118863 running at check.

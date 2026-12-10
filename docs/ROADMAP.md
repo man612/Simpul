@@ -85,3 +85,5 @@ PR #19 integrated at `08a98f47` with 88/88 tests and scoped tab/restart verifica
 PR #20 initial Linux performance check found a 3D undefined-color-helper regression; Windows, unit, offline/draft and DB suites passed. Corrected shared palette and added scene construction regression in review. Exact-head CI required.
 
 PR #20 integrated at `819e5619` with 91/91 tests and scoped draft/scene verification. ENG-12.1 source/preview and scoped mode observation in review. Full P0 acceptance unchanged.
+
+PR #21 remains in review: recurring CI failure, initial PWA controller timeout, second failed-job log unavailable. Added test-only offline install diagnostics; P0-03 and ENG-12.1 acceptance unchanged.

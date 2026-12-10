@@ -8,6 +8,7 @@ import staticPlugin from '@fastify/static';
 import Fastify from 'fastify';
 import { chromium } from 'playwright';
 import browserOptions from './browser.cjs';
+import { createOfflineShellDiagnostics } from './offline-shell-diagnostics.mjs';
 import { postgresWorkspace } from '../server/postgres-workspace.mjs';
 import { installRecordSyncSchema } from '../server/record-sync-schema.mjs';
 import { recordSyncRoutes } from '../server/record-sync-api.mjs';
@@ -67,6 +68,7 @@ export async function testOfflineRecordSync(pool) {
   await repository.stage(source.revision);
 
   const app = Fastify({ bodyLimit: 25 * 1024 * 1024 });
+  const shellDiagnostics = createOfflineShellDiagnostics(app);
   await app.register(recordSyncRoutes, { repository });
   await app.register(staticPlugin, { root: fileURLToPath(dist) });
   let context;
@@ -75,7 +77,7 @@ export async function testOfflineRecordSync(pool) {
   try {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 });
     const bodyFor = route => route.request().postDataJSON();
-    async function start({ offline = false, post } = {}) {
+    async function start({ offline = false, post, observeShell = false } = {}) {
       context = await chromium.launchPersistentContext(profile, {
         headless: true, args: browserOptions.args, executablePath: browserOptions.executablePath,
         viewport: { width: 390, height: 844 },
@@ -85,6 +87,7 @@ export async function testOfflineRecordSync(pool) {
       const page = context.pages()[0] ?? await context.newPage();
       page.setDefaultTimeout(15000);
       page.on('pageerror', error => errors.push(error.message));
+      if (observeShell) await shellDiagnostics.attach(context, page);
       await page.goto(origin, { waitUntil: 'domcontentloaded' });
       return page;
     }
@@ -95,7 +98,7 @@ export async function testOfflineRecordSync(pool) {
     const serverEntry = () => repository.readRecord(demo.id);
     const synced = (page) => page.getByRole('button', { name: 'Status penyimpanan: Tersinkron', exact: true }).waitFor();
 
-    let page = await start();
+    let page = await start({ observeShell: true });
     await (await detailFor(page, demo.name)).getByText(demo.notes, { exact: true }).waitFor();
     try {
       await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
@@ -116,8 +119,11 @@ export async function testOfflineRecordSync(pool) {
         };
       }).catch(() => ({ unavailable: true }));
       console.error('OFFLINE SHELL CONTROL TIMEOUT:', JSON.stringify(diagnostic));
+      const evidence = await shellDiagnostics.report(dist).catch(() => ({ unavailable: true }));
+      console.error('OFFLINE SHELL INSTALL EVIDENCE:', JSON.stringify(evidence));
       throw error;
     }
+    shellDiagnostics.stop();
     await context.setOffline(true);
     await editNote(page, demo.name, 'Tersimpan ketika offline');
     assert.deepEqual((await serverEntry()).record, demo);
