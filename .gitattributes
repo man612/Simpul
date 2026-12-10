@@ -28,3 +28,7 @@ tests/scoped-feed-atomicity.mjs text eol=lf
 src/record-sync/incoming-records.js text eol=lf
 src/record-sync/record-api.js text eol=lf
 tests/incoming-records.test.mjs text eol=lf
+src/record-sync/bounded-bytes.js text eol=lf
+src/record-sync/file-transport.js text eol=lf
+tests/bounded-attachments.test.mjs text eol=lf
+tests/scoped-attachment-recovery.mjs text eol=lf

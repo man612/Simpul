@@ -83,7 +83,7 @@ export async function openScopedSession(identity, credential, { fetcher = global
     }
     return body;
   }
-  const api = createRecordApi(request, fetchFile);
+  const api = createRecordApi(request, fetchFile, { signal: lifetime.signal });
   api.verifySource = async (cursor, sourceHash) => {
     const page = await request('changes?files=separate&after=' + cursor);
     validateFeed(cursor, page);

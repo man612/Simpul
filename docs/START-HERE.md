@@ -23,4 +23,4 @@ Read root AGENTS.md, STATUS, ROADMAP, then the domain spec relevant to your task
 | [PROJECT-HUB](PROJECT-HUB.md) | Project instructions, new chat and Codex prompts |
 | [INDUSTRIAL-MOTION](INDUSTRIAL-MOTION.md), [UI-REFINEMENT](UI-REFINEMENT.md) | Historical implementation evidence |
 
-Main is the integration branch. New agents should work from the latest main, not a hardcoded historical SHA. A historical baseline is preserved in STATUS for reproducibility. The private repo is the source of truth for code, actual behavior and decisions; user instructions and verified test results outrank stale documentation. If they disagree, document the discrepancy and resolve it rather than guessing.
+Main is the integration branch. New agents should work from the latest main, not a hardcoded historical SHA. A historical baseline is preserved in STATUS for reproducibility. The official repository (public since owner-approved PR #21 review) is the source of truth for code, actual behavior and decisions; user instructions and verified test results outrank stale documentation. If they disagree, document the discrepancy and resolve it rather than guessing.
