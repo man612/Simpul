@@ -77,3 +77,5 @@ P4-01 richer PDF/DXF/IFC reference support and interoperable export; P4-02 verif
 PR #17 merged at `ed4b5818`, exact PR CI green. ENG-10.2 rehearsal verified, production auth still open. ENG-12.1 first isolated browser slice and ENG-05.1 building-cover extraction in review, not accepted until exact-head CI; see [engineering track](roadmaps/SOFTWARE-ENGINEERING.md) and [handoff](HANDOFF.md). P0 acceptance unchanged.
 
 PR #18 integrated at `15d7272a`; scoped browser rehearsal passed exact-head CI, production authentication still open. ENG-12.1 tab coordination/restart and ENG-05.1 category extraction in review; full acceptance remains open.
+
+PR #19 initial CI failed at the geometry characterization test due to raw numeric hashing. Corrected comparison in review; full exact-head CI still required. No runtime change in the correction.

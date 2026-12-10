@@ -1,5 +1,10 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — PR #19 test portability correction (review)
+
+- First [CI 48464471755](https://github.com/man612/Simpul/actions/runs/48464471755) failed on both OSes at `ap:true` (actual ff190343 vs expected d8f54137); browser tests never reached. See [investigation](https://github.com/man612/Simpul/pull/19#issuecomment-7574015623). All five extracted bodies match base `15d7272a74d360141fa0d9e2f7c046be2137f8bb`, and 84 original/refactored primitive traces match exactly when run in the same JS environment. Raw JSON hash is sensitive to implementation-approximated trigonometry rounding.
+- Replace hashes with complete structured baseline traces captured solely from pre-extraction main (42 keys, both detail flags). Exact shape/order/length/string/type and nonzero integer checks, finite continuous numbers compared within 1e-12 scaled absolute tolerance. Negative controls for geometry, rotation, order, deletion, color, type, nonfinite numbers, integer count and extra argument; positive control for last-digit drift. No production code changed in this correction, no test removed. Both corrected test bodies passed an isolated JS assertion harness using the actual extracted functions and base fixtures. Full native Node/check:syntax/build/browser/DB CI still required; no pixel parity, performance or production security claim.
+
 ## 2026-12-10 — ENG-12.1 tab coordination/restart and category boundaries (review)
 
 - PR #18 head `5d620870` [CI 48462855630](https://github.com/man612/Simpul/actions/runs/48462855630) passed Linux/Windows, 86/86 Node tests, 141 runtime source files/337 relative references/zero literal cycles; Linux explicitly reports SCOPED OFFLINE REHEARSAL PASS and all existing DB/cutover/recovery checks. Merged `15d7272a74d360141fa0d9e2f7c046be2137f8bb`, compare shows no file changes vs tested head. Main CI 48464171696 in progress at check.
