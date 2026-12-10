@@ -4,6 +4,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import org.json.JSONObject;
 import java.security.MessageDigest;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.DataInputStream;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
@@ -21,14 +24,18 @@ final class ScopedFileCache {
         this.db = db; this.sql = sql; this.scope = scope;
     }
 
-    private static void validateHash(String hash) {
+    static void validateHash(String hash) {
         if (hash == null || !HASH.matcher(hash).matches())
             throw new IllegalArgumentException("Invalid attachment hash");
     }
 
     static String digest(byte[] bytes) throws Exception {
+        return hex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+
+    private static String hex(byte[] digest) {
         StringBuilder result = new StringBuilder(64);
-        for (byte b : MessageDigest.getInstance("SHA-256").digest(bytes)) {
+        for (byte b : digest) {
             int v = b & 255;
             result.append(Character.forDigit(v >>> 4, 16));
             result.append(Character.forDigit(v & 15, 16));
@@ -88,6 +95,65 @@ final class ScopedFileCache {
                     db.execSQL(sql.getString("filePutChunk"), new Object[]{scope,hash,part,chunk});
                 }
             }
+            db.setTransactionSuccessful();
+        } finally { db.endTransaction(); }
+    }
+
+    // Caller must keep the destination private and discard it on false/error.
+    // No bytes are considered verified until the final digest matches.
+    boolean copyVerified(String hash, OutputStream destination) throws Exception {
+        validateHash(hash);
+        db.beginTransactionNonExclusive();
+        try {
+            long size;
+            try (Cursor cursor = db.rawQuery(sql.getString("fileSize"), new String[]{scope,hash})) {
+                if (!cursor.moveToFirst() || cursor.getType(0) != Cursor.FIELD_TYPE_INTEGER) return false;
+                size = cursor.getLong(0);
+            }
+            if (size < 0 || size > MAX_BYTES) return false;
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            long offset = 0;
+            int part = 0;
+            try (Cursor cursor = db.rawQuery(sql.getString("fileChunks"), new String[]{scope,hash})) {
+                while (cursor.moveToNext()) {
+                    if (cursor.getType(0) != Cursor.FIELD_TYPE_INTEGER ||
+                        cursor.getLong(0) != part || offset >= size ||
+                        cursor.getType(1) != Cursor.FIELD_TYPE_BLOB) return false;
+                    byte[] chunk = cursor.getBlob(1);
+                    if (chunk.length != Math.min(CHUNK_BYTES, size - offset)) return false;
+                    digest.update(chunk);
+                    destination.write(chunk);
+                    offset += chunk.length;
+                    part++;
+                }
+            }
+            boolean verified = offset == size && hex(digest.digest()).equals(hash);
+            if (verified) db.setTransactionSuccessful();
+            return verified;
+        } finally { db.endTransaction(); }
+    }
+
+    // The previous metadata and chunks survive every failed validation/write.
+    // No transaction spans multiple calls to the future transport.
+    void writeVerified(String hash, int size, InputStream source) throws Exception {
+        validateHash(hash);
+        if (source == null || size < 0 || size > MAX_BYTES)
+            throw new IllegalArgumentException("Invalid attachment size");
+        DataInputStream input = new DataInputStream(source);
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        db.beginTransactionNonExclusive();
+        try {
+            db.execSQL(sql.getString("fileClearChunks"), new Object[]{scope,hash});
+            db.execSQL(sql.getString("filePutSize"), new Object[]{scope,hash,size});
+            for (int offset = 0, part = 0; offset < size; part++) {
+                byte[] chunk = new byte[Math.min(CHUNK_BYTES, size - offset)];
+                input.readFully(chunk);
+                digest.update(chunk);
+                db.execSQL(sql.getString("filePutChunk"), new Object[]{scope,hash,part,chunk});
+                offset += chunk.length;
+            }
+            if (input.read() != -1 || !hex(digest.digest()).equals(hash))
+                throw new IllegalArgumentException("Attachment size or checksum mismatch");
             db.setTransactionSuccessful();
         } finally { db.endTransaction(); }
     }

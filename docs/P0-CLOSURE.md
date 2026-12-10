@@ -51,3 +51,5 @@ Wave 8 PR #37 initial CI failed at formatting only; exact hosted formatter outpu
 Wave 8 second CI: quality green, 154/155 on both OSes. Specific case-sensitive assertion repaired; all three exact-head jobs remain mandatory.
 
 Wave 8 PR #37 integrated `b531207f` (155/155; all three jobs passed). Wave 9 in review: fixed scoped native JSON command boundary with bounded metadata snapshots/commits. Trusted session establishment, binary transport, WebView registration, resource budgets, native backup and physical proof remain open.
+
+Wave 9 PR #38 integrated `04e687b9`, all three jobs passed. Wave 10 review: native staged chunk transfer with transactional verified write and verified read-before-exposure. Global quotas, cleanup after process death, bridge composition, native recovery and physical testing remain open.

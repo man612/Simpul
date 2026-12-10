@@ -65,3 +65,6 @@ Internal packed row tags keep large canonical data URLs as exact prefix + scoped
 
 ### P0-07/08 native gateway rehearsal (review)
 Package-private gateway owns one pre-bound database, accepts fixed record/draft operations with strict shape and experimental byte/row limits, no scope selection or raw SQL, closes permanently. No registered Capacitor plugin or trusted authentication. See P0-07 decision for remaining activation gates.
+
+### P0-07/08 bounded native binary transfer (review)
+One scoped native transfer handle at a time per instance, temporary app-cache staging, exact chunks, verified transactional publication; read staging verified before exposure. No bridge registration or production storage cutover. See P0-07 decision.

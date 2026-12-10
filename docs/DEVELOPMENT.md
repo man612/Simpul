@@ -141,3 +141,5 @@ Wave 8: `node --test tests/sqlite-recovery.test.mjs` uses disposable Node SQLite
 PR #37 CI policy: local `npm test` still runs all quality gates and the complete unit suite. Hosted Linux/Windows expose `npm run test:quality` and `npm run test:unit` as separate required steps so a quality failure does not hide unit failures; a failed gate still blocks build and merge. Formatter diagnostics occur only after those steps, on the disposable checkout. Run `npm run format:write` and `npm test` on an isolated checkout before pushing when available. Do not use `test:unit` alone as acceptance.
 
 Wave 9: disposable Android instrumentation gate now requires `OK (6 tests)` including native gateway scope/lifetime, invalid command and aggregate budget scenarios. No owner or physical device use. Full Linux/Windows/Android CI remains mandatory; no activation.
+
+Wave 10: emulator gate requires `OK (9 tests)`; new staged transfer tests cover actual scoped SQLite roundtrip, rejection, corruption and rollback. Full three-job CI mandatory, no physical device claim.

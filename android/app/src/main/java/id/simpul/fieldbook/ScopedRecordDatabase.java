@@ -170,5 +170,13 @@ final class ScopedRecordDatabase implements AutoCloseable {
     synchronized byte[] readFile(String hash) throws Exception { return files.read(hash); }
     synchronized void writeFile(String hash, byte[] bytes) throws Exception { files.write(hash,bytes); }
 
+    synchronized boolean copyVerifiedFile(String hash, java.io.OutputStream destination) throws Exception {
+        return files.copyVerified(hash, destination);
+    }
+
+    synchronized void writeVerifiedFile(String hash, int size, InputStream source) throws Exception {
+        files.writeVerified(hash, size, source);
+    }
+
     @Override public synchronized void close() { db.close(); }
 }

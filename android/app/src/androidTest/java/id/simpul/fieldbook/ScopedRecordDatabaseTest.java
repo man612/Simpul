@@ -276,4 +276,150 @@ public class ScopedRecordDatabaseTest {
             }
         } finally { SQLiteDatabase.deleteDatabase(file); }
     }
+
+    private static byte[] streamBytes(int size) {
+        byte[] bytes = new byte[size];
+        for (int i = 0; i < bytes.length; i++) bytes[i] = (byte)(i * 13 + (i >>> 16) * 17);
+        return bytes;
+    }
+
+    private static void appendAll(ScopedFileTransfer transfer, String token, byte[] bytes) throws Exception {
+        for (int offset = 0; offset < bytes.length; offset += ScopedFileCache.CHUNK_BYTES) {
+            transfer.append(token, offset, java.util.Arrays.copyOfRange(bytes, offset,
+                Math.min(bytes.length, offset + ScopedFileCache.CHUNK_BYTES)));
+        }
+    }
+
+    @Test public void streamedTransferRoundTripScopeAndEmptyFile() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-stream-", ".sqlite", context.getCacheDir());
+        byte[] bytes = streamBytes(3 * 1024 * 1024 + 3);
+        String hash = ScopedFileCache.digest(bytes);
+        String emptyHash = ScopedFileCache.digest(new byte[0]);
+        try {
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context, file, A);
+                 ScopedRecordDatabase b = new ScopedRecordDatabase(context, file, B);
+                 ScopedFileTransfer upload = new ScopedFileTransfer(context, a);
+                 ScopedFileTransfer other = new ScopedFileTransfer(context, b)) {
+                String before = a.snapshot().toString();
+                String id = upload.beginWrite(hash, bytes.length);
+                appendAll(upload, id, bytes);
+                assertNull(a.readFile(hash));
+                assertNull(other.beginRead(hash));
+                upload.finishWrite(id);
+                assertEquals(before, a.snapshot().toString());
+                assertNull(other.beginRead(hash));
+                String empty = upload.beginWrite(emptyHash, 0);
+                upload.finishWrite(empty);
+                ScopedFileTransfer.Download download = upload.beginRead(emptyHash);
+                assertNotNull(download);
+                assertEquals(0, download.size);
+                upload.finishRead(download.token);
+            }
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context, file, A);
+                 ScopedFileTransfer transfer = new ScopedFileTransfer(context, a)) {
+                ScopedFileTransfer.Download download = transfer.beginRead(hash);
+                assertNotNull(download);
+                assertEquals(bytes.length, download.size);
+                for (int offset = 0; offset < bytes.length; offset += ScopedFileCache.CHUNK_BYTES) {
+                    byte[] chunk = transfer.read(download.token, offset);
+                    assertArrayEquals(java.util.Arrays.copyOfRange(bytes, offset,
+                        Math.min(bytes.length, offset + ScopedFileCache.CHUNK_BYTES)), chunk);
+                }
+                transfer.finishRead(download.token);
+                assertArrayEquals(bytes, a.readFile(hash));
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
+
+    @Test public void streamedTransferRejectsWrongOffsetHandleAndChecksum() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-stream-fence-", ".sqlite", context.getCacheDir());
+        byte[] bytes = streamBytes(65537);
+        String hash = ScopedFileCache.digest(bytes);
+        try {
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context, file, A);
+                 ScopedFileTransfer transfer = new ScopedFileTransfer(context, a)) {
+                a.writeFile(hash, bytes);
+                String id = transfer.beginWrite(hash, bytes.length);
+                try {
+                    transfer.append(id, 1, new byte[65536]);
+                    fail("Wrong offset accepted");
+                } catch (IllegalArgumentException expected) { /* expected */ }
+                try {
+                    transfer.append("stale", 0, new byte[65536]);
+                    fail("Wrong handle accepted");
+                } catch (IllegalStateException expected) { /* expected */ }
+                try {
+                    transfer.finishWrite(id);
+                    fail("Incomplete upload accepted");
+                } catch (IllegalStateException expected) { /* expected */ }
+                appendAll(transfer, id, new byte[bytes.length]);
+                try {
+                    transfer.finishWrite(id);
+                    fail("Wrong digest accepted");
+                } catch (IllegalArgumentException expected) { /* expected */ }
+                assertArrayEquals(bytes, a.readFile(hash));
+                String next = transfer.beginWrite(hash, bytes.length);
+                assertNotEquals(id, next);
+                transfer.abort(next);
+                ScopedFileTransfer.Download download = transfer.beginRead(hash);
+                assertNotNull(download);
+                try {
+                    transfer.read(download.token, 1);
+                    fail("Wrong read offset accepted");
+                } catch (IllegalArgumentException expected) { /* expected */ }
+                transfer.close();
+                try {
+                    transfer.read(download.token, 0);
+                    fail("Closed transfer accepted read");
+                } catch (IllegalStateException expected) { /* expected */ }
+                assertArrayEquals(bytes, a.readFile(hash));
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
+
+    @Test public void streamedTransferRejectsCorruptionAndRollsBackInjectedSqlFailure() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File file = File.createTempFile("simpul-stream-rollback-", ".sqlite", context.getCacheDir());
+        byte[] bytes = streamBytes(65537);
+        String hash = ScopedFileCache.digest(bytes);
+        try {
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context, file, A)) {
+                a.writeFile(hash, bytes);
+            }
+            try (SQLiteDatabase raw = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+                raw.execSQL("CREATE TRIGGER fail_stream BEFORE INSERT ON file_chunks WHEN NEW.part=1 BEGIN SELECT RAISE(ABORT,'stream failure'); END");
+            }
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context, file, A);
+                 ScopedFileTransfer transfer = new ScopedFileTransfer(context, a)) {
+                String id = transfer.beginWrite(hash, bytes.length);
+                appendAll(transfer, id, bytes);
+                try {
+                    transfer.finishWrite(id);
+                    fail("Partial replacement committed");
+                } catch (android.database.sqlite.SQLiteException expected) { /* expected */ }
+                assertArrayEquals(bytes, a.readFile(hash));
+                try {
+                    a.writeVerifiedFile(hash, bytes.length, new java.io.ByteArrayInputStream(new byte[0]));
+                    fail("Truncated stream accepted");
+                } catch (java.io.EOFException expected) { /* expected */ }
+                assertArrayEquals(bytes, a.readFile(hash));
+            }
+            try (SQLiteDatabase raw = SQLiteDatabase.openOrCreateDatabase(file, null)) {
+                raw.execSQL("DROP TRIGGER fail_stream");
+                raw.execSQL("UPDATE file_chunks SET payload=? WHERE scope=? AND hash=? AND part=0",
+                    new Object[]{new byte[65536], A, hash});
+            }
+            try (ScopedRecordDatabase a = new ScopedRecordDatabase(context, file, A);
+                 ScopedFileTransfer transfer = new ScopedFileTransfer(context, a)) {
+                assertNull(transfer.beginRead(hash));
+                String id = transfer.beginWrite(hash, bytes.length);
+                appendAll(transfer, id, bytes);
+                transfer.finishWrite(id);
+                assertArrayEquals(bytes, a.readFile(hash));
+                assertNotNull(transfer.beginRead(hash));
+            }
+        } finally { SQLiteDatabase.deleteDatabase(file); }
+    }
 }
