@@ -38,3 +38,6 @@ Compose the already scoped database, metadata gateway and file transfer behind o
 
 ### Wave 12 — bounded background scheduling
 Dedicated one-thread executor, one admitted command, reserved cleanup slot and no caller-runs or unbounded queue. Revoke and drain before closure; cleanup failure stays closed and requires native owner recovery. This is not global session ownership, trusted authentication, WebView delivery or performance proof. See STATUS.
+
+### Wave 13 — native grant and owner contract
+Keep stable internal identity separate from provider identity. Native trusted resolver prerequisite; validate deployment/workspace/active editor or owner/monotonic lease before opening; deny viewer until read-only contract. One owner instance retains worker until successful cleanup; expiry fences commands/results, not committed writes or already delivered data. Experimental 15-minute in-memory horizon, no persisted offline grant, no actual auth or plugin. See STATUS.

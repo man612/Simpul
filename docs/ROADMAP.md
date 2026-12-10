@@ -141,3 +141,5 @@ PR #39 integrated `a833d48f`, 155/155 and nine native tests passed. Wave 11 P0-0
 PR #40 initial CI: Windows/Android (12 native tests) green; Linux initial shell failure traced to registerSW.js ERR_NETWORK_CHANGED with 99/99 static audit. One tightly evidenced pre-edit bootstrap retry and classifier tests in review, all offline/replay checks and full CI remain mandatory. See STATUS.
 
 PR #40 integrated `fe19b249` (158/158, 12 native tests). Wave 12 P0-06/07/08 review: bounded background session worker, reserved cleanup and three separate native test groups. Trusted identity, WebView delivery and activation remain open. All three exact-head jobs required.
+
+PR #41 integrated `c27ef351` (158/158 JS, 15 native). Wave 13 P0-03/06/07/08 review: native grant validation and single-owner lifecycle; actual trusted credential verification, offline policy and registration remain open. Three new emulator test groups; full exact-head CI required.
