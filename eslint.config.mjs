@@ -36,4 +36,13 @@ export default [
     ],
     rules: { 'no-unused-vars': 'error' },
   },
+  {
+    files: [
+      'src/record-sync/record-store.js',
+      'src/record-sync/workspace-transaction.js',
+      'src/record-sync/local-edits.js',
+      'src/record-sync/replication-state.js',
+    ],
+    rules: { 'no-unused-vars': 'error' },
+  },
 ];

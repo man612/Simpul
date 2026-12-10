@@ -95,3 +95,5 @@ PR #22 integrated at `0e066e0f` with 93/93 and full exact-head CI. ENG-05.1 came
 PR #23 integrated at `a79ff531` with 97/97 and full exact-head CI. ENG-06.1 repository orchestration split, contract tests and expanded quality gates in review. Full P0 acceptance unchanged.
 
 PR #24 integrated at `ee133954` with 102/102 and full exact-head/main CI. ENG-12.1 draft deletion revision fence and injected storage failure recovery in review. Actual quota and production UI remain open; full P0 acceptance unchanged.
+
+PR #25 integrated at `43c1531d` with 105/105 and full exact-head CI. ENG-12.1 record-store split and feed atomicity in review; actual quota/production gates remain open.
