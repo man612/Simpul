@@ -91,3 +91,5 @@ PR #21 remains in review: recurring CI failure, initial PWA controller timeout, 
 PR #21 integrated at `fc3d408a` with exact-head full CI; public repository (owner-approved), no runtime exposure. ENG-02.1 actual scoped lint/formatter in review; full P0 acceptance unchanged.
 
 PR #22 integrated at `0e066e0f` with 93/93 and full exact-head CI. ENG-05.1 camera/overlay and ENG-02.1 expanded format/unused-binding scope in review. Full P0 acceptance unchanged.
+
+PR #23 integrated at `a79ff531` with 97/97 and full exact-head CI. ENG-06.1 repository orchestration split, contract tests and expanded quality gates in review. Full P0 acceptance unchanged.

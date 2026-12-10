@@ -26,4 +26,14 @@ export default [
     ],
     rules: { 'no-unused-vars': 'error' },
   },
+  {
+    files: [
+      'server/record-sync.mjs',
+      'server/record-sync/authority-operations.mjs',
+      'server/record-sync/record-reads.mjs',
+      'server/record-sync/record-writes.mjs',
+      'server/record-sync/attachment-operations.mjs',
+    ],
+    rules: { 'no-unused-vars': 'error' },
+  },
 ];
