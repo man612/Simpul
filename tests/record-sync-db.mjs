@@ -217,6 +217,42 @@ export async function testRecordSync(pool, newPool, _connectionInfo, restoreBack
       assert.deepEqual(await restoredRepository.readRecord(camera.id), {
         id: camera.id, version: 3, position: initial.indexOf(camera), record: camera,
       });
+
+      // Pause a real read transaction immediately after its authority SELECT,
+      // commit a write on another pooled connection, then resume the read.
+      // The earlier read must retain its original snapshot; a new read sees
+      // the committed update. This uses only the restored synthetic database.
+      let injected = false;
+      const readPool = {
+        async connect() {
+          const client = await restored.connect();
+          return {
+            async query(sql, params) {
+              const result = await client.query(sql, params);
+              if (!injected && sql.includes('FROM workspace WHERE id = $1')) {
+                injected = true;
+                await restoredRepository.apply({
+                  operationId: 'qa-read-snapshot-race',
+                  changes: [change({ ...camera, notes: 'committed during read' }, 3)],
+                });
+              }
+              return result;
+            },
+            release(discard) { client.release(discard); },
+          };
+        },
+      };
+      const reader = postgresRecordSync(readPool, { rehearsal: true });
+      const earlier = await reader.readRecord(camera.id);
+      assert.equal(injected, true);
+      assert.equal(earlier.version, 3);
+      assert.deepEqual(earlier.record, camera);
+      assert.equal((await restoredRepository.readRecord(camera.id)).version, 4);
+      assert.equal((await restoredRepository.readRecord(camera.id)).record.notes, 'committed during read');
+      const feed = await reader.changesSince(8, 1);
+      assert.equal(feed.cursor, 9);
+      assert.equal(feed.batches[0].changes[0].version, 4);
+      console.log('READ CONSISTENCY PASS: authority, record and feed share a repeatable read snapshot');
     } finally {
       await restored.end();
     }

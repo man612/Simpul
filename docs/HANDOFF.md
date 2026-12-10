@@ -1,5 +1,11 @@
 # Session handoff — append newest session entries
 
+## 2026-12-10 — integrate PR #13; identity portability and consistent reads
+
+- PR #13 `07414970` merged to `96c08267`; exact tree. [CI 47975916227](https://github.com/man612/Simpul/actions/runs/47975916227) passed 69/69 tests, syntax 187 parsed/84 native checks/0 errors, 125 runtime modules/304 references/0 local cycles and applicable Linux/Windows suites. Main CI 48446287309 running at check.
+- Review branch `maintenance/p0-08-identity-read-consistency` at code commit `e2ac48d9`: provider-neutral principal resolver with injected verifier and existing mapping lookup, exact issuer/subject, no auto-link/roles, expiry checks, failure-safe errors; five real Node22 tests and standalone strict checkJs passed on exact copied files. Not production authentication or authorization. Draft ENG-09 decision compares four providers and migration constraints; no provider selected.
+- Same commit moves readRecord/changesSince into one repeatable-read read-only transaction, refuses retired item state; synthetic restored DB concurrent-write test added. Actual PostgreSQL race and final full CI pending; no schema/write/API success-payload changes. No public access, live data, provider, dependency or asset changes. Registry still EAI_AGAIN; formatter/linter pending.
+
 ## 2026-12-08 — integrate PR #12; code quality and local server configuration
 
 - Corrected PR #12 `ff99a6e9` merged `e74ce920`; exact tree. [CI 47973667372](https://github.com/man612/Simpul/actions/runs/47973667372) 63/63 tests, 123 runtime files/302 relative references/zero cycles and full applicable Linux/Windows suites. Main CI 47975008604 in progress at check.
