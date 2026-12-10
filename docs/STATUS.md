@@ -103,7 +103,7 @@ PR #10 final head `0230a9a1` passed [CI 47967574166](https://github.com/man612/S
 
 PR #11 head `780ed003` passed [CI 47969565648 attempt 2](https://github.com/man612/Simpul/actions/runs/47969565648/attempts/2): 56/56 tests, 116 runtime source modules/283 resolved relative references/zero literal cycles; Linux/Windows build/UI and Linux DB/sync/offline/cutover/perf. First attempt failed waiting 15s for navigator.serviceWorker.controller in offline browser test, retry passed at identical SHA without changing timeout/assertions. Root cause unconfirmed; intermittent startup risk remains. Merged to main `5b3f06b649309c745eccda4a86a51053e5da4627` with exact tested tree parity.
 
-## New maintenance review — server sync boundaries (ENG-06.1)
+## Integrated maintenance — server sync boundaries (PR #12 / ENG-06.1)
 
 - Branch `maintenance/p0-06-server-boundaries`, base `5b3f06b6`, code `5eb23895`. Extract seven record-sync modules: errors, limits, transaction lifecycle, SQL queries, operation preparation/validation, pure write plan and HTTP operation schema. Existing repository exports and error identity remain compatible. Keep SQL text, lock order, transaction boundaries, replay hash, cursor/position allocation, version conflicts, binary handling, authority switches and schema unchanged. No new provider or data change.
 - `606a074e`: seven new Node test groups for commit/rollback/connection failure, discard on rollback failure, version/position plan, conflict ordering, input/attachment and request-hash preservation, Fastify injection contract. Independent execution of actual committed transaction and write-plan helpers with fake client passed eight cases; real Node/Fastify/PostgreSQL/Chromium CI pending. No claim all backend boundaries or runtime validation complete.
@@ -118,9 +118,22 @@ Master roadmap has 27 work packages: 3 with scoped verified deliverables (P0-01�
 
 PR #12 first CI [47973133025](https://github.com/man612/Simpul/actions/runs/47973133025) failed on both Linux and Windows at npm test: extraction removed spaces between `function` and names in all eight declarations in queries.mjs. Corrected only those declarations, verified exact original query-body parity against main `5b3f06b6`, and syntax-parsed all changed JS modules in an isolated V8 harness (ESM statements removed and import.meta substituted). Full final-head CI still required; no test assertions relaxed.
 
+### Integration evidence
+
+Corrected PR #12 `ff99a6e9` passed [CI 47973667372](https://github.com/man612/Simpul/actions/runs/47973667372): 63/63 tests, 123 runtime source modules, 302 resolved relative references, zero literal import cycles; Linux/Windows build/UI and Linux PostgreSQL/sync/offline/cutover/perf. Merged main `e74ce920d9d1c217db360fead6b5ad0322a704f5`, identical tested tree. Prior main CI 47972587137 passed; post-merge CI 47975008604 running at check.
+
+## New maintenance review — syntax gate and local server configuration
+
+- Branch `maintenance/p0-08-config-quality`, base `e74ce920`, code `28f7b0e6`. ENG-02.1: `npm run check:syntax` runs before existing npm test. TypeScript parser checks root/source/server/shared/scripts/tests JS/JSX/TS, including generated JS read-only, and Node --check validates non-browser JS/CJS/ESM. Reports filename and diagnostics, fails nonzero, no source rewriting or dependency. Pre-commit instruction in AGENTS. Not full lint or type checking.
+- ENG-17.1/14.1: require explicit PostgreSQL DATABASE_URL with host/database path and allowed scheme; reject malformed config without including secrets. Preserve supplied URI and TLS options. Direct node server defaults to 127.0.0.1:4290; explicit container bind 0.0.0.0 in Containerfile retains the existing Podman host loopback publish. Optional SIMPUL_BIND_HOST/SIMPUL_PORT validated. This is a compatibility-relevant change for direct server launches previously relying on wildcard or implicit pg environment defaults. No public listener approval; wildcard warning is not authentication or network enforcement.
+- Extract server runtime ownership of pool/app, close HTTP then pool once, preserve startup error, close resources on failure, handle SIGTERM/SIGINT and idle pool errors. Preserve existing schema probe, repository modes and data path. Extend .containerignore to exclude local SQLite/DB/SQL files; not exhaustive secret detection.
+- Six actual Node 22.16 tests passed using exact copied committed config/runtime/test modules (matching FNV variant fingerprints), with adapter import stubs and injected fake pool/app; no actual DB/listener exercised. Exact syntax script passed 8 synthetic files, and a synthetic malformed export matching PR #12 error exited 1. Local TypeScript 5.8.3 vs locked CI 5.9.3. Full repository Node24/Vite/PostgreSQL/browser CI and real Podman launch remain pending.
+- Draft threat model [ENG-17.1](decisions/ENG-17-local-security-threat-model.md) records trust boundaries, current risks, concrete security gates and proposed provider-independent identity. No provider, login, authorization, TLS, secure native credential storage or public deployment implemented.
+- Registry access still blocked (npm view prettier@3.6.2 DNS EAI_AGAIN); no fabricated dependency lock, formatter/linter remain open. No real data, DB schema, assets, user-facing feature or deployment changes.
+
 ## Next actionable work
 
-Check exact final review CI and post-merge main CI; investigate SW startup diagnostics if failure repeats. Continue ENG-06.1 orchestration boundaries and negative/transaction tests, scoped formatter/linter with real registry-backed lock, security/config threat model before auth-provider adapters, comparable performance traces. Keep physical Android, owner migration/cutover and product feature freeze explicit.
+Verify final review CI and main CI. Test actual image build/start on isolated Podman before claiming host compatibility. Continue formatter/linter with registry-backed lockfile, security and portable identity ADR, negative access/isolation tests before remote access, and repeat performance profiling. Do not activate record migration or deploy public API without owner approval.
 
 ## Session status template
 Date / task ID / base SHA / branch or PR / delivered / migration and rollback / commands + actual results / metrics + environment / skipped tests / open defects / next action / documentation updated.

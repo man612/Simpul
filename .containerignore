@@ -17,3 +17,6 @@ docs/
 *.keystore
 
 test-results/
+*.sqlite*
+*.db
+*.sql
