@@ -13,17 +13,28 @@ serial=emulator-5580
 adb="$sdk/platform-tools/adb"
 emulator="$sdk/emulator/emulator"
 pid=''
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$script_dir/android-emulator-cleanup.sh"
 cleanup() {
-  status=$?
-  if [[ -n "$pid" ]]; then
-    "$adb" -s "$serial" emu kill >/dev/null 2>&1 || true
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
+  local status=$? stopped=true
+  trap - EXIT
+  if [[ -n "$pid" ]] && ! stop_owned_emulator "$adb" "$serial" "$pid"; then
+    stopped=false
+    if [[ "$status" == 0 ]]; then status=1; fi
   fi
-  if [[ "$status" != 0 && -f "$work/emulator.log" ]]; then tail -n 100 "$work/emulator.log" >&2; fi
-  rm -rf -- "$work"
+  if [[ "$status" != 0 && -f "$work/emulator.log" ]]; then tail -n 100 "$work/emulator.log" >&2 || true; fi
+  if [[ "$stopped" == true ]]; then
+    if ! rm -rf -- "$work"; then
+      echo 'EMULATOR CLEANUP FAILED: temporary directory removal' >&2
+      if [[ "$status" == 0 ]]; then status=1; fi
+    fi
+  else
+    echo 'EMULATOR CLEANUP: retaining disposable runner directory for diagnostics' >&2
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
+timeout --kill-after=2s 90s bash "$script_dir/test-android-emulator-cleanup.sh"
 
 image='system-images;android-36;google_apis;x86_64'
 manager=''

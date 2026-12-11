@@ -159,3 +159,5 @@ PR #43 repair: hosted Prettier outputs identical on Windows/Linux; apply exact t
 Wave 15: five-class disposable emulator suite requires `OK (22 tests)` including real Capacitor WebView instrumentation with synthetic temp database. Actual nativePromise calls, not mock PluginCall; no physical or production activation proof. Full three-job CI mandatory.
 
 PR #44 repair: register rehearsal plugin via Capacitor 8.6.3 builder before activity STARTED in separate non-exported debug-source-set Activity. Test normal activity absence and generated proxy roundtrip; retain 22 tests and all CI gates.
+
+PR #44 teardown repair: hosted runner uses bounded targeted adb shutdown, owned-child TERM/KILL escalation, explicit phase logs and failure-preserving EXIT trap. Synthetic cleanup regression runs before emulator boot. Exact-head full CI still mandatory; no product logic changes.

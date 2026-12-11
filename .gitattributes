@@ -80,3 +80,5 @@ tests/offline-shell-retry.mjs text eol=lf
 tests/offline-shell-retry.test.mjs text eol=lf
 server/identity/native-grant.mjs text eol=lf
 tests/native-grant.test.mjs text eol=lf
+scripts/android-emulator-cleanup.sh text eol=lf
+scripts/test-android-emulator-cleanup.sh text eol=lf
