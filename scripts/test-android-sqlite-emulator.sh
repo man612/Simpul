@@ -35,6 +35,10 @@ cleanup() {
 }
 trap cleanup EXIT
 timeout --kill-after=2s 90s bash "$script_dir/test-android-emulator-cleanup.sh"
+mkdir -p "$work/jvm-classes" "$work/jvm-staging"
+javac --release 8 -d "$work/jvm-classes" android/app/src/main/java/id/simpul/fieldbook/NativeTransferStaging.java
+javac -cp "$work/jvm-classes" -d "$work/jvm-classes" tests/native-jvm/Probe.java
+timeout --kill-after=2s 30s java -cp "$work/jvm-classes" id.simpul.fieldbook.Probe parent "$work/jvm-staging"
 
 image='system-images;android-36;google_apis;x86_64'
 manager=''
@@ -68,8 +72,8 @@ done
 [[ "$("$adb" -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')" == 36 ]]
 timeout 120 "$adb" -s "$serial" install android/app/build/outputs/apk/debug/app-debug.apk
 timeout 120 "$adb" -s "$serial" install -t android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-timeout 180 "$adb" -s "$serial" shell am instrument -w -r -e class id.simpul.fieldbook.ScopedRecordDatabaseTest,id.simpul.fieldbook.NativeSessionWorkerTest,id.simpul.fieldbook.NativeSessionOwnerTest,id.simpul.fieldbook.NativeGrantResolverTest,id.simpul.fieldbook.NativeCapacitorBridgeTest id.simpul.fieldbook.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$work/test.log"
-grep -Eq '^OK \(22 tests\)' "$work/test.log"
+timeout 180 "$adb" -s "$serial" shell am instrument -w -r -e class id.simpul.fieldbook.ScopedRecordDatabaseTest,id.simpul.fieldbook.NativeSessionWorkerTest,id.simpul.fieldbook.NativeSessionOwnerTest,id.simpul.fieldbook.NativeGrantResolverTest,id.simpul.fieldbook.NativeCapacitorBridgeTest,id.simpul.fieldbook.NativeTransferStagingTest id.simpul.fieldbook.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$work/test.log"
+grep -Eq '^OK \(25 tests\)' "$work/test.log"
 grep -Fx 'INSTRUMENTATION_CODE: -1' "$work/test.log"
 if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED' "$work/test.log"; then exit 1; fi
 echo 'ANDROID SQLITE EMULATOR REHEARSAL PASS (synthetic native database only)'

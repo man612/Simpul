@@ -85,3 +85,6 @@ Optional authenticated rehearsal endpoint derives internal identity and membersh
 Explicit instance-bound plugin, fixed native owner/session, bounded envelope and pending delivery, main-thread recheck. Only instrumentation registers it; no normal registration or store cutover. See STATUS.
 
 Wave 15 lifecycle repair: debug-only non-exported Activity with one-shot native instance registration during bridge creation; normal MainActivity unchanged. Generated JS proxy exercised by instrumentation. No release activation.
+
+### P0-03/06/07/08 bounded shared staging (review)
+One cooperative app-wide private no-backup transfer slot and stable exclusive file lock; recover exact abandoned uncommitted part on next acquisition, deny overlap; no legacy/cache scans or durable deletion. 25 MiB slot, not total RAM/disk quota. See STATUS.

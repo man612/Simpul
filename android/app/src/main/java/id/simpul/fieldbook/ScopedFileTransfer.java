@@ -10,12 +10,13 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Unmounted binary transfer rehearsal. One active transfer per instance.
+ * Unmounted binary transfer rehearsal. One cooperative app-wide staging slot.
  * The trusted native owner binds the database and closes this object before
  * closing that database. Paths and scope are never supplied by the caller.
  */
 final class ScopedFileTransfer implements AutoCloseable {
-    private final File directory;
+    private final File root;
+    private NativeTransferStaging lease;
     private final ScopedRecordDatabase database;
     private boolean closed;
     private File staged;
@@ -24,7 +25,7 @@ final class ScopedFileTransfer implements AutoCloseable {
     private int size, offset;
 
     ScopedFileTransfer(Context context, ScopedRecordDatabase database) {
-        directory = context.getCacheDir();
+        root = context.getNoBackupFilesDir();
         this.database = Objects.requireNonNull(database);
     }
 
@@ -45,7 +46,8 @@ final class ScopedFileTransfer implements AutoCloseable {
     }
 
     private void open(String hash, int size, boolean write) throws IOException {
-        staged = File.createTempFile("simpul-transfer-", ".part", directory);
+        lease = NativeTransferStaging.acquire(root);
+        staged = lease.file();
         token = UUID.randomUUID().toString();
         this.hash = hash;
         this.size = size;
@@ -54,8 +56,8 @@ final class ScopedFileTransfer implements AutoCloseable {
     }
 
     private void clear() throws IOException {
-        if (staged != null && staged.exists() && !staged.delete())
-            throw new IOException("Transfer cleanup failed");
+        if (lease != null) lease.close();
+        lease = null;
         staged = null;
         token = null;
         hash = null;
@@ -80,6 +82,12 @@ final class ScopedFileTransfer implements AutoCloseable {
         if (position != offset || bytes == null || offset >= size ||
             bytes.length != Math.min(ScopedFileCache.CHUNK_BYTES, size - offset))
             throw new IllegalArgumentException("Invalid transfer chunk");
+        try {
+            if (!staged.isFile()) throw new IOException("Incomplete staged file");
+        } catch (IOException failure) {
+            discardAfter(failure);
+            throw failure;
+        }
         try (RandomAccessFile file = new RandomAccessFile(staged, "rw")) {
             if (file.length() != offset) throw new IOException("Incomplete staged file");
             file.seek(offset);
