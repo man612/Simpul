@@ -100,24 +100,30 @@ public class NativeCapacitorBridgeTest {
             source.replace("export function createCapacitorSqliteDriver", "function createCapacitorSqliteDriver") +
             "\nwindow.__simpulQaDriverFactory=createCapacitorSqliteDriver;return true;})()"));
         JSONObject response = invokePromise(bridge, "(async()=>{" +
-            "const controller=new AbortController();" +
-            "const driver=window.__simpulQaDriverFactory({plugin:window.Capacitor.Plugins." + PLUGIN +
-            ",session:" + JSONObject.quote(session) + ",signal:controller.signal});" +
+            "const controller=new AbortController();let phase='snapshot';const trace=[];" +
+            "const proxy=window.Capacitor.Plugins." + PLUGIN + ";" +
+            "const plugin={async command(envelope){const op=JSON.parse(envelope.message).op;" +
+            "try{const result=await proxy.command(envelope);trace.push(op+':'+(result===null?'null':" +
+            "typeof result+':'+Object.keys(result??{}).sort().join('/')));return result;}" +
+            "catch(e){trace.push(op+':'+(e.code||e.name||'error'));throw e;}}};" +
+            "const driver=window.__simpulQaDriverFactory({plugin,session:" +
+            JSONObject.quote(session) + ",signal:controller.signal});" +
             "try{const before=await driver.snapshot();" +
             "if(before.token!==null||before.rows.length!==0)throw Error('snapshot');" +
-            "if(!await driver.commit(null,[{op:'put',bucket:'confirmed',key:'qa-driver',payload:'opaque'}]))throw Error('commit');" +
-            "if(await driver.commit(null,[{op:'delete',bucket:'confirmed',key:'qa-driver'}]))throw Error('stale CAS');" +
-            "if((await driver.snapshot()).rows[0].payload!=='opaque')throw Error('row');" +
-            "if(!await driver.commitDraft('draft-v1:driver',null,'driver-persisted'))throw Error('draft commit');" +
-            "if(await driver.readDraft('draft-v1:driver')!=='driver-persisted')throw Error('draft read');" +
-            "const data=new Uint8Array(65537).fill(91);" +
+            "phase='commit';if(!await driver.commit(null,[{op:'put',bucket:'confirmed',key:'qa-driver',payload:'opaque'}]))throw Error('commit');" +
+            "phase='stale-cas';if(await driver.commit(null,[{op:'delete',bucket:'confirmed',key:'qa-driver'}]))throw Error('stale CAS');" +
+            "phase='read-row';if((await driver.snapshot()).rows[0].payload!=='opaque')throw Error('row');" +
+            "phase='draft-commit';if(!await driver.commitDraft('draft-v1:driver',null,'driver-persisted'))throw Error('draft commit');" +
+            "phase='draft-read';if(await driver.readDraft('draft-v1:driver')!=='driver-persisted')throw Error('draft read');" +
+            "phase='digest';const data=new Uint8Array(65537).fill(91);" +
             "const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');" +
-            "await driver.writeFile(hash,data);const restored=await driver.readFile(hash);" +
+            "phase='upload';await driver.writeFile(hash,data);phase='download';const restored=await driver.readFile(hash);" +
             "if(restored.length!==data.length||!restored.every((b,i)=>b===data[i]))throw Error('file');" +
-            "controller.abort();let denied=false;" +
-            "try{await driver.snapshot()}catch(e){denied=e.name==='AbortError'}" +
+            "phase='explicit-revocation';controller.abort();let denied=false;" +
+            "try{await driver.snapshot()}catch(e){denied=e.name==='AbortError'&&e.code==='session-closed'}" +
             "if(!denied)throw Error('old session');return {passed:true};" +
-            "}finally{driver.close();delete window.__simpulQaDriverFactory;}})()");
+            "}catch(e){throw Error(phase+' '+(e.code||e.name||'error')+' '+trace.join(','));}" +
+            "finally{driver.close();delete window.__simpulQaDriverFactory;}})()");
         assertTrue(response.toString(), response.getBoolean("ok"));
         assertTrue(response.getJSONObject("value").getBoolean("passed"));
     }

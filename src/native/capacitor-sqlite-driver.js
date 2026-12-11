@@ -40,15 +40,26 @@ export function createCapacitorSqliteDriver({ plugin, session, signal, page = gl
     throw failure('invalid-session');
   const send = plugin.command.bind(plugin);
   const lifetime = new AbortController();
-  const guard = () => lifetime.signal.throwIfAborted();
+  let closedError;
+  const guard = () => {
+    if (closedError) throw closedError;
+  };
   let busy = false;
-  function invalidate() {
-    lifetime.abort();
+  // Keep the first sanitized cause. Native WebView abort messages vary and
+  // must not replace the actual rejection with a generic cancellation.
+  function closeWith(code) {
+    if (closedError) return;
+    closedError = Object.assign(Error(code), { name: 'AbortError', code });
+    lifetime.abort(closedError);
     signal.removeEventListener('abort', invalidate);
-    page?.removeEventListener('pagehide', invalidate);
+    page?.removeEventListener('pagehide', onPageHide);
   }
+  function invalidate() {
+    closeWith('session-closed');
+  }
+  const onPageHide = () => closeWith('document-closed');
   signal.addEventListener('abort', invalidate, { once: true });
-  page?.addEventListener('pagehide', invalidate, { once: true });
+  page?.addEventListener('pagehide', onPageHide, { once: true });
   if (signal.aborted) invalidate();
 
   async function command(request) {
@@ -59,9 +70,9 @@ export function createCapacitorSqliteDriver({ plugin, session, signal, page = gl
     let onAbort;
     try {
       const stopped = new Promise((_, reject) => {
-        onAbort = () => reject(lifetime.signal.reason);
+        onAbort = () => reject(closedError);
         lifetime.signal.addEventListener('abort', onAbort, { once: true });
-        timer = setTimeout(invalidate, 30000);
+        timer = setTimeout(() => closeWith('command-timeout'), 30000);
       });
       const pending = Promise.resolve().then(() => {
         guard();
@@ -75,13 +86,14 @@ export function createCapacitorSqliteDriver({ plugin, session, signal, page = gl
         Array.isArray(result) ||
         !fits(JSON.stringify(result))
       ) {
-        invalidate();
-        throw failure('invalid-response');
+        closeWith('invalid-response');
+        guard();
       }
       return result;
     } catch (error) {
       guard();
-      if (!nativeCodes.includes(error?.code) || error.code === 'session-closed') invalidate();
+      if (error?.code === 'session-closed') invalidate();
+      else if (!nativeCodes.includes(error?.code)) closeWith('transport-failed');
       guard();
       throw failure(error.code);
     } finally {
@@ -91,8 +103,8 @@ export function createCapacitorSqliteDriver({ plugin, session, signal, page = gl
   }
   function requireReply(condition) {
     if (!condition) {
-      invalidate();
-      throw failure('invalid-response');
+      closeWith('invalid-response');
+      guard();
     }
   }
   async function run(operation) {
@@ -120,13 +132,15 @@ export function createCapacitorSqliteDriver({ plugin, session, signal, page = gl
         return token;
       });
     } catch (error) {
-      if (token && !lifetime.signal.aborted) {
+      if (token && !closedError) {
         try {
           await empty({ op: 'abort', token });
         } catch {
-          invalidate();
+          closeWith('transfer-cleanup-failed');
         }
-      } else if (!['session-busy', 'invalid-command'].includes(error?.code)) invalidate();
+      } else if (!['session-busy', 'invalid-command'].includes(error?.code)) {
+        closeWith('transfer-failed');
+      }
       throw error;
     }
   }

@@ -92,3 +92,5 @@ Wave 17 (P0-03/04/06/07/08): unmounted standalone Capacitor SQLite JS driver cov
 | P0-08 | Real provider, authorized project/object policy, secure token storage/TLS, native navigation/origin and logout/revocation policy, owner restore/exposure approval. |
 
 No package declared closed by this audit. Next dependency: native recovery copy/audit and safe restore rehearsal (synthetic only), then geometry and measured performance; physical and owner-controlled release gates remain mandatory.
+
+PR #46 initial CI: 170/170 JS both OSes, formatting-only quality failure; Android build green, 24/25 native with generic WebView abort. Apply exact formatter hunks, preserve sanitized invalidation cause, add phase/shape diagnostics, close independently identified native worker-to-main delivery admission race with deterministic regression (26 native tests required). 8/8 local isolated JS tests passed; full exact-head CI mandatory. See STATUS/HANDOFF. No activation or P0 acceptance change.

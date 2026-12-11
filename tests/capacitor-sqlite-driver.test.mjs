@@ -63,7 +63,8 @@ test('metadata envelopes preserve false CAS and null drafts', async () => {
 test('chunked transport preserves empty, partial-chunk and maximum files', async () => {
   for (const size of [0, 65537, 25 * 1024 * 1024]) {
     const original = new Uint8Array(size).fill(0xa5);
-    let saved, written = 0;
+    let saved,
+      written = 0;
     const { driver } = fixture((request) => {
       if (request.op === 'beginWrite') {
         saved = new Uint8Array(request.size);
@@ -159,7 +160,10 @@ test('failed append aborts known transfer once and never retries a write', async
       code: 'operation-failed',
       message: 'operation-failed',
     });
-    assert.deepEqual(requests.map(({ op }) => op), ['beginWrite', 'append', 'abort']);
+    assert.deepEqual(
+      requests.map(({ op }) => op),
+      ['beginWrite', 'append', 'abort'],
+    );
     assert.deepEqual(await driver.snapshot(), { token: null, rows: [] });
   } finally {
     driver.close();
@@ -191,5 +195,32 @@ test('missing file returns null but a corrupted complete download never escapes'
     return {};
   });
   await assert.rejects(driver.readFile('f'.repeat(64)), { name: 'AbortError' });
-  assert.deepEqual(requests.map(({ op }) => op), ['beginRead', 'read', 'finishRead']);
+  assert.deepEqual(
+    requests.map(({ op }) => op),
+    ['beginRead', 'read', 'finishRead'],
+  );
+});
+
+test('first sanitized invalidation cause survives late replies and repeated close', async () => {
+  const { driver, requests } = fixture(() => ({ unexpected: true }));
+  const bad = { name: 'AbortError', code: 'invalid-response', message: 'invalid-response' };
+  await assert.rejects(driver.snapshot(), bad);
+  driver.close();
+  await assert.rejects(driver.snapshot(), bad);
+  assert.equal(requests.length, 1);
+  const unknown = fixture(() => {
+    throw Error('private details');
+  });
+  await assert.rejects(unknown.driver.snapshot(), {
+    name: 'AbortError',
+    code: 'transport-failed',
+    message: 'transport-failed',
+  });
+  const hidden = fixture(() => ({ token: null, rows: [] }));
+  hidden.page.dispatchEvent(new Event('pagehide'));
+  await assert.rejects(hidden.driver.snapshot(), {
+    name: 'AbortError',
+    code: 'document-closed',
+  });
+  assert.equal(hidden.requests.length, 0);
 });

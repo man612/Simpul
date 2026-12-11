@@ -147,13 +147,22 @@ final class NativeSessionOwner {
     }
 
     void submit(String id, String message, NativeSessionFence.Reply reply) {
+        submit(id, message, reply, false);
+    }
+
+    void submitForBridge(String id, String message, NativeSessionFence.Reply reply) {
+        submit(id, message, reply, true);
+    }
+
+    private void submit(String id, String message, NativeSessionFence.Reply reply, boolean bridgeDelivery) {
         Objects.requireNonNull(reply);
         Slot slot = current;
         if (slot == null || closing || !slot.worker.id().equals(id) || !fresh(slot.grant)) {
             reply.failure("session-closed");
             return;
         }
-        slot.worker.submit(id, message, reply);
+        if (bridgeDelivery) slot.worker.submitForBridge(id, message, reply);
+        else slot.worker.submit(id, message, reply);
     }
 
     // Timeout/failure retains ownership and denies replacement. Caller may
