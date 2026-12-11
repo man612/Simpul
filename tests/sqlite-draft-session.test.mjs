@@ -242,3 +242,28 @@ test('close during already-started commit waits; old result is denied, durable e
     await other.close();
   }
 });
+
+test('driver lifetime abort also fences high-level session results and permits JS drain', async (t) => {
+  const path = pathFor(t);
+  const driver = openSqliteHarness(path, a);
+  const controller = new AbortController();
+  const entered = gate();
+  driver.signal = controller.signal;
+  driver.invalidate = () => controller.abort();
+  driver.readDraft = () =>
+    new Promise((_, reject) => {
+      controller.signal.addEventListener('abort', () => reject(controller.signal.reason), {
+        once: true,
+      });
+      entered.resolve();
+    });
+  const session = createSqliteSession(driver);
+  const pending = session.readDraft('r');
+  const rejected = assert.rejects(pending, { name: 'AbortError' });
+  await entered.promise;
+  const closing = session.close();
+  assert.equal(session.close(), closing);
+  await rejected;
+  await closing;
+  assert.throws(() => session.readDraft('r'), { name: 'AbortError' });
+});

@@ -163,3 +163,5 @@ PR #44 repair: register rehearsal plugin via Capacitor 8.6.3 builder before acti
 PR #44 teardown repair: hosted runner uses bounded targeted adb shutdown, owned-child TERM/KILL escalation, explicit phase logs and failure-preserving EXIT trap. Synthetic cleanup regression runs before emulator boot. Exact-head full CI still mandatory; no product logic changes.
 
 Wave 16: hosted Android rehearsal runs local JVM two-process force-kill staging probe before emulator boot and requires `OK (25 tests)` across six classes, including real 25 MiB chunked staging scenario. No physical process-death or total memory proof. Full exact-head CI required.
+
+Wave 17: `node --test tests/capacitor-sqlite-driver.test.mjs` (seven simulated-transport groups, locally passed); high-level native session regression added to existing SQLite test file. Android instrumentation APK includes actual standalone JS module only as androidTest assets, exercises real generated plugin proxy and reopen/account isolation within existing 25-test suite. Keep all three exact-head jobs mandatory and run pinned Prettier, full npm quality/build/browser tests. No local Android SDK or formatter proof.

@@ -73,3 +73,22 @@ Wave 15 PR #44 initial CI: Android lifecycle registration failed before WebView 
 Wave 15 PR #44 second CI: actual WebView transport and all 22 native tests passed, Android job cancelled after PASS. Bounded teardown repair only; all three exact-head jobs mandatory.
 
 Wave 15 PR #44 integrated `b8ffc307`, all jobs passed. Wave 16 review: one shared native staging slot with cooperative process lock and exact orphan recovery; actual JVM force-kill probe, 25 MiB Android boundary tests. Total resource/backup/JS generation/production trust and physical gates remain open.
+
+PR #45 exact head `093865e40b357dc4ee8831a6684a76e4c4aba1b0`, [CI 48687263835](https://github.com/man612/Simpul/actions/runs/48687263835): all three jobs confirmed successful; merged `7dee7c01cdb8ae763b23929a8b9cd5d4fb204e72`. Checkpoint reports 162 JS and 25 native tests.
+
+Wave 17 (P0-03/04/06/07/08): unmounted standalone Capacitor SQLite JS driver covers snapshot, record CAS, draft CAS, bounded binary upload/download, exact envelopes, 1 MiB/1024-row metadata caps, 64 KiB chunks, 25 MiB file cap and SHA-256 at both ends. One admitted logical driver operation; no retry or queue. Fixed native session ID, required owner AbortSignal, pagehide and explicit close invalidate JS handle; abort rejects pending result even if plugin never settles. 30-second per-command timeout is a conservative rehearsal fail-closed policy, not production SLA or native cancellation. Malformed/unknown replies invalidate, known transfer error attempts one abort; native owner still must revoke/drain/cleanup separately. Existing high-level session also checks driver signal before/after operations and invalidates before JS drain. An already-started commit may persist in its original scope. No new auth, release registration, schema, dependency, owner migration or active-store changes.
+
+### Remaining P0 exit gates (wave 17 audit)
+
+| ID | Required evidence still missing / next dependency |
+|---|---|
+| P0-01 | Repeat comparable workload with p50/p95/max, long tasks, memory and React commits; owner Windows Podman and physical Android. |
+| P0-02 | Local inventory, approved tested owner backup/restore, IDs/links/hashes and provenance review; explicit migration decision. |
+| P0-03 | Native backup/restore integrity rehearsal with scope/reference checks, failure injection, aggregate quota/retention, owner cutover and rollback approval. |
+| P0-04 | Physical Android lifecycle/process death, quota and retention; stale draft conflict/export and verified account lifecycle. |
+| P0-05 | Independent axes/rotation/revision registration and 3D alignment, physical measurement validation; no automatic coordinate migration. |
+| P0-06 | Repeated actual profiling, targeted hot-path and responsibility splits, measured device memory/frame pacing. |
+| P0-07 | Native driver exact-head CI, trusted composition/secure endpoint, native backup and physical offline/restart/sync; no IndexedDB replacement yet. |
+| P0-08 | Real provider, authorized project/object policy, secure token storage/TLS, native navigation/origin and logout/revocation policy, owner restore/exposure approval. |
+
+No package declared closed by this audit. Next dependency: native recovery copy/audit and safe restore rehearsal (synthetic only), then geometry and measured performance; physical and owner-controlled release gates remain mandatory.

@@ -16,6 +16,10 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Only the instrumentation APK includes the exact standalone JS adapter.
+    sourceSets {
+        androidTest.assets.srcDir file('../../src/native')
+    }
     buildTypes {
         release {
             minifyEnabled false

@@ -6,15 +6,20 @@ export function createSqliteSession(driver) {
   const lifetime = new AbortController();
   const active = new Set();
   let closing;
-  const guard = () => lifetime.signal.throwIfAborted();
+  const guard = () => {
+    lifetime.signal.throwIfAborted();
+    driver.signal?.throwIfAborted();
+  };
   const guardedDriver = Object.fromEntries(
     ['snapshot', 'commit', 'readDraft', 'commitDraft', 'readFile', 'writeFile'].map((method) => [
       method,
       async (...args) => {
         guard();
-        const result = await driver[method](...args);
-        guard();
-        return result;
+        try {
+          return await driver[method](...args);
+        } finally {
+          guard();
+        }
       },
     ]),
   );
@@ -28,10 +33,16 @@ export function createSqliteSession(driver) {
     });
     active.add(work);
     return work
-      .then((result) => {
-        guard();
-        return result;
-      })
+      .then(
+        (result) => {
+          guard();
+          return result;
+        },
+        (error) => {
+          guard();
+          throw error;
+        },
+      )
       .finally(() => active.delete(work));
   }
   const session = Object.fromEntries(
@@ -40,10 +51,15 @@ export function createSqliteSession(driver) {
       .map((key) => [key, (...args) => call(key, ...args)]),
   );
   session.close = () => {
+    if (closing) return closing;
     lifetime.abort();
+    // Bridge invalidation is synchronous and releases JS waiters. It does
+    // not cancel native commits; trusted native owner drains separately.
+    driver.invalidate?.();
     // Already-started native commits may finish in their original partition.
     // Never delete data or expose results from a closed session.
-    return (closing ??= Promise.allSettled([...active]).then(() => raw.close()));
+    closing = Promise.allSettled([...active]).then(() => raw.close());
+    return closing;
   };
   return Object.freeze(session);
 }
