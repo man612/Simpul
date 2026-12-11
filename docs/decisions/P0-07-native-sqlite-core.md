@@ -44,3 +44,8 @@ Keep stable internal identity separate from provider identity. Native trusted re
 
 ### Wave 14 — online native grant transport
 Explicit authenticated rehearsal route, existing verified identity expiry and authoritative membership, bounded non-cacheable TTL; native HTTPS-only resolver with strict JSON and monotonic request-start deadline. No signed offline entitlement, provider choice or live credential ownership; no registered plugin or public runtime. See STATUS.
+
+### Wave 15 — actual Capacitor transport rehearsal
+Instance-bound PluginCall adapter with fixed session and native main delivery check. Register only in instrumented packaged WebView, verify real JS/native roundtrip with synthetic SQLite and stale/invalid rejection. No normal registration, production JS driver, actual authentication, navigation-generation guarantee or active-store change. See STATUS.
+
+Wave 15 repair: AndroidX requires activity-result registration before STARTED. Use Capacitor 8.6.3 builder.addPluginInstance before bridge creation in separate debug-only Activity rather than dynamically registering in resumed MainActivity. See STATUS.

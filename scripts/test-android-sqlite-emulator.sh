@@ -13,17 +13,28 @@ serial=emulator-5580
 adb="$sdk/platform-tools/adb"
 emulator="$sdk/emulator/emulator"
 pid=''
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$script_dir/android-emulator-cleanup.sh"
 cleanup() {
-  status=$?
-  if [[ -n "$pid" ]]; then
-    "$adb" -s "$serial" emu kill >/dev/null 2>&1 || true
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
+  local status=$? stopped=true
+  trap - EXIT
+  if [[ -n "$pid" ]] && ! stop_owned_emulator "$adb" "$serial" "$pid"; then
+    stopped=false
+    if [[ "$status" == 0 ]]; then status=1; fi
   fi
-  if [[ "$status" != 0 && -f "$work/emulator.log" ]]; then tail -n 100 "$work/emulator.log" >&2; fi
-  rm -rf -- "$work"
+  if [[ "$status" != 0 && -f "$work/emulator.log" ]]; then tail -n 100 "$work/emulator.log" >&2 || true; fi
+  if [[ "$stopped" == true ]]; then
+    if ! rm -rf -- "$work"; then
+      echo 'EMULATOR CLEANUP FAILED: temporary directory removal' >&2
+      if [[ "$status" == 0 ]]; then status=1; fi
+    fi
+  else
+    echo 'EMULATOR CLEANUP: retaining disposable runner directory for diagnostics' >&2
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
+timeout --kill-after=2s 90s bash "$script_dir/test-android-emulator-cleanup.sh"
 
 image='system-images;android-36;google_apis;x86_64'
 manager=''
@@ -57,8 +68,8 @@ done
 [[ "$("$adb" -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')" == 36 ]]
 timeout 120 "$adb" -s "$serial" install android/app/build/outputs/apk/debug/app-debug.apk
 timeout 120 "$adb" -s "$serial" install -t android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-timeout 180 "$adb" -s "$serial" shell am instrument -w -r -e class id.simpul.fieldbook.ScopedRecordDatabaseTest,id.simpul.fieldbook.NativeSessionWorkerTest,id.simpul.fieldbook.NativeSessionOwnerTest,id.simpul.fieldbook.NativeGrantResolverTest id.simpul.fieldbook.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$work/test.log"
-grep -Eq '^OK \(21 tests\)' "$work/test.log"
+timeout 180 "$adb" -s "$serial" shell am instrument -w -r -e class id.simpul.fieldbook.ScopedRecordDatabaseTest,id.simpul.fieldbook.NativeSessionWorkerTest,id.simpul.fieldbook.NativeSessionOwnerTest,id.simpul.fieldbook.NativeGrantResolverTest,id.simpul.fieldbook.NativeCapacitorBridgeTest id.simpul.fieldbook.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$work/test.log"
+grep -Eq '^OK \(22 tests\)' "$work/test.log"
 grep -Fx 'INSTRUMENTATION_CODE: -1' "$work/test.log"
 if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED' "$work/test.log"; then exit 1; fi
 echo 'ANDROID SQLITE EMULATOR REHEARSAL PASS (synthetic native database only)'
