@@ -71,3 +71,5 @@ Wave 14 PR #43 integrated `82e0bba1`, all three jobs passed. Wave 15 review: ins
 Wave 15 PR #44 initial CI: Android lifecycle registration failed before WebView command. Separate non-exported debug activity registers one-shot instance during bridge creation; normal activity unchanged. Full exact-head CI required.
 
 Wave 15 PR #44 second CI: actual WebView transport and all 22 native tests passed, Android job cancelled after PASS. Bounded teardown repair only; all three exact-head jobs mandatory.
+
+Wave 15 PR #44 integrated `b8ffc307`, all jobs passed. Wave 16 review: one shared native staging slot with cooperative process lock and exact orphan recovery; actual JVM force-kill probe, 25 MiB Android boundary tests. Total resource/backup/JS generation/production trust and physical gates remain open.

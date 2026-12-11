@@ -161,3 +161,5 @@ Wave 15: five-class disposable emulator suite requires `OK (22 tests)` including
 PR #44 repair: register rehearsal plugin via Capacitor 8.6.3 builder before activity STARTED in separate non-exported debug-source-set Activity. Test normal activity absence and generated proxy roundtrip; retain 22 tests and all CI gates.
 
 PR #44 teardown repair: hosted runner uses bounded targeted adb shutdown, owned-child TERM/KILL escalation, explicit phase logs and failure-preserving EXIT trap. Synthetic cleanup regression runs before emulator boot. Exact-head full CI still mandatory; no product logic changes.
+
+Wave 16: hosted Android rehearsal runs local JVM two-process force-kill staging probe before emulator boot and requires `OK (25 tests)` across six classes, including real 25 MiB chunked staging scenario. No physical process-death or total memory proof. Full exact-head CI required.

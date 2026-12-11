@@ -305,7 +305,11 @@ public class ScopedRecordDatabaseTest {
                 String id = upload.beginWrite(hash, bytes.length);
                 appendAll(upload, id, bytes);
                 assertNull(a.readFile(hash));
-                assertNull(other.beginRead(hash));
+                assertNull(b.readFile(hash));
+                try {
+                    other.beginRead(hash);
+                    fail("Second staging lease accepted");
+                } catch (NativeTransferStaging.Busy expected) { /* expected */ }
                 upload.finishWrite(id);
                 assertEquals(before, a.snapshot().toString());
                 assertNull(other.beginRead(hash));
@@ -458,7 +462,8 @@ public class ScopedRecordDatabaseTest {
                 String id = sessionOk(a, command("beginWrite").put("hash", hash).put("size", bytes.length))
                     .getString("token");
                 assertEquals("session-closed", sessionCall(b, a.id(), command("snapshot")).error);
-                assertFalse(sessionOk(b, command("beginRead").put("hash", hash)).getBoolean("found"));
+                assertEquals("session-busy", sessionCall(b, b.id(),
+                    command("beginRead").put("hash", hash)).error);
                 JSONObject first = command("append").put("token", id).put("offset", 0);
                 String data = android.util.Base64.encodeToString(java.util.Arrays.copyOf(bytes, 65536), android.util.Base64.NO_WRAP);
                 assertEquals("invalid-command", sessionCall(a, a.id(), first.put("data", data + "\n")).error);

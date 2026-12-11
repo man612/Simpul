@@ -82,3 +82,4 @@ server/identity/native-grant.mjs text eol=lf
 tests/native-grant.test.mjs text eol=lf
 scripts/android-emulator-cleanup.sh text eol=lf
 scripts/test-android-emulator-cleanup.sh text eol=lf
+tests/native-jvm/Probe.java text eol=lf

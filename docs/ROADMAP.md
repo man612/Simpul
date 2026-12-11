@@ -153,3 +153,5 @@ PR #43 integrated `82e0bba1` (162/162 JS, 21 native). Wave 15 P0-03/06/07/08 rev
 PR #44 initial CI: Linux/Windows green, Android 21/22; late plugin registration violated AndroidX lifecycle. Debug-only early builder registration and generated JS proxy rehearsal repaired; all three exact-head CI jobs still required. No P0 acceptance change.
 
 PR #44 lifecycle repair CI: all 22 native tests and 162 JS passed, Android job cancelled 31 min after PASS during teardown. Bounded owned-emulator shutdown and synthetic cleanup regression in review. All exact-head jobs still mandatory.
+
+PR #44 integrated `b8ffc307`, 162/162 JS, 22 native and bounded cleanup green. Wave 16 P0-03/06/07/08 review: app-wide cooperative staging lock, bounded slot and exact orphan recovery; local cross-process force-kill proof, three emulator groups including 25 MiB boundary. Full CI required; no active store switch.

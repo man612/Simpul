@@ -56,6 +56,9 @@ final class NativeSessionFence {
             String error = null;
             try {
                 result = operation.call();
+            } catch (NativeTransferStaging.Busy busy) {
+                result = null;
+                error = "session-busy";
             } catch (IllegalArgumentException | org.json.JSONException invalid) {
                 result = null;
                 error = "invalid-command";

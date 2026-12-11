@@ -49,3 +49,6 @@ Explicit authenticated rehearsal route, existing verified identity expiry and au
 Instance-bound PluginCall adapter with fixed session and native main delivery check. Register only in instrumented packaged WebView, verify real JS/native roundtrip with synthetic SQLite and stale/invalid rejection. No normal registration, production JS driver, actual authentication, navigation-generation guarantee or active-store change. See STATUS.
 
 Wave 15 repair: AndroidX requires activity-result registration before STARTED. Use Capacitor 8.6.3 builder.addPluginInstance before bridge creation in separate debug-only Activity rather than dynamically registering in resumed MainActivity. See STATUS.
+
+### Wave 16 — one cooperative shared staging slot
+Stable private no-backup lock inode plus process admission, exact uncommitted part cleanup only under exclusive ownership, retain lease on cleanup failure. Deny competing transfers and preserve durable scoped SQLite. 25 MiB max shared staging, not total resource quota. Actual separate JVM force-kill probe, Android boundary suite pending. See STATUS.
