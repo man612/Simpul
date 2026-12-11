@@ -161,3 +161,7 @@ PR #45 exact head `093865e40b357dc4ee8831a6684a76e4c4aba1b0`, [CI 48687263835](h
 Wave 17 P0-03/04/06/07/08 review: actual JS transport adapter, one-operation admission, account/document result fence and verified file chunks; seven local simulated transport tests, high-level regression and actual WebView driver test pending full three-job CI. No acceptance upgrade or production activation. See STATUS and P0-CLOSURE.
 
 PR #46 initial CI: 170/170 JS both OSes, formatting-only quality failure; Android build green, 24/25 native with generic WebView abort. Apply exact formatter hunks, preserve sanitized invalidation cause, add phase/shape diagnostics, close independently identified native worker-to-main delivery admission race with deterministic regression (26 native tests required). 8/8 local isolated JS tests passed; full exact-head CI mandatory. See STATUS/HANDOFF. No activation or P0 acceptance change.
+
+Wave 17 PR #46 exact head `01416bc089444c5816ed9c77bc7530cd2a4c4405` [CI 48843989444](https://github.com/man612/Simpul/actions/runs/48843989444): 171/171 JS on both OSes, 26/26 native incl real WebView driver and worker ordering test, all three jobs passed. Integrated `c0753b162eca721ee3151981ed702c97a56b99b4`.
+
+Wave 18 P0-02/03/04/06/07/08 review: native private VACUUM INTO snapshot, read-only logical audit and checksum-sealed non-overwriting recovery candidate. Local file probe passed, 29 native and 171 JS exact-head CI required. Actual owner restore and authorized activation remain blocked; no acceptance upgrade. See STATUS/HANDOFF.

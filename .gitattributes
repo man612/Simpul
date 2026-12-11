@@ -85,3 +85,4 @@ scripts/test-android-emulator-cleanup.sh text eol=lf
 tests/native-jvm/Probe.java text eol=lf
 src/native/capacitor-sqlite-driver.js text eol=lf
 tests/capacitor-sqlite-driver.test.mjs text eol=lf
+tests/native-jvm/RecoveryProbe.java text eol=lf
