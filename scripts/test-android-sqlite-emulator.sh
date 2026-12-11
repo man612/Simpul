@@ -73,7 +73,7 @@ done
 timeout 120 "$adb" -s "$serial" install android/app/build/outputs/apk/debug/app-debug.apk
 timeout 120 "$adb" -s "$serial" install -t android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 timeout 180 "$adb" -s "$serial" shell am instrument -w -r -e class id.simpul.fieldbook.ScopedRecordDatabaseTest,id.simpul.fieldbook.NativeSessionWorkerTest,id.simpul.fieldbook.NativeSessionOwnerTest,id.simpul.fieldbook.NativeGrantResolverTest,id.simpul.fieldbook.NativeCapacitorBridgeTest,id.simpul.fieldbook.NativeTransferStagingTest id.simpul.fieldbook.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$work/test.log"
-grep -Eq '^OK \(25 tests\)' "$work/test.log"
+grep -Eq '^OK \(26 tests\)' "$work/test.log"
 grep -Fx 'INSTRUMENTATION_CODE: -1' "$work/test.log"
 if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENTATION_ABORTED' "$work/test.log"; then exit 1; fi
 echo 'ANDROID SQLITE EMULATOR REHEARSAL PASS (synthetic native database only)'

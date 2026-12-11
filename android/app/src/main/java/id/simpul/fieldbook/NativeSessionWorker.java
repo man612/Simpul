@@ -1,6 +1,7 @@
 package id.simpul.fieldbook;
 
 import java.util.Objects;
+import org.json.JSONObject;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.RejectedExecutionException;
@@ -43,6 +44,16 @@ final class NativeSessionWorker {
     // Rejections return on the submitting thread; accepted responses on the
     // worker thread. Do not hold admission while invoking external callbacks.
     void submit(String candidate, String message, NativeSessionFence.Reply reply) {
+        submit(candidate, message, reply, false);
+    }
+
+    // The bridge already reserves its pending-delivery slot. Do not publish
+    // its callback while dispatch still owns the worker's admission flag.
+    void submitForBridge(String candidate, String message, NativeSessionFence.Reply reply) {
+        submit(candidate, message, reply, true);
+    }
+
+    private void submit(String candidate, String message, NativeSessionFence.Reply reply, boolean bridgeDelivery) {
         Objects.requireNonNull(reply);
         String error;
         synchronized (admission) {
@@ -54,9 +65,12 @@ final class NativeSessionWorker {
                 busy = true;
                 try {
                     executor.execute(() -> {
-                        try { endpoint.dispatch(candidate, message, reply); }
-                        finally {
-                            synchronized (admission) { busy = false; }
+                        if (bridgeDelivery) dispatchForBridge(candidate, message, reply);
+                        else {
+                            try { endpoint.dispatch(candidate, message, reply); }
+                            finally {
+                                synchronized (admission) { busy = false; }
+                            }
                         }
                     });
                     return;
@@ -67,6 +81,32 @@ final class NativeSessionWorker {
             }
         }
         reply.failure(error);
+    }
+
+    private void dispatchForBridge(String candidate, String message, NativeSessionFence.Reply reply) {
+        // Endpoint dispatch is synchronous. Capture only one bounded result;
+        // leave the endpoint fence before releasing admission or posting it.
+        final class Captured implements NativeSessionFence.Reply {
+            JSONObject value;
+            String error;
+            @Override public void success(JSONObject result) { value = result; }
+            @Override public void failure(String code) { error = code; }
+        }
+        Captured captured = new Captured();
+        boolean revoked;
+        try { endpoint.dispatch(candidate, message, captured); }
+        catch (RuntimeException failure) { captured.error = "operation-failed"; }
+        finally {
+            synchronized (admission) {
+                busy = false;
+                revoked = closing;
+            }
+        }
+        // The bridge must still recheck the owner at actual main delivery.
+        if (revoked) reply.failure("session-closed");
+        else if (captured.error != null) reply.failure(captured.error);
+        else if (captured.value != null) reply.success(captured.value);
+        else reply.failure("operation-failed");
     }
 
     // Immediate admission fence; revoke before returning to the first caller.

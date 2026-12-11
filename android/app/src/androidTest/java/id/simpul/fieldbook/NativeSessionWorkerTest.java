@@ -137,6 +137,39 @@ public class NativeSessionWorkerTest {
         } finally { SQLiteDatabase.deleteDatabase(file); }
     }
 
+    @Test public void bridgeDeliveryReleasesAdmissionBeforeTheNextCommand() throws Exception {
+        BlockedEndpoint endpoint = new BlockedEndpoint(false);
+        NativeSessionWorker worker = new NativeSessionWorker(endpoint);
+        Reply first = new Reply(), next = new Reply();
+        try {
+            worker.submitForBridge(worker.id(), "snapshot", new NativeSessionFence.Reply() {
+                @Override public void success(JSONObject result) {
+                    // Deterministic fast consumer: submit before the first
+                    // delivery callback returns. Old worker ordering rejects it.
+                    worker.submitForBridge(worker.id(), "snapshot", next);
+                    first.success(result);
+                }
+                @Override public void failure(String code) { first.failure(code); }
+            });
+            assertTrue(endpoint.entered.await(5, TimeUnit.SECONDS));
+            Reply busy = new Reply();
+            worker.submitForBridge(worker.id(), "snapshot", busy);
+            busy.await();
+            assertEquals("session-busy", busy.error);
+            endpoint.release.countDown();
+            first.await();
+            assertNull(first.error);
+            next.await();
+            assertNull(next.error);
+            assertNotNull(next.value);
+            assertEquals(2, endpoint.runs.get());
+        } finally {
+            endpoint.release.countDown();
+            worker.closeAsync();
+            assertTrue(worker.awaitClosed(5, TimeUnit.SECONDS));
+        }
+    }
+
     @Test public void cleanupFailureRemainsClosedAndSanitized() throws Exception {
         BlockedEndpoint endpoint = new BlockedEndpoint(true);
         NativeSessionWorker worker = new NativeSessionWorker(endpoint);

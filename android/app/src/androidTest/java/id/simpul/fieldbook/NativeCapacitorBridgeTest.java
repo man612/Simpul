@@ -11,6 +11,9 @@ import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import java.io.File;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -44,8 +47,12 @@ public class NativeCapacitorBridgeTest {
 
     private static JSONObject invoke(Bridge bridge, JSONObject envelope) throws Exception {
         // Use the actual generated Capacitor plugin proxy, not a mock call.
-        evaluate(bridge, "window.__simpulQaReply=null;window.Capacitor.Plugins." +
-            PLUGIN + ".command(" + envelope.toString() +
+        return invokePromise(bridge, "window.Capacitor.Plugins." +
+            PLUGIN + ".command(" + envelope.toString() + ")");
+    }
+
+    private static JSONObject invokePromise(Bridge bridge, String expression) throws Exception {
+        evaluate(bridge, "window.__simpulQaReply=null;(" + expression +
             ").then(value=>{window.__simpulQaReply={ok:true,value};},error=>{" +
             "window.__simpulQaReply={ok:false,code:error.code||'',message:error.message||''};});void 0");
         long deadline = SystemClock.elapsedRealtime() + 10000;
@@ -76,6 +83,49 @@ public class NativeCapacitorBridgeTest {
         assertFalse(response.toString(), response.getBoolean("ok"));
         assertEquals(code, response.getString("code"));
         assertFalse(response.has("value"));
+    }
+
+    private static void exerciseJsDriver(Bridge bridge, String session) throws Exception {
+        // Test APK asset is the actual repository module, not a handwritten JS substitute.
+        String source;
+        try (InputStream input = InstrumentationRegistry.getInstrumentation().getContext()
+                 .getAssets().open("capacitor-sqlite-driver.js");
+             ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            for (int n; (n = input.read(buffer)) != -1;) bytes.write(buffer, 0, n);
+            source = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+        }
+        assertTrue(source.contains("export function createCapacitorSqliteDriver"));
+        assertEquals("true", evaluate(bridge, "(function(){\n" +
+            source.replace("export function createCapacitorSqliteDriver", "function createCapacitorSqliteDriver") +
+            "\nwindow.__simpulQaDriverFactory=createCapacitorSqliteDriver;return true;})()"));
+        JSONObject response = invokePromise(bridge, "(async()=>{" +
+            "const controller=new AbortController();let phase='snapshot';const trace=[];" +
+            "const proxy=window.Capacitor.Plugins." + PLUGIN + ";" +
+            "const plugin={async command(envelope){const op=JSON.parse(envelope.message).op;" +
+            "try{const result=await proxy.command(envelope);trace.push(op+':'+(result===null?'null':" +
+            "typeof result+':'+Object.keys(result??{}).sort().join('/')));return result;}" +
+            "catch(e){trace.push(op+':'+(e.code||e.name||'error'));throw e;}}};" +
+            "const driver=window.__simpulQaDriverFactory({plugin,session:" +
+            JSONObject.quote(session) + ",signal:controller.signal});" +
+            "try{const before=await driver.snapshot();" +
+            "if(before.token!==null||before.rows.length!==0)throw Error('snapshot');" +
+            "phase='commit';if(!await driver.commit(null,[{op:'put',bucket:'confirmed',key:'qa-driver',payload:'opaque'}]))throw Error('commit');" +
+            "phase='stale-cas';if(await driver.commit(null,[{op:'delete',bucket:'confirmed',key:'qa-driver'}]))throw Error('stale CAS');" +
+            "phase='read-row';if((await driver.snapshot()).rows[0].payload!=='opaque')throw Error('row');" +
+            "phase='draft-commit';if(!await driver.commitDraft('draft-v1:driver',null,'driver-persisted'))throw Error('draft commit');" +
+            "phase='draft-read';if(await driver.readDraft('draft-v1:driver')!=='driver-persisted')throw Error('draft read');" +
+            "phase='digest';const data=new Uint8Array(65537).fill(91);" +
+            "const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');" +
+            "phase='upload';await driver.writeFile(hash,data);phase='download';const restored=await driver.readFile(hash);" +
+            "if(restored.length!==data.length||!restored.every((b,i)=>b===data[i]))throw Error('file');" +
+            "phase='explicit-revocation';controller.abort();let denied=false;" +
+            "try{await driver.snapshot()}catch(e){denied=e.name==='AbortError'&&e.code==='session-closed'}" +
+            "if(!denied)throw Error('old session');return {passed:true};" +
+            "}catch(e){throw Error(phase+' '+(e.code||e.name||'error')+' '+trace.join(','));}" +
+            "finally{driver.close();delete window.__simpulQaDriverFactory;}})()");
+        assertTrue(response.toString(), response.getBoolean("ok"));
+        assertTrue(response.getJSONObject("value").getBoolean("passed"));
     }
 
     @Test public void actualWebViewUsesScopedSqliteAndRejectsRevokedOrMalformedCommands() throws Exception {
@@ -126,6 +176,7 @@ public class NativeCapacitorBridgeTest {
                     .getString("data"));
                 ok(bridge, session, command("finishRead").put("token", token));
 
+                exerciseJsDriver(bridge, session);
                 denied(bridge, envelope("wrong-session", command("snapshot")), "session-closed");
                 denied(bridge, envelope(session, command("snapshot")).put("scope", "other"), "invalid-command");
                 denied(bridge, envelope(session, command("snapshot").put("scope", "other")), "invalid-command");
@@ -138,11 +189,15 @@ public class NativeCapacitorBridgeTest {
             }
             try (ScopedRecordDatabase reopened = new ScopedRecordDatabase(context, file, SCOPE)) {
                 assertEquals("bridge-persisted", reopened.readDraft("draft-v1:qa"));
+                assertEquals("driver-persisted", reopened.readDraft("draft-v1:driver"));
+                assertEquals("opaque", reopened.snapshot().getJSONArray("rows").getJSONObject(0).getString("payload"));
                 assertArrayEquals(new byte[]{97, 98, 99}, reopened.readFile(HASH));
             }
             try (ScopedRecordDatabase other = new ScopedRecordDatabase(context, file,
                 "[\"qa-bridge\",\"other-user\",\"qa-work\"]")) {
                 assertNull(other.readDraft("draft-v1:qa"));
+                assertNull(other.readDraft("draft-v1:driver"));
+                assertEquals(0, other.snapshot().getJSONArray("rows").length());
                 assertNull(other.readFile(HASH));
             }
         } finally {

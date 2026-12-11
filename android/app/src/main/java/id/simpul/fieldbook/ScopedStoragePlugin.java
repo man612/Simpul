@@ -70,7 +70,7 @@ public final class ScopedStoragePlugin extends Plugin {
             reject(call, "session-busy");
             return;
         }
-        owner.submit(session, message, new NativeSessionFence.Reply() {
+        owner.submitForBridge(session, message, new NativeSessionFence.Reply() {
             @Override public void success(JSONObject result) { deliver(call, result, null); }
             @Override public void failure(String code) { deliver(call, null, code); }
         });
