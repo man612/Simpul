@@ -337,6 +337,8 @@ function checkRange(value, min, max) {
     assert.deepEqual(registered.planScale, replaced.planScale);
     await page.getByRole('button', { name: 'Kembali', exact: true }).click();
     await page.locator('.page-workspace .v-tabs').waitFor();
+    const selectedFloor = page.locator('.page-workspace .v-floor-row .animated-select-trigger');
+    await selectedFloor.getByText(floor.name, { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Model 3D', exact: true }).click();
     const scene = page.locator('.scene-canvas');
     await scene.locator('canvas').waitFor();
@@ -367,14 +369,26 @@ function checkRange(value, min, max) {
       buffer: changedImage,
     });
     await page.getByText(/Penyelarasan lama tidak berlaku/).waitFor();
+    // Navigate immediately, without relying on remote sync to restore record order.
     await page.getByRole('button', { name: 'Kembali', exact: true }).click();
     await page.locator('.page-workspace .v-tabs').waitFor();
+    await selectedFloor.getByText(floor.name, { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Model 3D', exact: true }).click();
     await scene.locator('canvas').waitFor();
     await page.getByText('Gambar tanpa penyelarasan', { exact: true }).waitFor();
     assert.equal(await scene.getAttribute('data-plan-image-status'), 'stale');
     assert.equal(await scene.getAttribute('data-plan-image-corners'), null);
-    const finalRegistered = (await (await fetch(origin + '/api/workspace')).json()).data;
+    const changedURI = 'data:image/svg+xml;base64,' + changedImage.toString('base64');
+    let finalRegistered;
+    for (let i = 0; i < 60; i++) {
+      finalRegistered = (await (await fetch(origin + '/api/workspace')).json()).data;
+      if (finalRegistered.find((r) => r.id === floor.id)?.background === changedURI) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const finalFloor = finalRegistered.find((r) => r.id === floor.id);
+    assert.equal(finalFloor.background, changedURI);
+    assert.deepEqual(finalFloor.planRegistration, registered.planRegistration);
+    assert.deepEqual(finalFloor.planScale, registered.planScale);
     assert.deepEqual(
       finalRegistered.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
