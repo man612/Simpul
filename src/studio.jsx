@@ -14,6 +14,8 @@ import {
   scaleState,
 } from './domain/floor-frame.js';
 import { planPoint } from './features/visual/plan-pointer.js';
+import { capturePlanReference, planReferenceNotice } from './domain/plan-reference.js';
+import { usePlanReference } from './features/visual/usePlanReference.js';
 const btn = (text, fn, disabled = false) => (
   <button type="button" className="action secondary" onClick={fn} disabled={disabled}>
     {text}
@@ -38,6 +40,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     [busy, setBusy] = useState(false);
   const svg = useRef(null);
   const f = data.find((r) => r.id === floor);
+  const reference = usePlanReference(f, legacy);
   const frame = floorFrame(f),
     { w, h, sx, sy } = frame;
   const allPoints = scope.filter(
@@ -60,6 +63,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
       : [];
   };
   const changeMode = (next) => {
+    if (next === 'calibrate') setLegacy(false);
     setMode(next);
     setCalibration(null);
     setKnownDistance('');
@@ -115,7 +119,9 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     if (!scaled || busy || calibration.base.id !== f.id) return;
     setBusy(true);
     try {
-      await save(scaled, { base: calibration.base, existing: true });
+      const referenceSource = await capturePlanReference(calibration.base);
+      const record = { ...scaled, planScale: { ...scaled.planScale, referenceSource } };
+      await save(record, { base: calibration.base, existing: true });
       changeMode('view');
       notify('Skala referensi tersimpan. Periksa kembali estimasi kabel.');
     } catch {
@@ -190,7 +196,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                   : frame.known
                     ? 'Dimensi tercatat · belum diverifikasi.'
                     : 'Ilustrasi tanpa skala.'}{' '}
-              {f.background && 'Gambar belum terdaftar terhadap titik.'}
+              {planReferenceNotice(reference)}
             </small>
             <div className="maptoolbar">
               {[
@@ -216,7 +222,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
               btn(
                 legacy ? 'Gunakan rasio gambar asli' : 'Lihat pemetaan gambar lama (terentang)',
                 () => setLegacy((v) => !v),
-                busy,
+                busy || mode === 'calibrate',
               )}
             <div className="mapwrap">
               <svg

@@ -4,6 +4,7 @@ import { SceneToolbar, SceneSelection } from './scene-ui';
 import { physicalMeters } from './scene-scale';
 import { floorDimensions } from './domain/floor-coordinates.js';
 import { scaleState } from './domain/floor-frame.js';
+import { usePlanReference } from './features/visual/usePlanReference.js';
 import { mountType, mountHeight } from './scene-mount';
 import { buildScene } from './features/visual/scene/buildScene.js';
 import { createEquipmentCache, releaseSceneContents } from './features/visual/scene/resources.js';
@@ -55,6 +56,9 @@ export default function Visual3D({
     [failed, setFailed] = useState(false),
     [walls, setWalls] = useState(true),
     [routes, setRoutes] = useState(true);
+  const reference = usePlanReference(floor);
+  const verifiedScale =
+    scaleState(floor) !== 'unverified' && ['none', 'same-image'].includes(reference);
   selectRef.current = onSelect;
   moveRef.current = onMove;
   selectedRef.current = selected;
@@ -396,7 +400,7 @@ export default function Visual3D({
           </span>
           <span className="scene-badge">
             {floorDimensions(floor)
-              ? `${floor.width} × ${floor.height} m · ${scaleState(floor) === 'unverified' ? 'belum diverifikasi' : 'referensi'}`
+              ? `${floor.width} × ${floor.height} m · ${verifiedScale ? 'referensi' : 'belum diverifikasi'}`
               : 'Ilustrasi tanpa ukuran terverifikasi'}
           </span>
         </div>
