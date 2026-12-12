@@ -99,9 +99,16 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     setHistory([]);
     setMode('route');
   };
-  const candidate = cable && !lockedRoute
-    ? captureCableEstimate({ ...cable, route: draft }, byId.get(cable.from), byId.get(cable.to), f, 'horizontal')
-    : null;
+  const candidate =
+    cable && !lockedRoute
+      ? captureCableEstimate(
+          { ...cable, route: draft },
+          byId.get(cable.from),
+          byId.get(cable.to),
+          f,
+          'horizontal',
+        )
+      : null;
   const estimate = cable ? horizontalDistance(pathFor(cable), f) : null;
   const scaled =
     calibration?.points.length === (axisMode ? 4 : 2)
@@ -117,10 +124,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     if (!candidate || busy) return;
     setBusy(true);
     try {
-      await save(
-        candidate,
-        { base: routeBase, existing: true },
-      );
+      await save(candidate, { base: routeBase, existing: true });
       changeMode('view');
     } catch {
       notify('Rute belum tersimpan; periksa data terbaru dan coba lagi');
@@ -495,7 +499,9 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                     Estimasi horizontal:{' '}
                     <b>{estimate === null ? 'Belum bisa dihitung' : fmt(estimate) + ' m'}</b>
                   </p>
-                  <small role="status">{cableEstimateNotice(cable, byId.get(cable.from), byId.get(cable.to), f)}</small>
+                  <small role="status">
+                    {cableEstimateNotice(cable, byId.get(cable.from), byId.get(cable.to), f)}
+                  </small>
                   {lockedRoute ? (
                     <small>
                       Rute 3D sudah tercatat. Sunting di panel jalur kabel 3D agar ketinggian tidak

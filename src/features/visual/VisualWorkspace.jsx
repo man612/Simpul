@@ -74,7 +74,8 @@ export function VisualWorkspace({
     initialView,
     initialLayer,
   });
-  const estimateSummary = view === 'data' ? cableEstimateSummary(cables, (id) => index.byId.get(id)) : null;
+  const estimateSummary =
+    view === 'data' ? cableEstimateSummary(cables, (id) => index.byId.get(id)) : null;
   const report = () => {
     const rows = scope.map((r) =>
       [kindLabel(r.kind), r.name, r.status || '', r.system || '', r.notes || '']
@@ -305,7 +306,9 @@ export function VisualWorkspace({
                     </div>
                     {estimateSummary && estimateSummary.current !== cables.length && (
                       <p className="muted" role="status">
-                        Total di atas belum terverifikasi: {estimateSummary.review} perlu diperiksa, {estimateSummary.unbound} tanpa dasar hitung, {estimateSummary.unknown} belum diketahui. Nilai lama tetap dipertahankan.
+                        Total di atas belum terverifikasi: {estimateSummary.review} perlu diperiksa,{' '}
+                        {estimateSummary.unbound} tanpa dasar hitung, {estimateSummary.unknown}{' '}
+                        belum diketahui. Nilai lama tetap dipertahankan.
                       </p>
                     )}
                     <div className="v-doc-grid">

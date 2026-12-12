@@ -95,7 +95,8 @@ export function cableEstimateNotice(cable, a, b, floor) {
   const state = cableEstimateState(cable, a, b, floor);
   if (state === 'unknown') return 'Estimasi panjang belum diketahui.';
   if (state === 'unbound') return 'Estimasi lama atau manual · dasar hitung belum tercatat.';
-  if (state === 'review') return 'Estimasi lama perlu diperiksa · dasar hitung berubah atau tidak valid.';
+  if (state === 'review')
+    return 'Estimasi lama perlu diperiksa · dasar hitung berubah atau tidak valid.';
   if (cable.estimateBasis.method === 'horizontal')
     return 'Estimasi sesuai data saat ini · horizontal saja, bukan hasil pengukuran.';
   return cable.estimateBasis.endpoints.some((p) => p[2])
