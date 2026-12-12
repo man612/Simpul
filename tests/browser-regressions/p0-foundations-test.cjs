@@ -486,7 +486,9 @@ function checkRange(value, min, max) {
     );
     assert.equal(spatial.actual, targetCable.actual);
     assert.equal(spatial.slack, targetCable.slack);
-    await routeEditor.getByText(/Estimasi sesuai data saat ini · (jalur 3D|tinggi ujung)/).waitFor();
+    await routeEditor
+      .getByText(/Estimasi sesuai data saat ini · (jalur 3D|tinggi ujung)/)
+      .waitFor();
     console.log(
       'P0-05 CABLE 3D PASS (keyboard selection, explicit route save, basis, installed length and reserve)',
     );
