@@ -157,8 +157,42 @@ const assert = require('node:assert/strict');
       after.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
     );
+    // Use the new two-distance mode in the same disposable workspace.
+    await page.getByRole('button', { name: 'Skala', exact: true }).click();
+    await page.getByLabel('Kalibrasi dua jarak independen').check();
+    await studio.scrollIntoViewIfNeeded();
+    for (const [x, y] of [
+      [25, 50],
+      [75, 50],
+      [50, 25],
+      [50, 75],
+    ]) {
+      const p = await at(x, y);
+      await page.mouse.click(p.x, p.y);
+    }
+    await page.getByText(/4\/4 titik/).waitFor();
+    await page.getByLabel('Jarak nyata (m)', { exact: true }).fill('15');
+    await page.getByLabel('Jarak nyata kedua (m)').fill('5');
+    assert.equal(await apply.isEnabled(), true);
+    await apply.click();
+    await page.getByText(/Skala dua jarak/).waitFor();
+    let axisSaved;
+    for (let i = 0; i < 60; i++) {
+      const data = (await (await fetch(origin + '/api/workspace')).json()).data;
+      axisSaved = data.find((r) => r.id === floor.id);
+      if (axisSaved.planScale?.method === 'two-distance-axes') break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.equal(axisSaved.planScale.method, 'two-distance-axes');
+    assert.ok(Math.abs(axisSaved.width - 30) < 0.001);
+    assert.ok(Math.abs(axisSaved.height - 10) < 0.001);
+    const finalData = (await (await fetch(origin + '/api/workspace')).json()).data;
+    assert.deepEqual(
+      finalData.filter((r) => r.id !== floor.id),
+      initial.data.filter((r) => r.id !== floor.id),
+    );
     assert.equal(errors.length, 0, errors.join(';'));
-    console.log('P0-05 UI PLAN SCALE PASS');
+    console.log('P0-05 UI PLAN SCALE PASS (uniform and independent axes)');
   } finally {
     if (context) await context.close();
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
