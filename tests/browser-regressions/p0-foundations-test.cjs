@@ -470,13 +470,13 @@ function checkRange(value, min, max) {
       .getByRole('button', { name: targetCable.name, exact: true });
     await cablePath.waitFor();
     await cablePath.press('Enter');
-    const editor = page
+    const routeEditor = page
       .locator('.eng-card')
       .filter({ has: page.getByRole('heading', { name: 'Jalur kabel 3D' }) });
-    await editor.waitFor();
-    await editor.getByText(/Estimasi sesuai data saat ini/).waitFor();
-    await editor.getByRole('button', { name: 'Tambah belokan 3D' }).click();
-    await editor.getByRole('button', { name: 'Simpan rute 3D', exact: true }).click();
+    await routeEditor.waitFor();
+    await routeEditor.getByText(/Estimasi sesuai data saat ini/).waitFor();
+    await routeEditor.getByRole('button', { name: 'Tambah belokan 3D' }).click();
+    await routeEditor.getByRole('button', { name: 'Simpan rute 3D', exact: true }).click();
     const spatial = await readCable((r) => r.estimateBasis?.method === 'route-3d');
     assert.equal(spatial.route3d.length, refreshed.route.length + 1);
     assert.deepEqual(spatial.route3d, spatial.estimateBasis.points);
@@ -486,7 +486,7 @@ function checkRange(value, min, max) {
     );
     assert.equal(spatial.actual, targetCable.actual);
     assert.equal(spatial.slack, targetCable.slack);
-    await editor.getByText(/Estimasi sesuai data saat ini · (jalur 3D|tinggi ujung)/).waitFor();
+    await routeEditor.getByText(/Estimasi sesuai data saat ini · (jalur 3D|tinggi ujung)/).waitFor();
     console.log(
       'P0-05 CABLE 3D PASS (keyboard selection, explicit route save, basis, installed length and reserve)',
     );
