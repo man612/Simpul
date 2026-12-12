@@ -64,3 +64,31 @@ Ready is scenario completion including Playwright and relevant waits, not render
 ## 2026-12-10 — P0 wave 3 isolated merge function A/B
 
 Exact pre-change main ff176cce implementation loaded from git show and compared against review branch on Windows Node 24.21.0, same process, 6,170 synthetic records, one local and one remote edit, full result deep equality asserted; 5 warmups each, 15 alternating-order timed calls per implementation (mergeRecords + dirty equality). Previous median 94.48 ms (min 83.51, max 173.45), review median 10.93 ms (min 8.86, max 16.45): 88.4% lower median for this computation only. No persistent cache. This local microbenchmark excludes disk, network, React and rendering; host activity not strictly controlled. Additional local write-fence reads not included. Do not compare directly with previous 19-scenario browser profile or claim whole-app/device speedup. Repeat end-to-end workload under controlled conditions.
+
+## 2026-12-12 — wave 20 exact-head hosted profile
+
+PR #49 head eeae8bfb3f8a116aee72985a4a0b3a76919ae5d8, CI 48919337534 Linux job 150454291418, integrated at 9f806ae16e6429fab42475c284ae152be1a148bd. AMD EPYC 9V45, four available CPUs, Linux 7.0.0-1020-azure, 16,759,431,168 memory bytes, Node 24.22.3, Chromium 159.0.8154.6, SwiftShader Vulkan WebGL2, memory fixture, 390x844 DPR1, normal motion, service workers blocked. 6,170 records, 1,448,928 bytes, SHA256 0e9f53627edf98ec71f22d74370cba5f24d9eabf167169c866ef84e5007ccfff. Five measured iterations and one discarded warmup, all 19 scenarios. [Synthetic report artifact](https://github.com/man612/Simpul/actions/runs/48919337534/artifacts/16593037808) retained 7 days (15,668-byte archive). Table below transcribed from exact job log; no raw artifact read or recomputation claimed. p95 of five ready samples equals max.
+
+| Scenario | Ready ms p50/p95/max | rAF ms p50/p95/max | Long tasks (5 samples) | JS heap after p50 bytes |
+|---|---:|---:|---:|---:|
+| home-cold | 214.38/215.51/215.51 | 16.7/16.8/33.4 | 0 | 7306056 |
+| home-warm-reload | 115.4/129.59/129.59 | 16.7/16.7/16.8 | 0 | 13918744 |
+| editor-open | 73.43/94.04/94.04 | 16.7/16.7/16.8 | 0 | 15693680 |
+| nested-select-open | 65.2/70.4/70.4 | 16.7/16.7/16.8 | 0 | 17323144 |
+| nested-select-escape | 13.48/21.81/21.81 | 16.7/16.7/16.8 | 0 | 17865220 |
+| large-list-open | 431.79/443.12/443.12 | 16.7/16.7/16.8 | 0 | 17386260 |
+| large-list-next-page | 47.29/48.07/48.07 | 16.7/16.7/16.8 | 0 | 18577640 |
+| large-list-search | 43.5/45.12/45.12 | 16.7/16.8/16.8 | 0 | 19178676 |
+| sheet-drag-short | 523.95/527.92/527.92 | 16.7/16.8/16.8 | 0 | 21187624 |
+| projects-navigation | 401.79/434.01/434.01 | 16.7/16.7/16.8 | 0 | 22205112 |
+| project-open | 61.54/62.73/62.73 | 16.7/16.7/16.8 | 0 | 23448204 |
+| plan-open | 829.26/831.76/831.76 | 16.7/16.7/16.8 | 0 | 13776160 |
+| plan-pan | 152.75/157.53/157.53 | 16.7/16.7/16.8 | 0 | 14109772 |
+| plan-zoom | 55.48/66.49/66.49 | 16.7/16.8/16.8 | 0 | 14193088 |
+| scene-open | 856.32/865.7/865.7 | 16.7/16.8/133.4 | 10 | 27728884 |
+| scene-orbit | 173.03/174.86/174.86 | 16.7/16.8/16.8 | 0 | 20815704 |
+| scene-zoom | 60.43/62.4/62.4 | 16.7/16.8/16.8 | 0 | 22661544 |
+| scene-select | 459.78/464.5/464.5 | 16.7/16.7/16.8 | 0 | 15922436 |
+| workspace-save-sync | 1097.23/1121.99/1121.99 | 16.7/16.8/33.4 | 0 | 22999172 |
+
+All assertions passed, including scene orbit/zoom not sorting pins again or rebuilding geometry. Scene open still had 10 observed long tasks and a 133.4 ms maximum frame gap; investigate initialization separately. Legacy save remains highest median ready and includes debounce/API/driver waits. Sheet short-drag includes intentional hold. Heap excludes GPU/process memory; no React commit count, physical Android or 120 Hz measured. Different CPU, OS, database and sample count from prior baselines preclude controlled speedup claims. Historical baselines unchanged.
