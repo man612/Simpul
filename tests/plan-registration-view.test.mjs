@@ -21,11 +21,20 @@ test('image metadata comes from actual digest and supplied decoder; rejects remo
   assert.equal(calls, 1);
   assert.equal(await readPlanImage(background, async () => ({ width: 5000, height: 5000 })), null);
   assert.equal(await readPlanImage(background, async () => ({ width: 0, height: 1 })), null);
-  assert.equal(await readPlanImage(background, async () => { throw Error('decode'); }), null);
+  assert.equal(
+    await readPlanImage(background, async () => {
+      throw Error('decode');
+    }),
+    null,
+  );
 });
 
 test('empty, sparse and nonnumeric registration inputs do not become zero coordinates', () => {
-  const values = [['0', '0', '50', '10'], ['100', '0', '50', '60'], ['0', '100', String(100 / 3), '10']];
+  const values = [
+    ['0', '0', '50', '10'],
+    ['100', '0', '50', '60'],
+    ['0', '100', String(100 / 3), '10'],
+  ];
   const pairs = registrationPairs(values);
   assert.deepEqual(pairs[0], { image: [0, 0], floor: [50, 10] });
   for (const value of ['', ' ', 'NaN', '-1', '101', true]) {
@@ -46,7 +55,10 @@ test('initial rendering rejects geometry extending beyond the floor and stale re
   ];
   const evidence = createPlanRegistration(floor, image, pairs, 0.01);
   assert.ok(boundedRegisteredImage({ ...floor, planRegistration: evidence }, image));
-  assert.equal(boundedRegisteredImage({ ...floor, width: 31, planRegistration: evidence }, image), null);
+  assert.equal(
+    boundedRegisteredImage({ ...floor, width: 31, planRegistration: evidence }, image),
+    null,
+  );
   // A perfectly fitting control triangle does not guarantee that the remaining image fits.
   const outside = [
     { image: [50, 50], floor: [0, 0] },

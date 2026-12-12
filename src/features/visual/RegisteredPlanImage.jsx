@@ -41,6 +41,7 @@ export function RegisteredPlanImage({ floor, frame, registration, legacy = false
 export function registrationNotice(status) {
   if (status === 'registered') return 'Gambar selaras 2D menurut tiga pasangan titik.';
   if (status === 'pending') return 'Memeriksa penyelarasan gambar…';
-  if (status === 'stale') return 'Penyelarasan lama tidak berlaku; gambar ditampilkan tanpa registrasi.';
+  if (status === 'stale')
+    return 'Penyelarasan lama tidak berlaku; gambar ditampilkan tanpa registrasi.';
   return '';
 }

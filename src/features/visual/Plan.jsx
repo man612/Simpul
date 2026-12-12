@@ -3,7 +3,11 @@ import { floorFrame, horizontalRoute, scaleState } from '../../domain/floor-fram
 import { planPoint } from './plan-pointer.js';
 import { planReferenceNotice } from '../../domain/plan-reference.js';
 import { usePlanReference } from './usePlanReference.js';
-import { RegisteredPlanImage, registrationNotice, useRegisteredPlan } from './RegisteredPlanImage.jsx';
+import {
+  RegisteredPlanImage,
+  registrationNotice,
+  useRegisteredPlan,
+} from './RegisteredPlanImage.jsx';
 import Viewport from './Viewport.jsx';
 import { pos, inLayer, geometryRooms } from '../../domain/plan-geometry.js';
 import { coverage } from '../../domain/geometry.js';
@@ -63,7 +67,12 @@ export default function Plan({
         >
           <rect width={w} height={h} rx="12" fill="#efede6" />
           {f?.background ? (
-            <RegisteredPlanImage floor={f} frame={frame} registration={registration} legacy={legacy} />
+            <RegisteredPlanImage
+              floor={f}
+              frame={frame}
+              registration={registration}
+              legacy={legacy}
+            />
           ) : (
             <g stroke="#d1d4d5" strokeWidth="1">
               {Array.from({ length: 19 }, (_, i) => (
