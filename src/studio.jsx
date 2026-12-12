@@ -16,6 +16,8 @@ import {
 import { planPoint } from './features/visual/plan-pointer.js';
 import { capturePlanReference, planReferenceNotice } from './domain/plan-reference.js';
 import { usePlanReference } from './features/visual/usePlanReference.js';
+import { RegisteredPlanImage, registrationNotice, useRegisteredPlan } from './features/visual/RegisteredPlanImage.jsx';
+import PlanRegistrationEditor from './features/visual/PlanRegistrationEditor.jsx';
 const btn = (text, fn, disabled = false) => (
   <button type="button" className="action secondary" onClick={fn} disabled={disabled}>
     {text}
@@ -37,10 +39,12 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     [knownDistance, setKnownDistance] = useState(''),
     [axisMode, setAxisMode] = useState(false),
     [secondDistance, setSecondDistance] = useState(''),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [registrationOpen, setRegistrationOpen] = useState(false);
   const svg = useRef(null);
   const f = data.find((r) => r.id === floor);
   const reference = usePlanReference(f, legacy);
+  const registration = useRegisteredPlan(f, !legacy && mode !== 'calibrate');
   const frame = floorFrame(f),
     { w, h, sx, sy } = frame;
   const allPoints = scope.filter(
@@ -77,6 +81,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
   };
   const selectFloor = (x) => {
     setFloor(x);
+    setRegistrationOpen(false);
     changeMode('view');
     setLegacy(false);
     setZoom(1);
@@ -196,7 +201,8 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                   : frame.known
                     ? 'Dimensi tercatat · belum diverifikasi.'
                     : 'Ilustrasi tanpa skala.'}{' '}
-              {planReferenceNotice(reference)}
+              {registrationNotice(registration.status) || planReferenceNotice(reference)}
+              {mode === 'calibrate' && f.planRegistration && ' Kalibrasi memakai tampilan gambar asli; penyelarasan diperiksa ulang setelah perubahan ukuran.'}
             </small>
             <div className="maptoolbar">
               {[
@@ -250,12 +256,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                 <rect width={w} height={h} fill="#f5f3ef" />
                 <rect width={w} height={h} fill="url(#grid)" />
                 {f.background && (
-                  <image
-                    href={f.background}
-                    width={w}
-                    height={h}
-                    preserveAspectRatio={legacy ? 'none' : 'xMidYMid meet'}
-                  />
+                  <RegisteredPlanImage floor={f} frame={frame} registration={registration} legacy={legacy} />
                 )}
                 {cables
                   .filter((c) => layer === 'all' || c.system === layer || c.id === cableId)
@@ -522,6 +523,14 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                 </>
               )}
             </div>
+          )}
+          {f.background && frame.known && !registrationOpen && (
+            <button type="button" className="action secondary" disabled={busy} onClick={() => { changeMode('view'); setLegacy(false); setRegistrationOpen(true); }}>
+              Selaraskan gambar denah
+            </button>
+          )}
+          {registrationOpen && (
+            <PlanRegistrationEditor key={f.id} floor={f} points={allPoints} save={save} onDone={() => setRegistrationOpen(false)} />
           )}
           <label className="action secondary">
             Unggah gambar denah

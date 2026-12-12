@@ -4,6 +4,7 @@ import { systems } from '../../model.js';
 import { AnimatedText } from '../../motion-system';
 import { pos } from '../../domain/plan-geometry.js';
 import { floorFrame } from '../../domain/floor-frame.js';
+import { RegisteredPlanImage, useRegisteredPlan } from './RegisteredPlanImage.jsx';
 
 export const color = (s) => systems.find((x) => x[0] === s)?.[3] || '#737b85';
 const sysIcon = (s) => systems.find((x) => x[0] === s)?.[2] || Box;
@@ -27,12 +28,14 @@ export function Stat({ label, value }) {
   );
 }
 export function MiniPlan({ floor, points = [] }) {
-  const { w, h, sx, sy } = floorFrame(floor);
+  const frame = floorFrame(floor);
+  const { w, h, sx, sy } = frame;
+  const registration = useRegisteredPlan(floor);
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <rect width={w} height={h} rx="20" fill="#e8e6df" />
       {floor?.background ? (
-        <image href={floor.background} width={w} height={h} preserveAspectRatio="xMidYMid meet" />
+        <RegisteredPlanImage floor={floor} frame={frame} registration={registration} />
       ) : (
         <text
           x={w / 2}

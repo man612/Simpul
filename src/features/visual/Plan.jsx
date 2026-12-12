@@ -3,6 +3,7 @@ import { floorFrame, horizontalRoute, scaleState } from '../../domain/floor-fram
 import { planPoint } from './plan-pointer.js';
 import { planReferenceNotice } from '../../domain/plan-reference.js';
 import { usePlanReference } from './usePlanReference.js';
+import { RegisteredPlanImage, registrationNotice, useRegisteredPlan } from './RegisteredPlanImage.jsx';
 import Viewport from './Viewport.jsx';
 import { pos, inLayer, geometryRooms } from '../../domain/plan-geometry.js';
 import { coverage } from '../../domain/geometry.js';
@@ -29,6 +30,7 @@ export default function Plan({
   const { w, h, sx, sy } = frame;
   const [legacy, setLegacy] = useState(false);
   const reference = usePlanReference(f, legacy);
+  const registration = useRegisteredPlan(f, !legacy);
   return (
     <>
       <div className="form-hint">
@@ -40,7 +42,7 @@ export default function Plan({
               : frame.known
                 ? 'Dimensi tercatat · belum diverifikasi.'
                 : 'Ukuran lantai belum diketahui · ilustrasi.'}{' '}
-          {planReferenceNotice(reference)}
+          {registrationNotice(registration.status) || planReferenceNotice(reference)}
         </span>
       </div>
       {f.background && (
@@ -61,12 +63,7 @@ export default function Plan({
         >
           <rect width={w} height={h} rx="12" fill="#efede6" />
           {f?.background ? (
-            <image
-              href={f.background}
-              width={w}
-              height={h}
-              preserveAspectRatio={legacy ? 'none' : 'xMidYMid meet'}
-            />
+            <RegisteredPlanImage floor={f} frame={frame} registration={registration} legacy={legacy} />
           ) : (
             <g stroke="#d1d4d5" strokeWidth="1">
               {Array.from({ length: 19 }, (_, i) => (

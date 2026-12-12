@@ -294,8 +294,46 @@ function checkRange(value, min, max) {
       revisedData.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
     );
+    await page.getByRole('button', { name: 'Selaraskan gambar denah', exact: true }).click();
+    const registration = page.getByRole('region', { name: 'Registrasi gambar denah' });
+    await registration.getByRole('button', { name: 'Titik A', exact: true }).waitFor();
+    const applyRegistration = registration.getByRole('button', { name: 'Simpan penyelarasan' });
+    assert.equal(await applyRegistration.isEnabled(), false);
+    // 20x10 source: fit a small uniformly scaled reference inside the current floor.
+    const targets = [
+      ['A', [0, 0, 10, 10]],
+      ['B', [100, 0, 10 + 100 * 4 / replaced.width, 10]],
+      ['C', [0, 100, 10, 10 + 100 * 2 / replaced.height]],
+    ];
+    for (const [label, values] of targets) {
+      await registration.getByRole('button', { name: 'Titik ' + label, exact: true }).click();
+      for (const [i, field] of ['Gambar X', 'Gambar Y', 'Lantai X', 'Lantai Y'].entries()) {
+        await registration.getByLabel(label + ' ' + field + ' (%)', { exact: true }).fill(String(values[i]));
+      }
+    }
+    await registration.getByLabel('Toleransi titik C (m)').fill('0.01');
+    await registration.getByText(/Selisih titik C: 0.000 m/).waitFor();
+    assert.equal(await applyRegistration.isEnabled(), true);
+    await applyRegistration.click();
+    await registration.waitFor({ state: 'hidden' });
+    await studio.locator('image[data-plan-registration="registered"]').waitFor();
+    let registered;
+    for (let i = 0; i < 60; i++) {
+      const data = (await (await fetch(origin + '/api/workspace')).json()).data;
+      registered = data.find((r) => r.id === floor.id);
+      if (registered.planRegistration) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.equal(registered.planRegistration.image.revision, 'sha256:' + createHash('sha256').update(newImage).digest('hex'));
+    assert.deepEqual([registered.planRegistration.image.width, registered.planRegistration.image.height], [20, 10]);
+    assert.deepEqual(registered.planScale, replaced.planScale);
+    const finalRegistered = (await (await fetch(origin + '/api/workspace')).json()).data;
+    assert.deepEqual(
+      finalRegistered.filter((r) => r.id !== floor.id),
+      initial.data.filter((r) => r.id !== floor.id),
+    );
     assert.equal(errors.length, 0, errors.join(';'));
-    console.log('P0-05 UI PLAN SCALE PASS (uniform, independent axes and image revision)');
+    console.log('P0-05 UI PLAN SCALE PASS (uniform, independent axes, image revision and 2D registration)');
   } finally {
     if (context) await context.close();
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
