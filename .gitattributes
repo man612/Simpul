@@ -92,3 +92,5 @@ tests/anchor-order.test.mjs text eol=lf
 src/domain/plan-reference.js text eol=lf
 src/features/visual/usePlanReference.js text eol=lf
 tests/plan-reference.test.mjs text eol=lf
+src/domain/plan-registration.js text eol=lf
+tests/plan-registration.test.mjs text eol=lf
