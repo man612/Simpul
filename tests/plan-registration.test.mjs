@@ -84,7 +84,10 @@ test('SVG and centered 3D coordinates describe the same registered image corners
   const evidence = createPlanRegistration(floor, image, pairs, 0.01);
   const result = registeredImageGeometry({ ...floor, planRegistration: evidence }, image);
   const factor = 1000 / 30;
-  nearArray(result.svgMatrix, [0, 0.01, -0.01, 0, 15, 2].map((v) => v * factor));
+  nearArray(
+    result.svgMatrix,
+    [0, 0.01, -0.01, 0, 15, 2].map((v) => v * factor),
+  );
   const expected = [
     [0, -8],
     [0, 2],
