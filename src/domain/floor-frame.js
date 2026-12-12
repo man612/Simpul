@@ -26,11 +26,7 @@ export function planCoordinate(x, y, frame) {
   return [Math.max(0, Math.min(100, x / frame.sx)), Math.max(0, Math.min(100, y / frame.sy))];
 }
 export function horizontalDistance(points, floor) {
-  if (
-    !floorFrame(floor).known ||
-    !Array.isArray(points) ||
-    points.some((p) => !normalizedPoint(p))
-  )
+  if (!floorFrame(floor).known || !Array.isArray(points) || points.some((p) => !normalizedPoint(p)))
     return null;
   return points
     .slice(1)

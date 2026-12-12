@@ -443,7 +443,9 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                 calibration?.points.length === 4 &&
                 knownDistance &&
                 secondDistance &&
-                !scaled && <small role="status">Jarak atau arah tidak menghasilkan skala valid.</small>}
+                !scaled && (
+                  <small role="status">Jarak atau arah tidak menghasilkan skala valid.</small>
+                )}
               {scaled && (
                 <p>
                   Dimensi baru: {fmt(scaled.width)} × {fmt(scaled.height)} m. Posisi persentase

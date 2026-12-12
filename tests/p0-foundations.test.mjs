@@ -10,7 +10,11 @@ import {
   scaleState,
 } from '../src/domain/floor-frame.js';
 import { routeLength, coverage } from '../src/domain/geometry.js';
-import { centeredMeters, containedSize, solveAxisDimensions } from '../src/domain/floor-coordinates.js';
+import {
+  centeredMeters,
+  containedSize,
+  solveAxisDimensions,
+} from '../src/domain/floor-coordinates.js';
 import { assertEditorBase } from '../src/features/records/editor-draft.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' != ' + b);

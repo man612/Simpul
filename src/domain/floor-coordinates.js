@@ -43,8 +43,7 @@ export function solveAxisDimensions(first, second) {
     if (!normalizedPoint(reference?.a) || !normalizedPoint(reference?.b)) return null;
     const distance = reference.distanceM;
     if (
-      (typeof distance !== 'number' &&
-        !(typeof distance === 'string' && distance.trim() !== '')) ||
+      (typeof distance !== 'number' && !(typeof distance === 'string' && distance.trim() !== '')) ||
       !Number.isFinite(Number(distance)) ||
       Number(distance) < 0.01 ||
       Number(distance) > 1e5
@@ -60,8 +59,7 @@ export function solveAxisDimensions(first, second) {
   if (!a || !b) return null;
   const determinant = a[0] * b[1] - a[1] * b[0];
   // Relative threshold rejects nearly redundant squared-direction equations.
-  if (Math.abs(determinant) < 0.05 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]))
-    return null;
+  if (Math.abs(determinant) < 0.05 * Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) return null;
   const width = Math.sqrt((a[2] * b[1] - a[1] * b[2]) / determinant);
   const height = Math.sqrt((a[0] * b[2] - a[2] * b[0]) / determinant);
   return floorDimensions({ width, height });
