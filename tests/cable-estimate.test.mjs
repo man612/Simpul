@@ -5,6 +5,7 @@ import {
   cableEstimateState,
   cableEstimateNotice,
   cableEstimateSummary,
+  routeEditorPoints,
 } from '../src/domain/cable-estimate.js';
 
 const floor = { id: 'f', kind: 'floor', width: 30, height: 20 };
@@ -83,4 +84,20 @@ test('summary separates valid, stale, unbound and missing estimates without alte
     { current: 1, review: 1, unbound: 1, unknown: 1 },
   );
   assert.deepEqual(list, snapshot);
+});
+
+test('3D draft loading preserves coordinates and rejects malformed stored route shapes', () => {
+  assert.deepEqual(routeEditorPoints({ route: [[1, 2]] }), [[1, 2, 0]]);
+  assert.deepEqual(routeEditorPoints({}), []);
+  const original = { route: [[1, 2]], route3d: [[3, 4, 5]] };
+  const draft = routeEditorPoints(original);
+  draft[0][2] = 9;
+  assert.deepEqual(original.route3d, [[3, 4, 5]]);
+  for (const route of [false, 'bad', [null], [[1]], Array(1)]) {
+    assert.equal(routeEditorPoints({ route }), null);
+  }
+  for (const route3d of [false, 'bad', [null], [[1, 2]], Array(1)]) {
+    assert.equal(routeEditorPoints({ route: [[1, 2]], route3d }), null);
+  }
+  assert.deepEqual(routeEditorPoints({ route3d: [], route: [[1, 2]] }), []);
 });

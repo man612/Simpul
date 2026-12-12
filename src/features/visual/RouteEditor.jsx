@@ -3,7 +3,8 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FormField } from '../../form-controls';
 import { AssetArt } from '../../asset-art';
 import { fmt } from '../../model';
-import { captureCableEstimate, cableEstimateNotice } from '../../domain/cable-estimate.js';
+import { captureCableEstimate, cableEstimateNotice, routeEditorPoints } from '../../domain/cable-estimate.js';
+import { equal } from '../../sync-merge.js';
 
 const Field = ({ label, value, set, name }) => (
   <FormField
@@ -18,13 +19,11 @@ export default function RouteEditor({ item, devices, floor, save }) {
   const a = devices.find((d) => d.id === item.from);
   const b = devices.find((d) => d.id === item.to);
   const [base, setBase] = useState(item);
-  const [points, setPoints] = useState(
-    () => item.route3d || (item.route || []).map((p) => [p[0], p[1], 0]),
-  );
+  const [points, setPoints] = useState(() => routeEditorPoints(item));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const validPoints =
-    Array.isArray(points) && points.every((p) => Array.isArray(p) && p.length === 3);
+  const validPoints = points !== null;
+  const changed = !equal(base, item);
   const candidate = validPoints
     ? captureCableEstimate(
         { ...item, route3d: points, route: points.map((p) => p.slice(0, 2).map(Number)) },
@@ -39,7 +38,7 @@ export default function RouteEditor({ item, devices, floor, save }) {
       previous.map((p, k) => (k === i ? p.map((value, l) => (l === j ? v : value)) : p)),
     );
   const apply = async () => {
-    if (!candidate || busy) return;
+    if (!candidate || busy || changed) return;
     setBusy(true);
     setMessage('');
     try {
@@ -106,16 +105,16 @@ export default function RouteEditor({ item, devices, floor, save }) {
         <strong>{candidate ? fmt(candidate.estimate) + ' m' : 'Belum bisa dihitung'}</strong>
         <small>Tinggi ujung yang kosong diasumsikan 0 m; bukan panjang terpasang.</small>
       </div>
-      <button className="action" disabled={!candidate || busy || base !== item} onClick={apply}>
+      <button className="action" disabled={!candidate || busy || changed} onClick={apply}>
         Simpan rute 3D
       </button>
-      {base !== item && (
+      {changed && (
         <button
           className="action secondary"
           disabled={busy}
           onClick={() => {
             setBase(item);
-            setPoints(item.route3d || (item.route || []).map((p) => [p[0], p[1], 0]));
+            setPoints(routeEditorPoints(item));
             setMessage('');
           }}
         >

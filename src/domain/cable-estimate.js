@@ -65,6 +65,22 @@ function inputs(cable, a, b, floor, method) {
   };
 }
 
+// Keep corrupt persisted routes visible as invalid rather than crashing or
+// silently converting malformed values to a new empty route.
+export function routeEditorPoints(cable) {
+  const spatial = cable.route3d != null;
+  const route = spatial ? cable.route3d : cable.route ?? [];
+  if (!Array.isArray(route)) return null;
+  const points = Array.from(route, (p) =>
+    Array.isArray(p) && p.length === (spatial ? 3 : 2)
+      ? spatial
+        ? [...p]
+        : [...p, 0]
+      : null,
+  );
+  return points.every(Boolean) ? points : null;
+}
+
 // Record the numeric basis, not a claim that the floor or installed cable was surveyed.
 export function captureCableEstimate(cable, a, b, floor, method) {
   const basis = inputs(cable, a, b, floor, method);

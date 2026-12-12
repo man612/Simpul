@@ -212,6 +212,16 @@ export default function Plan({
               return (
                 <polyline
                   key={c.id}
+                  role="button"
+                  aria-label={c.name}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onSelect(c.id);
+                    }
+                  }}
                   points={pts.map(([x, y]) => x * sx + ',' + y * sy).join(' ')}
                   stroke={color(c.system)}
                   strokeWidth={active ? 7 : 3}
