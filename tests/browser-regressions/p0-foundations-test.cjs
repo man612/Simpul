@@ -465,10 +465,14 @@ function checkRange(value, min, max) {
     await page.getByRole('button', { name: 'Kembali', exact: true }).click();
     await page.locator('.page-workspace .v-tabs').waitFor();
     await selectedFloor.getByText(floor.name, { exact: true }).waitFor();
-    const cablePath = page.locator('.v-plan').getByRole('button', { name: targetCable.name, exact: true });
+    const cablePath = page
+      .locator('.v-plan')
+      .getByRole('button', { name: targetCable.name, exact: true });
     await cablePath.waitFor();
     await cablePath.press('Enter');
-    const editor = page.locator('.eng-card').filter({ has: page.getByRole('heading', { name: 'Jalur kabel 3D' }) });
+    const editor = page
+      .locator('.eng-card')
+      .filter({ has: page.getByRole('heading', { name: 'Jalur kabel 3D' }) });
     await editor.waitFor();
     await editor.getByText(/Estimasi sesuai data saat ini/).waitFor();
     await editor.getByRole('button', { name: 'Tambah belokan 3D' }).click();
@@ -476,11 +480,16 @@ function checkRange(value, min, max) {
     const spatial = await readCable((r) => r.estimateBasis?.method === 'route-3d');
     assert.equal(spatial.route3d.length, refreshed.route.length + 1);
     assert.deepEqual(spatial.route3d, spatial.estimateBasis.points);
-    assert.deepEqual(spatial.route, spatial.route3d.map((p) => p.slice(0, 2)));
+    assert.deepEqual(
+      spatial.route,
+      spatial.route3d.map((p) => p.slice(0, 2)),
+    );
     assert.equal(spatial.actual, targetCable.actual);
     assert.equal(spatial.slack, targetCable.slack);
     await editor.getByText(/Estimasi sesuai data saat ini · (jalur 3D|tinggi ujung)/).waitFor();
-    console.log('P0-05 CABLE 3D PASS (keyboard selection, explicit route save, basis, installed length and reserve)');
+    console.log(
+      'P0-05 CABLE 3D PASS (keyboard selection, explicit route save, basis, installed length and reserve)',
+    );
     assert.equal(errors.length, 0, errors.join(';'));
     console.log(
       'P0-05 UI PLAN SCALE PASS (uniform, independent axes, image revision and 2D/3D registration)',

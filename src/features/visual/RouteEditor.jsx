@@ -3,7 +3,11 @@ import { Plus, Trash2 } from 'lucide-react';
 import { FormField } from '../../form-controls';
 import { AssetArt } from '../../asset-art';
 import { fmt } from '../../model';
-import { captureCableEstimate, cableEstimateNotice, routeEditorPoints } from '../../domain/cable-estimate.js';
+import {
+  captureCableEstimate,
+  cableEstimateNotice,
+  routeEditorPoints,
+} from '../../domain/cable-estimate.js';
 import { equal } from '../../sync-merge.js';
 
 const Field = ({ label, value, set, name }) => (

@@ -69,14 +69,10 @@ function inputs(cable, a, b, floor, method) {
 // silently converting malformed values to a new empty route.
 export function routeEditorPoints(cable) {
   const spatial = cable.route3d != null;
-  const route = spatial ? cable.route3d : cable.route ?? [];
+  const route = spatial ? cable.route3d : (cable.route ?? []);
   if (!Array.isArray(route)) return null;
   const points = Array.from(route, (p) =>
-    Array.isArray(p) && p.length === (spatial ? 3 : 2)
-      ? spatial
-        ? [...p]
-        : [...p, 0]
-      : null,
+    Array.isArray(p) && p.length === (spatial ? 3 : 2) ? (spatial ? [...p] : [...p, 0]) : null,
   );
   return points.every(Boolean) ? points : null;
 }
