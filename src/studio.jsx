@@ -14,6 +14,7 @@ import {
   scaleState,
 } from './domain/floor-frame.js';
 import { planPoint } from './features/visual/plan-pointer.js';
+import { captureCableEstimate, cableEstimateNotice } from './domain/cable-estimate.js';
 import { capturePlanReference, planReferenceNotice } from './domain/plan-reference.js';
 import { usePlanReference } from './features/visual/usePlanReference.js';
 import {
@@ -98,6 +99,16 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     setHistory([]);
     setMode('route');
   };
+  const candidate =
+    cable && !lockedRoute
+      ? captureCableEstimate(
+          { ...cable, route: draft },
+          byId.get(cable.from),
+          byId.get(cable.to),
+          f,
+          'horizontal',
+        )
+      : null;
   const estimate = cable ? horizontalDistance(pathFor(cable), f) : null;
   const scaled =
     calibration?.points.length === (axisMode ? 4 : 2)
@@ -110,13 +121,10 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
         : calibrateFloor(calibration.base, ...calibration.points, knownDistance)
       : null;
   async function completeRoute() {
-    if (!cable || lockedRoute || busy || estimate === null) return;
+    if (!candidate || busy) return;
     setBusy(true);
     try {
-      await save(
-        { ...cable, route: draft, estimate: Math.round(estimate * 100) / 100 },
-        { base: routeBase, existing: true },
-      );
+      await save(candidate, { base: routeBase, existing: true });
       changeMode('view');
     } catch {
       notify('Rute belum tersimpan; periksa data terbaru dan coba lagi');
@@ -491,6 +499,9 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                     Estimasi horizontal:{' '}
                     <b>{estimate === null ? 'Belum bisa dihitung' : fmt(estimate) + ' m'}</b>
                   </p>
+                  <small role="status">
+                    {cableEstimateNotice(cable, byId.get(cable.from), byId.get(cable.to), f)}
+                  </small>
                   {lockedRoute ? (
                     <small>
                       Rute 3D sudah tercatat. Sunting di panel jalur kabel 3D agar ketinggian tidak
@@ -524,7 +535,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                       </div>
                       <button
                         className="action"
-                        disabled={busy || estimate === null}
+                        disabled={busy || !candidate}
                         onClick={completeRoute}
                       >
                         Simpan rute

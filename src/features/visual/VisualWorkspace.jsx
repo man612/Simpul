@@ -8,6 +8,7 @@ import { exportFile } from '../../store.js';
 import { AssetArt } from '../../asset-art';
 import { RackElevation } from '../../engineering';
 import { useVisualWorkspace } from './useVisualWorkspace.js';
+import { cableEstimateSummary } from '../../domain/cable-estimate.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
 import { Stat, short, press } from './presentation.jsx';
 import Plan from './Plan.jsx';
@@ -73,6 +74,8 @@ export function VisualWorkspace({
     initialView,
     initialLayer,
   });
+  const estimateSummary =
+    view === 'data' ? cableEstimateSummary(cables, (id) => index.byId.get(id)) : null;
   const report = () => {
     const rows = scope.map((r) =>
       [kindLabel(r.kind), r.name, r.status || '', r.system || '', r.notes || '']
@@ -296,11 +299,18 @@ export function VisualWorkspace({
                   <>
                     <div className="v-costs">
                       <Stat
-                        label="Estimasi kabel + cadangan"
+                        label="Estimasi tercatat + cadangan"
                         value={fmt(index.cableEstimate) + ' m'}
                       />
                       <Stat label="Total RAB" value={money(index.expenseTotal)} />
                     </div>
+                    {estimateSummary && estimateSummary.current !== cables.length && (
+                      <p className="muted" role="status">
+                        Total di atas belum terverifikasi: {estimateSummary.review} perlu diperiksa,{' '}
+                        {estimateSummary.unbound} tanpa dasar hitung, {estimateSummary.unknown}{' '}
+                        belum diketahui. Nilai lama tetap dipertahankan.
+                      </p>
+                    )}
                     <div className="v-doc-grid">
                       {Object.entries(kinds)
                         .filter(([k]) => k !== 'project')
