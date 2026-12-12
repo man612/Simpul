@@ -6,9 +6,11 @@ import {
   horizontalDistance,
   horizontalRoute,
   calibrateFloor,
+  calibrateFloorAxes,
   scaleState,
 } from '../src/domain/floor-frame.js';
 import { routeLength, coverage } from '../src/domain/geometry.js';
+import { centeredMeters, containedSize, solveAxisDimensions } from '../src/domain/floor-coordinates.js';
 import { assertEditorBase } from '../src/features/records/editor-draft.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' != ' + b);
@@ -122,5 +124,73 @@ test('editor and floor calibration save must use exact original record and never
   assert.throws(
     () => assertEditorBase([base], { ...changed, id: 'other' }, { base, existing: false }),
     { code: 'stale-editor' },
+  );
+});
+
+test('independent distances solve rectangular axes without changing any normalized record', () => {
+  const floor = { kind: 'floor', id: 'f', width: 6, height: 7, walls: [{ a: [0, 0] }] };
+  const before = structuredClone(floor);
+  const first = { a: [0, 0], b: [100, 0], distanceM: '30' };
+  const second = { a: [0, 0], b: [50, 50], distanceM: Math.hypot(15, 5) };
+  const result = calibrateFloorAxes(floor, first, second);
+  near(result.width, 30);
+  near(result.height, 10);
+  near(horizontalDistance([second.a, second.b], result), second.distanceM);
+  assert.equal(scaleState(result), 'axis-reference');
+  assert.equal(scaleState({ ...result, height: 11 }), 'unverified');
+  assert.deepEqual(floor, before);
+  assert.deepEqual(result.walls, floor.walls);
+  assert.notEqual(result.planScale.first.a, first.a);
+  assert.equal(
+    scaleState({ ...result, planScale: { ...result.planScale, second: first } }),
+    'unverified',
+  );
+  assert.deepEqual(
+    solveAxisDimensions(
+      { a: [0, 0], b: [100, 0], distanceM: 10 },
+      { a: [0, 0], b: [0, 100], distanceM: 30 },
+    ),
+    { width: 10, height: 30 },
+  );
+});
+
+test('ambiguous directions, contradictory lengths and malformed points fail closed', () => {
+  const first = { a: [0, 0], b: [100, 100], distanceM: 30 };
+  for (const second of [
+    { a: [0, 100], b: [100, 0], distanceM: 30 },
+    { a: [0, 0], b: [100, 99.9], distanceM: 30 },
+    { a: [0, 0], b: [100, 0], distanceM: 40 },
+    { a: [0, 0], b: [0, 0.1], distanceM: 1 },
+    { a: [true, 0], b: [100, 0], distanceM: 1 },
+    { a: Array(2), b: [100, 0], distanceM: 1 },
+    { a: [0, 0], b: [100, 0], distanceM: true },
+  ])
+    assert.equal(solveAxisDimensions(first, second), null);
+  assert.equal(floorFrame({ width: true, height: 10 }).known, false);
+});
+
+test('2D and centered scene distances agree, image containment keeps its original ratio', () => {
+  for (const [width, height] of [
+    [30, 10],
+    [10, 30],
+  ]) {
+    const a = [12, 45];
+    const b = [67, 81];
+    const [ax, az] = centeredMeters(...a, width, height);
+    const [bx, bz] = centeredMeters(...b, width, height);
+    near(Math.hypot(bx - ax, bz - az), horizontalDistance([a, b], { width, height }));
+  }
+  assert.deepEqual(centeredMeters(0, 100, 30, 10), [-15, 5]);
+  assert.deepEqual(containedSize(30, 10, 100, 100), [10, 10]);
+  assert.deepEqual(containedSize(10, 30, 200, 100), [10, 5]);
+  assert.equal(containedSize(10, 30, 0, 100), null);
+  assert.equal(
+    routeLength(
+      {},
+      { x: 0, y: 0, floorId: 'a' },
+      { x: 100, y: 100, floorId: 'b' },
+      { id: 'a', width: 30, height: 10 },
+    ),
+    null,
   );
 });

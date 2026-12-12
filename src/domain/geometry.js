@@ -1,3 +1,5 @@
+import { floorDimensions, normalizedPoint } from './floor-coordinates.js';
+
 // Existing field geometry rules. Coordinates are percentages of the floor;
 // height and physical distance are meters. Estimates are not surveyed data.
 export const validNum = (n, min, max) =>
@@ -13,9 +15,11 @@ export function routeLength(c, a, b, f) {
     !a ||
     !b ||
     !f ||
-    !validNum(f.width, 0.01, 1e5) ||
-    !validNum(f.height, 0.01, 1e5) ||
-    ![a.x, a.y, b.x, b.y].every((x) => x != null && validNum(x, 0, 100))
+    !floorDimensions(f) ||
+    !normalizedPoint([a.x, a.y]) ||
+    !normalizedPoint([b.x, b.y]) ||
+    (a.floorId && b.floorId && a.floorId !== b.floorId) ||
+    (f.id && [a.floorId, b.floorId].some((id) => id && id !== f.id))
   ) {
     return null;
   }
@@ -29,8 +33,7 @@ export function routeLength(c, a, b, f) {
       (p) =>
         !Array.isArray(p) ||
         p.length !== 3 ||
-        !validNum(p[0], 0, 100) ||
-        !validNum(p[1], 0, 100) ||
+        !normalizedPoint([p[0], p[1]]) ||
         !validNum(p[2], 0, 100),
     )
   ) {
@@ -55,13 +58,11 @@ export function coverage(d, f, walls = []) {
     !d ||
     !f ||
     d.role !== 'Kamera' ||
-    !validNum(d.x, 0, 100) ||
-    !validNum(d.y, 0, 100) ||
+    !normalizedPoint([d.x, d.y]) ||
     !validNum(d.fov, 0.1, 179) ||
     !validNum(d.coverageDistance, 0.1, 1000) ||
     !validNum(d.heading, 0, 360) ||
-    !validNum(f.width, 0.01, 1e5) ||
-    !validNum(f.height, 0.01, 1e5)
+    !floorDimensions(f)
   ) {
     return [];
   }
@@ -69,7 +70,7 @@ export function coverage(d, f, walls = []) {
   const y = (d.y * f.height) / 100;
   const pts = [[d.x, d.y]];
   const segments = walls
-    .filter((w) => w.a && w.b)
+    .filter((w) => normalizedPoint(w?.a) && normalizedPoint(w?.b))
     .map((w) => [
       [(w.a[0] * f.width) / 100, (w.a[1] * f.height) / 100],
       [(w.b[0] * f.width) / 100, (w.b[1] * f.height) / 100],

@@ -30,11 +30,13 @@ export default function Plan({
     <>
       <div className="form-hint">
         <span>
-          {scaleState(f) === 'reference'
-            ? 'Skala referensi dari dua titik; rasio awal diasumsikan.'
-            : frame.known
-              ? 'Dimensi tercatat · belum diverifikasi.'
-              : 'Ukuran lantai belum diketahui · ilustrasi.'}
+          {scaleState(f) === 'axis-reference'
+            ? 'Skala referensi dua jarak; sumbu siku-siku diasumsikan.'
+            : scaleState(f) === 'reference'
+              ? 'Skala referensi dari dua titik; rasio awal diasumsikan.'
+              : frame.known
+                ? 'Dimensi tercatat · belum diverifikasi.'
+                : 'Ukuran lantai belum diketahui · ilustrasi.'}
           {f.background && ' Gambar referensi belum terdaftar terhadap posisi titik.'}
         </span>
       </div>

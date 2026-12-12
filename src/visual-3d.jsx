@@ -2,6 +2,8 @@ import { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { SceneToolbar, SceneSelection } from './scene-ui';
 import { physicalMeters } from './scene-scale';
+import { floorDimensions } from './domain/floor-coordinates.js';
+import { scaleState } from './domain/floor-frame.js';
 import { mountType, mountHeight } from './scene-mount';
 import { buildScene } from './features/visual/scene/buildScene.js';
 import { createEquipmentCache, releaseSceneContents } from './features/visual/scene/resources.js';
@@ -113,8 +115,9 @@ export default function Visual3D({
     scene.add(fill);
     const root = new T.Group();
     scene.add(root);
-    const w = Math.max(0.1, Number(floor.width) || 20),
-      h = Math.max(0.1, Number(floor.height) || 14),
+    const dimensions = floorDimensions(floor);
+    const w = dimensions?.width ?? 20,
+      h = dimensions?.height ?? 14,
       span = Math.max(w, h),
       maxHeight = Math.max(
         2.8,
@@ -389,10 +392,12 @@ export default function Visual3D({
       <div className="v-3d scene-canvas" ref={host}>
         <div className="scene-overlay">
           <span className="scene-badge">
-            <Box size={13} /> {focused ? 'Fokus perangkat' : 'Skala meter'}
+            <Box size={13} /> {focused ? 'Fokus perangkat' : 'Model referensi'}
           </span>
           <span className="scene-badge">
-            {Number(floor.width) || 20} × {Number(floor.height) || 14} m
+            {floorDimensions(floor)
+              ? `${floor.width} × ${floor.height} m · ${scaleState(floor) === 'unverified' ? 'belum diverifikasi' : 'referensi'}`
+              : 'Ilustrasi tanpa ukuran terverifikasi'}
           </span>
         </div>
         <div
