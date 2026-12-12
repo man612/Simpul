@@ -89,3 +89,6 @@ tests/native-jvm/RecoveryProbe.java text eol=lf
 src/domain/floor-coordinates.js text eol=lf
 src/features/visual/scene/anchor-order.js text eol=lf
 tests/anchor-order.test.mjs text eol=lf
+src/domain/plan-reference.js text eol=lf
+src/features/visual/usePlanReference.js text eol=lf
+tests/plan-reference.test.mjs text eol=lf

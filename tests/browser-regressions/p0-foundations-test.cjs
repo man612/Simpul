@@ -5,6 +5,7 @@ const { mkdtemp, rm, readFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 
 // A real browser click has finite CSS-pixel resolution. Check each persisted
 // point against the intended point and its measured screen scale, then check
@@ -195,6 +196,9 @@ function checkRange(value, min, max) {
       await new Promise((r) => setTimeout(r, 200));
     }
     assert.equal(saved.planScale.method, 'two-point-uniform');
+    const revision = 'sha256:' + createHash('sha256').update(floor.background).digest('hex');
+    assert.equal(saved.planScale.referenceSource.revision, revision);
+    assert.equal(saved.planScale.referenceSource.projection, 'contain');
     console.log('P0-05 uniform result', JSON.stringify(saved.planScale));
     const [uniformX, uniformY] = checkReference(
       saved.planScale,
@@ -243,6 +247,8 @@ function checkRange(value, min, max) {
       await new Promise((r) => setTimeout(r, 200));
     }
     assert.equal(axisSaved.planScale.method, 'two-distance-axes');
+    assert.equal(axisSaved.planScale.referenceSource.revision, revision);
+    await page.getByText(/Rasio bidang berubah sejak kalibrasi gambar/).waitFor();
     console.log('P0-05 independent result', JSON.stringify(axisSaved.planScale));
     assert.equal(axisSaved.width, axisSaved.planScale.width);
     assert.equal(axisSaved.height, axisSaved.planScale.height);
@@ -262,8 +268,34 @@ function checkRange(value, min, max) {
       finalData.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
     );
+    const replacement = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><rect width="20" height="10"/></svg>',
+    );
+    const newImage = 'data:image/svg+xml;base64,' + replacement.toString('base64');
+    await page.locator('input[type=file][accept="image/*"]').setInputFiles({
+      name: 'synthetic-revision.svg',
+      mimeType: 'image/svg+xml',
+      buffer: replacement,
+    });
+    await page.getByText(/Gambar berubah sejak kalibrasi/).waitFor();
+    let replaced;
+    for (let i = 0; i < 60; i++) {
+      const data = (await (await fetch(origin + '/api/workspace')).json()).data;
+      replaced = data.find((r) => r.id === floor.id);
+      if (replaced.background === newImage) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.equal(replaced.background, newImage);
+    assert.deepEqual(replaced.planScale, axisSaved.planScale);
+    assert.equal(replaced.width, axisSaved.width);
+    assert.equal(replaced.height, axisSaved.height);
+    const revisedData = (await (await fetch(origin + '/api/workspace')).json()).data;
+    assert.deepEqual(
+      revisedData.filter((r) => r.id !== floor.id),
+      initial.data.filter((r) => r.id !== floor.id),
+    );
     assert.equal(errors.length, 0, errors.join(';'));
-    console.log('P0-05 UI PLAN SCALE PASS (uniform and independent axes)');
+    console.log('P0-05 UI PLAN SCALE PASS (uniform, independent axes and image revision)');
   } finally {
     if (context) await context.close();
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

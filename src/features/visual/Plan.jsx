@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { floorFrame, horizontalRoute, scaleState } from '../../domain/floor-frame.js';
 import { planPoint } from './plan-pointer.js';
+import { planReferenceNotice } from '../../domain/plan-reference.js';
+import { usePlanReference } from './usePlanReference.js';
 import Viewport from './Viewport.jsx';
 import { pos, inLayer, geometryRooms } from '../../domain/plan-geometry.js';
 import { coverage } from '../../domain/geometry.js';
@@ -26,6 +28,7 @@ export default function Plan({
   const frame = floorFrame(f);
   const { w, h, sx, sy } = frame;
   const [legacy, setLegacy] = useState(false);
+  const reference = usePlanReference(f, legacy);
   return (
     <>
       <div className="form-hint">
@@ -36,8 +39,8 @@ export default function Plan({
               ? 'Skala referensi dari dua titik; rasio awal diasumsikan.'
               : frame.known
                 ? 'Dimensi tercatat · belum diverifikasi.'
-                : 'Ukuran lantai belum diketahui · ilustrasi.'}
-          {f.background && ' Gambar referensi belum terdaftar terhadap posisi titik.'}
+                : 'Ukuran lantai belum diketahui · ilustrasi.'}{' '}
+          {planReferenceNotice(reference)}
         </span>
       </div>
       {f.background && (
