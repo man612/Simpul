@@ -1,10 +1,11 @@
 import { validNum } from './geometry.js';
+import { floorDimensions, normalizedPoint, solveAxisDimensions } from './floor-coordinates.js';
 
 // Retain normalized legacy coordinates; only the projection changes.
 export function floorFrame(floor) {
-  const known = validNum(floor?.width, 0.01, 1e5) && validNum(floor?.height, 0.01, 1e5);
-  const width = known ? Number(floor.width) : 1000;
-  const height = known ? Number(floor.height) : 700;
+  const dimensions = floorDimensions(floor);
+  const known = dimensions !== null;
+  const { width, height } = dimensions ?? { width: 1000, height: 700 };
   const scale = 1000 / Math.max(width, height);
   const w = width * scale,
     h = height * scale;
@@ -25,11 +26,7 @@ export function planCoordinate(x, y, frame) {
   return [Math.max(0, Math.min(100, x / frame.sx)), Math.max(0, Math.min(100, y / frame.sy))];
 }
 export function horizontalDistance(points, floor) {
-  if (
-    !floorFrame(floor).known ||
-    !Array.isArray(points) ||
-    points.some((p) => !Array.isArray(p) || p.length !== 2 || !p.every((v) => validNum(v, 0, 100)))
-  )
+  if (!floorFrame(floor).known || !Array.isArray(points) || points.some((p) => !normalizedPoint(p)))
     return null;
   return points
     .slice(1)
@@ -47,19 +44,32 @@ export function horizontalRoute(cable) {
   const route = Array.isArray(cable.route3d)
     ? cable.route3d.map((p) => (Array.isArray(p) ? p.slice(0, 2) : null))
     : cable.route || [];
-  return Array.isArray(route) &&
-    route.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => validNum(v, 0, 100)))
-    ? route
-    : [];
+  return Array.isArray(route) && route.every(normalizedPoint) ? route : [];
 }
 export function scaleState(floor) {
   if (!floorFrame(floor).known) return 'unknown';
   const scale = floor.planScale;
+  if (scale?.method === 'two-distance-axes') {
+    const solved = solveAxisDimensions(scale.first, scale.second);
+    if (
+      solved &&
+      scale.width === Number(floor.width) &&
+      scale.height === Number(floor.height) &&
+      Math.abs(solved.width - scale.width) <= 1e-8 * solved.width &&
+      Math.abs(solved.height - scale.height) <= 1e-8 * solved.height
+    )
+      return 'axis-reference';
+    return 'unverified';
+  }
   if (
     scale?.method === 'two-point-uniform' &&
     scale.width === Number(floor.width) &&
     scale.height === Number(floor.height) &&
-    validNum(scale.distanceM, 0.01, 1e5)
+    validNum(scale.distanceM, 0.01, 1e5) &&
+    normalizedPoint(scale.a) &&
+    normalizedPoint(scale.b) &&
+    Math.abs(horizontalDistance([scale.a, scale.b], floor) - scale.distanceM) <=
+      1e-8 * Number(scale.distanceM)
   )
     return 'reference';
   return 'unverified';
@@ -86,6 +96,29 @@ export function calibrateFloor(floor, a, b, distanceM) {
       height,
       priorWidth: Number(floor.width),
       priorHeight: Number(floor.height),
+    },
+  };
+}
+
+export function calibrateFloorAxes(floor, first, second) {
+  if (!floor || floor.kind !== 'floor') return null;
+  const dimensions = solveAxisDimensions(first, second);
+  if (!dimensions) return null;
+  const copy = ({ a, b, distanceM }) => ({
+    a: a.map(Number),
+    b: b.map(Number),
+    distanceM: Number(distanceM),
+  });
+  return {
+    ...floor,
+    ...dimensions,
+    planScale: {
+      method: 'two-distance-axes',
+      first: copy(first),
+      second: copy(second),
+      ...dimensions,
+      priorWidth: floor.width ?? null,
+      priorHeight: floor.height ?? null,
     },
   };
 }

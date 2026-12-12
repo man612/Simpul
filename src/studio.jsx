@@ -10,6 +10,7 @@ import {
   horizontalRoute,
   horizontalDistance,
   calibrateFloor,
+  calibrateFloorAxes,
   scaleState,
 } from './domain/floor-frame.js';
 import { planPoint } from './features/visual/plan-pointer.js';
@@ -32,6 +33,8 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     [legacy, setLegacy] = useState(false),
     [calibration, setCalibration] = useState(null),
     [knownDistance, setKnownDistance] = useState(''),
+    [axisMode, setAxisMode] = useState(false),
+    [secondDistance, setSecondDistance] = useState(''),
     [busy, setBusy] = useState(false);
   const svg = useRef(null);
   const f = data.find((r) => r.id === floor);
@@ -60,6 +63,8 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     setMode(next);
     setCalibration(null);
     setKnownDistance('');
+    setSecondDistance('');
+    setAxisMode(false);
     setHistory([]);
     setDraft([]);
     setCableId('');
@@ -82,8 +87,14 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
   };
   const estimate = cable ? horizontalDistance(pathFor(cable), f) : null;
   const scaled =
-    calibration?.points.length === 2
-      ? calibrateFloor(calibration.base, ...calibration.points, knownDistance)
+    calibration?.points.length === (axisMode ? 4 : 2)
+      ? axisMode
+        ? calibrateFloorAxes(
+            calibration.base,
+            { a: calibration.points[0], b: calibration.points[1], distanceM: knownDistance },
+            { a: calibration.points[2], b: calibration.points[3], distanceM: secondDistance },
+          )
+        : calibrateFloor(calibration.base, ...calibration.points, knownDistance)
       : null;
   async function completeRoute() {
     if (!cable || lockedRoute || busy || estimate === null) return;
@@ -138,9 +149,9 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
     } else if (mode === 'route' && cable && !lockedRoute) {
       setHistory((h) => [...h, draft]);
       setDraft((d) => [...d, [x, y]]);
-    } else if (mode === 'calibrate' && frame.known) {
+    } else if (mode === 'calibrate') {
       setCalibration((prev) =>
-        prev?.base.id === f.id && prev.points.length === 1
+        prev?.base.id === f.id && prev.points.length < (axisMode ? 4 : 2)
           ? { ...prev, points: [...prev.points, [x, y]] }
           : { base: f, points: [[x, y]] },
       );
@@ -172,11 +183,13 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
               </small>
             </div>
             <small role="status">
-              {scaleState(f) === 'reference'
-                ? 'Skala dua titik · rasio awal diasumsikan.'
-                : frame.known
-                  ? 'Dimensi tercatat · belum diverifikasi.'
-                  : 'Ilustrasi tanpa skala.'}{' '}
+              {scaleState(f) === 'axis-reference'
+                ? 'Skala dua jarak · sumbu siku-siku diasumsikan.'
+                : scaleState(f) === 'reference'
+                  ? 'Skala dua titik · rasio awal diasumsikan.'
+                  : frame.known
+                    ? 'Dimensi tercatat · belum diverifikasi.'
+                    : 'Ilustrasi tanpa skala.'}{' '}
               {f.background && 'Gambar belum terdaftar terhadap titik.'}
             </small>
             <div className="maptoolbar">
@@ -190,7 +203,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                 <button
                   key={key}
                   type="button"
-                  disabled={busy || (key === 'calibrate' && !frame.known)}
+                  disabled={busy}
                   className={mode === key ? 'chosen' : ''}
                   onClick={() => changeMode(key)}
                 >
@@ -276,15 +289,19 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                   ))}
                 {mode === 'calibrate' && calibration?.base.id === f.id && (
                   <g pointerEvents="none">
-                    {calibration.points.length === 2 && (
-                      <polyline
-                        points={calibration.points
-                          .map(([x, y]) => [x * sx, y * sy].join(','))
-                          .join(' ')}
-                        stroke="#477ab8"
-                        strokeWidth="5"
-                        fill="none"
-                      />
+                    {[0, 2].map((start) =>
+                      calibration.points.length >= start + 2 ? (
+                        <polyline
+                          key={start}
+                          points={calibration.points
+                            .slice(start, start + 2)
+                            .map(([x, y]) => [x * sx, y * sy].join(','))
+                            .join(' ')}
+                          stroke={start === 0 ? '#477ab8' : '#9a6530'}
+                          strokeWidth="5"
+                          fill="none"
+                        />
+                      ) : null,
                     )}
                     {calibration.points.map(([x, y], i) => (
                       <circle
@@ -292,7 +309,7 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                         cx={x * sx}
                         cy={y * sy}
                         r="12"
-                        fill="#477ab8"
+                        fill={i < 2 ? '#477ab8' : '#9a6530'}
                         stroke="#fff"
                         strokeWidth="3"
                       />
@@ -355,7 +372,9 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
             </div>
             <small>
               {mode === 'calibrate'
-                ? 'Ketuk dua titik dengan jarak nyata yang diketahui.'
+                ? axisMode
+                  ? 'Ketuk dua pasangan titik dengan arah berbeda.'
+                  : 'Ketuk dua titik dengan jarak nyata yang diketahui.'
                 : mode === 'place'
                   ? 'Ketuk posisi titik baru.'
                   : mode === 'move'
@@ -379,9 +398,26 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
           {mode === 'calibrate' && (
             <div className="surface">
               <h2>Kalibrasi skala</h2>
+              <button
+                type="button"
+                className={axisMode ? 'action' : 'action secondary'}
+                aria-pressed={axisMode}
+                disabled={busy}
+                onClick={() => {
+                  setAxisMode((value) => !value);
+                  setCalibration(null);
+                  setKnownDistance('');
+                  setSecondDistance('');
+                }}
+              >
+                Kalibrasi dua jarak independen
+              </button>
               <small>
-                {calibration?.points.length || 0}/2 titik. Rasio lebar/tinggi yang ada
-                dipertahankan. Satu jarak tidak membuktikan seluruh denah akurat.
+                {calibration?.points.length || 0}/{axisMode ? 4 : 2} titik.{' '}
+                {axisMode
+                  ? 'Pilih arah berbeda, idealnya mendatar dan tegak. Sumbu dianggap siku-siku.'
+                  : 'Rasio lebar/tinggi yang ada dipertahankan. Satu jarak tidak membuktikan seluruh denah akurat.'}
+                {!axisMode && !frame.known && ' Ukuran awal tidak diketahui; gunakan dua jarak.'}
               </small>
               <label className="fieldlabel">
                 Jarak nyata (m)
@@ -392,6 +428,24 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
                   onChange={(e) => setKnownDistance(e.target.value)}
                 />
               </label>
+              {axisMode && (
+                <label className="fieldlabel">
+                  Jarak nyata kedua (m)
+                  <input
+                    className="field"
+                    inputMode="decimal"
+                    value={secondDistance}
+                    onChange={(e) => setSecondDistance(e.target.value)}
+                  />
+                </label>
+              )}
+              {axisMode &&
+                calibration?.points.length === 4 &&
+                knownDistance &&
+                secondDistance &&
+                !scaled && (
+                  <small role="status">Jarak atau arah tidak menghasilkan skala valid.</small>
+                )}
               {scaled && (
                 <p>
                   Dimensi baru: {fmt(scaled.width)} × {fmt(scaled.height)} m. Posisi persentase

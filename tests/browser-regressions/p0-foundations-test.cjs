@@ -5,6 +5,33 @@ const { mkdtemp, rm, readFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const assert = require('node:assert/strict');
+
+// A real browser click has finite CSS-pixel resolution. Check each persisted
+// point against the intended point and its measured screen scale, then check
+// the actual reference distance independently of the application solver.
+function checkReference(reference, picks, floor, distance) {
+  assert.equal(reference.distanceM, distance);
+  const errors = [0, 0];
+  for (const [i, point] of [reference.a, reference.b].entries()) {
+    for (const axis of [0, 1]) {
+      const { target, error } = picks[i];
+      assert.ok(
+        Math.abs(point[axis] - target[axis]) <= error[axis],
+        JSON.stringify({ point, target, error, axis }),
+      );
+      errors[axis] += error[axis] / 100;
+    }
+  }
+  const dx = ((reference.b[0] - reference.a[0]) * floor.width) / 100;
+  const dy = ((reference.b[1] - reference.a[1]) * floor.height) / 100;
+  assert.ok(Math.abs(Math.hypot(dx, dy) - distance) <= 1e-8 * distance);
+  return errors;
+}
+
+function checkRange(value, min, max) {
+  assert.ok(value >= min && value <= max, JSON.stringify({ value, min, max }));
+}
+
 (async () => {
   await verifyTestServer();
   const initial = await (await fetch(origin + '/api/workspace')).json();
@@ -121,22 +148,40 @@ const assert = require('node:assert/strict');
     );
     await page.getByRole('button', { name: 'Skala', exact: true }).click();
     await studio.scrollIntoViewIfNeeded();
-    const at = async (x, y) =>
-      studio.evaluate(
-        (svg, [x, y]) => {
-          const p = svg.createSVGPoint();
-          p.x = (svg.viewBox.baseVal.width * x) / 100;
-          p.y = (svg.viewBox.baseVal.height * y) / 100;
-          const q = p.matrixTransform(svg.getScreenCTM());
-          return { x: q.x, y: q.y };
-        },
-        [x, y],
-      );
-    for (const x of [25, 75]) {
-      const p = await at(x, 50);
-      await page.mouse.click(p.x, p.y);
-    }
-    await page.getByText(/2\/2 titik/).waitFor();
+    const pickPosition = (svg, [x, y]) => {
+      const p = svg.createSVGPoint();
+      const { width, height } = svg.viewBox.baseVal;
+      p.x = (width * x) / 100;
+      p.y = (height * y) / 100;
+      const m = svg.getScreenCTM();
+      const q = p.matrixTransform(m);
+      const rect = svg.getBoundingClientRect();
+      return {
+        position: { x: q.x - rect.left, y: q.y - rect.top },
+        error: [
+          100 / (width * Math.hypot(m.a, m.b)) + 0.001,
+          100 / (height * Math.hypot(m.c, m.d)) + 0.001,
+        ],
+      };
+    };
+    const pickPoints = async (targets) => {
+      const picks = [];
+      for (const target of targets) {
+        const pick = await studio.evaluate(pickPosition, target);
+        assert.ok(pick.error.every((value) => Number.isFinite(value) && value < 2));
+        // Locator actionability checks include actual hit testing and scrolling.
+        // Raw page.mouse.click could silently hit the sticky toolbar or dock.
+        console.log('P0-05 pick', JSON.stringify({ target, ...pick }));
+        await studio.click({ position: pick.position });
+        picks.push({ target, error: pick.error });
+        await page.getByText(new RegExp(picks.length + '/' + targets.length + ' titik')).waitFor();
+      }
+      return picks;
+    };
+    const uniformPicks = await pickPoints([
+      [25, 50],
+      [75, 50],
+    ]);
     await page.getByLabel('Jarak nyata (m)').fill(String(Number(floor.width)));
     const apply = page.getByRole('button', { name: 'Terapkan skala referensi' });
     assert.equal(await apply.isEnabled(), true);
@@ -150,15 +195,75 @@ const assert = require('node:assert/strict');
       await new Promise((r) => setTimeout(r, 200));
     }
     assert.equal(saved.planScale.method, 'two-point-uniform');
-    assert.ok(Math.abs(saved.width / Number(floor.width) - 2) < 0.001);
-    assert.ok(Math.abs(saved.height / Number(floor.height) - 2) < 0.001);
+    console.log('P0-05 uniform result', JSON.stringify(saved.planScale));
+    const [uniformX, uniformY] = checkReference(
+      saved.planScale,
+      uniformPicks,
+      saved,
+      Number(floor.width),
+    );
+    assert.equal(saved.width, saved.planScale.width);
+    assert.equal(saved.height, saved.planScale.height);
+    assert.ok(Math.abs(saved.width / saved.height - ratio) <= 1e-8 * ratio);
+    const longest = Math.hypot(floor.width * (0.5 + uniformX), floor.height * uniformY);
+    const minFactor = Number(floor.width) / longest;
+    const maxFactor = 1 / (0.5 - uniformX);
+    checkRange(saved.width / floor.width, minFactor, maxFactor);
+    checkRange(saved.height / floor.height, minFactor, maxFactor);
     const after = (await (await fetch(origin + '/api/workspace')).json()).data;
     assert.deepEqual(
       after.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
     );
+    // Use the new two-distance mode in the same disposable workspace.
+    await page.getByRole('button', { name: 'Skala', exact: true }).click();
+    const axes = page.getByRole('button', { name: 'Kalibrasi dua jarak independen' });
+    assert.equal(await axes.getAttribute('aria-pressed'), 'false');
+    await axes.click();
+    assert.equal(await axes.getAttribute('aria-pressed'), 'true');
+    await page.getByText(/0\/4 titik/).waitFor();
+    await page.getByLabel('Jarak nyata kedua (m)').waitFor();
+    await studio.scrollIntoViewIfNeeded();
+    const axisPicks = await pickPoints([
+      [25, 50],
+      [75, 50],
+      [50, 25],
+      [50, 75],
+    ]);
+    await page.getByLabel('Jarak nyata (m)', { exact: true }).fill('15');
+    await page.getByLabel('Jarak nyata kedua (m)').fill('5');
+    assert.equal(await apply.isEnabled(), true);
+    await apply.click();
+    await page.getByText(/Skala dua jarak/).waitFor();
+    let axisSaved;
+    for (let i = 0; i < 60; i++) {
+      const data = (await (await fetch(origin + '/api/workspace')).json()).data;
+      axisSaved = data.find((r) => r.id === floor.id);
+      if (axisSaved.planScale?.method === 'two-distance-axes') break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.equal(axisSaved.planScale.method, 'two-distance-axes');
+    console.log('P0-05 independent result', JSON.stringify(axisSaved.planScale));
+    assert.equal(axisSaved.width, axisSaved.planScale.width);
+    assert.equal(axisSaved.height, axisSaved.planScale.height);
+    const { first, second } = axisSaved.planScale;
+    const [ex, ey] = checkReference(first, axisPicks.slice(0, 2), axisSaved, 15);
+    const [fx, fy] = checkReference(second, axisPicks.slice(2), axisSaved, 5);
+    // Nominal 30 x 10 m still has a bounded expectation. Derive limits from
+    // the measured pixel uncertainty of the two intended half-axis segments.
+    const maxWidth = 15 / (0.5 - ex);
+    const maxHeight = 5 / (0.5 - fy);
+    const minWidth = Math.sqrt(Math.max(0, 15 ** 2 - (ey * maxHeight) ** 2)) / (0.5 + ex);
+    const minHeight = Math.sqrt(Math.max(0, 5 ** 2 - (fx * maxWidth) ** 2)) / (0.5 + fy);
+    checkRange(axisSaved.width, minWidth, maxWidth);
+    checkRange(axisSaved.height, minHeight, maxHeight);
+    const finalData = (await (await fetch(origin + '/api/workspace')).json()).data;
+    assert.deepEqual(
+      finalData.filter((r) => r.id !== floor.id),
+      initial.data.filter((r) => r.id !== floor.id),
+    );
     assert.equal(errors.length, 0, errors.join(';'));
-    console.log('P0-05 UI PLAN SCALE PASS');
+    console.log('P0-05 UI PLAN SCALE PASS (uniform and independent axes)');
   } finally {
     if (context) await context.close();
     await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

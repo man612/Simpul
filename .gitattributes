@@ -86,3 +86,4 @@ tests/native-jvm/Probe.java text eol=lf
 src/native/capacitor-sqlite-driver.js text eol=lf
 tests/capacitor-sqlite-driver.test.mjs text eol=lf
 tests/native-jvm/RecoveryProbe.java text eol=lf
+src/domain/floor-coordinates.js text eol=lf

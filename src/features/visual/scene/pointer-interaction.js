@@ -77,8 +77,8 @@ export function createPointerInteraction({
       const d = moving,
         dx = d.g.position.x - d.base.x,
         dz = d.g.position.z - d.base.z,
-        x = d.data.x + (dx / w) * 100,
-        y = d.data.y + (dz / h) * 100;
+        x = Number(d.data.x) + (dx / w) * 100,
+        y = Number(d.data.y) + (dz / h) * 100;
       moving = null;
       start = null;
       if (Math.hypot(dx, dz) < 0.005) {
