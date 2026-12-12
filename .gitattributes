@@ -100,3 +100,5 @@ src/domain/plan-registration-view.js text eol=lf
 src/features/visual/RegisteredPlanImage.jsx text eol=lf
 src/features/visual/PlanRegistrationEditor.jsx text eol=lf
 tests/plan-registration-view.test.mjs text eol=lf
+src/features/visual/scene/floor-texture.js text eol=lf
+tests/floor-texture.test.mjs text eol=lf

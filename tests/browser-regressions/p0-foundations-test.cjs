@@ -299,11 +299,11 @@ function checkRange(value, min, max) {
     await registration.getByRole('button', { name: 'Titik A', exact: true }).waitFor();
     const applyRegistration = registration.getByRole('button', { name: 'Simpan penyelarasan' });
     assert.equal(await applyRegistration.isEnabled(), false);
-    // 20x10 source: fit a small uniformly scaled reference inside the current floor.
+    // 20x10 source: rotate 90 degrees, scale to 4x2 m, translate within the floor.
     const targets = [
-      ['A', [0, 0, 10, 10]],
-      ['B', [100, 0, 10 + (100 * 4) / replaced.width, 10]],
-      ['C', [0, 100, 10, 10 + (100 * 2) / replaced.height]],
+      ['A', [0, 0, 20, 10]],
+      ['B', [100, 0, 20, 10 + (100 * 4) / replaced.height]],
+      ['C', [0, 100, 20 - (100 * 2) / replaced.width, 10]],
     ];
     for (const [label, values] of targets) {
       await registration.getByRole('button', { name: 'Titik ' + label, exact: true }).click();
@@ -335,14 +335,67 @@ function checkRange(value, min, max) {
       [20, 10],
     );
     assert.deepEqual(registered.planScale, replaced.planScale);
-    const finalRegistered = (await (await fetch(origin + '/api/workspace')).json()).data;
+    await page.getByRole('button', { name: 'Kembali', exact: true }).click();
+    await page.locator('.page-workspace .v-tabs').waitFor();
+    const selectedFloor = page.locator('.page-workspace .v-floor-row .animated-select-trigger');
+    await selectedFloor.getByText(floor.name, { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Model 3D', exact: true }).click();
+    const scene = page.locator('.scene-canvas');
+    await scene.locator('canvas').waitFor();
+    await page.getByText('Gambar selaras 2D/3D', { exact: true }).waitFor();
+    assert.equal(await scene.getAttribute('data-plan-image-status'), 'registered');
+    const actualCorners = JSON.parse(await scene.getAttribute('data-plan-image-corners'));
+    const x = -0.3 * registered.width;
+    const z = -0.4 * registered.height;
+    const expectedCorners = [
+      [x, z],
+      [x, z + 4],
+      [x - 2, z + 4],
+      [x - 2, z],
+    ];
+    assert.equal(actualCorners.length, 4);
+    actualCorners.forEach((corner, i) => {
+      for (let j = 0; j < 2; j++) assert.ok(Math.abs(corner[j] - expectedCorners[i][j]) < 1e-5);
+    });
+    await page.getByRole('button', { name: 'Denah', exact: true }).click();
+    await page.getByRole('button', { name: 'Rute', exact: true }).click();
+    await studio.waitFor();
+    const changedImage = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10"><circle cx="5" cy="5" r="3"/></svg>',
+    );
+    await page.locator('input[type=file][accept="image/*"]').setInputFiles({
+      name: 'synthetic-after-registration.svg',
+      mimeType: 'image/svg+xml',
+      buffer: changedImage,
+    });
+    await page.getByText(/Penyelarasan lama tidak berlaku/).waitFor();
+    // Navigate immediately, without relying on remote sync to restore record order.
+    await page.getByRole('button', { name: 'Kembali', exact: true }).click();
+    await page.locator('.page-workspace .v-tabs').waitFor();
+    await selectedFloor.getByText(floor.name, { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Model 3D', exact: true }).click();
+    await scene.locator('canvas').waitFor();
+    await page.getByText('Gambar tanpa penyelarasan', { exact: true }).waitFor();
+    assert.equal(await scene.getAttribute('data-plan-image-status'), 'stale');
+    assert.equal(await scene.getAttribute('data-plan-image-corners'), null);
+    const changedURI = 'data:image/svg+xml;base64,' + changedImage.toString('base64');
+    let finalRegistered;
+    for (let i = 0; i < 60; i++) {
+      finalRegistered = (await (await fetch(origin + '/api/workspace')).json()).data;
+      if (finalRegistered.find((r) => r.id === floor.id)?.background === changedURI) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    const finalFloor = finalRegistered.find((r) => r.id === floor.id);
+    assert.equal(finalFloor.background, changedURI);
+    assert.deepEqual(finalFloor.planRegistration, registered.planRegistration);
+    assert.deepEqual(finalFloor.planScale, registered.planScale);
     assert.deepEqual(
       finalRegistered.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
     );
     assert.equal(errors.length, 0, errors.join(';'));
     console.log(
-      'P0-05 UI PLAN SCALE PASS (uniform, independent axes, image revision and 2D registration)',
+      'P0-05 UI PLAN SCALE PASS (uniform, independent axes, image revision and 2D/3D registration)',
     );
   } finally {
     if (context) await context.close();

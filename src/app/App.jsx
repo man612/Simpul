@@ -231,8 +231,11 @@ function WorkspaceView({ workspace, notify, toast }) {
   );
   function back() {
     if (closeTopOverlay()) return;
-    if (page === 'map') go('workspace');
-    else if (page === 'workspace') go('projectOverview');
+    if (page === 'map') {
+      // Saving a floor may reorder workspace records. Return to the actual edited ID.
+      setStartFloor(floor);
+      go('workspace');
+    } else if (page === 'workspace') go('projectOverview');
     else if (page === 'projectOverview') {
       if (returnLocation) {
         openLocation(returnLocation);
