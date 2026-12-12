@@ -39,8 +39,7 @@ export default function Plan({
               ? 'Skala referensi dari dua titik; rasio awal diasumsikan.'
               : frame.known
                 ? 'Dimensi tercatat · belum diverifikasi.'
-                : 'Ukuran lantai belum diketahui · ilustrasi.'}
-          {' '}
+                : 'Ukuran lantai belum diketahui · ilustrasi.'}{' '}
           {planReferenceNotice(reference)}
         </span>
       </div>
