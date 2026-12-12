@@ -343,7 +343,12 @@ function checkRange(value, min, max) {
     const actualCorners = JSON.parse(await scene.getAttribute('data-plan-image-corners'));
     const x = -0.3 * registered.width;
     const z = -0.4 * registered.height;
-    const expectedCorners = [[x, z], [x, z + 4], [x - 2, z + 4], [x - 2, z]];
+    const expectedCorners = [
+      [x, z],
+      [x, z + 4],
+      [x - 2, z + 4],
+      [x - 2, z],
+    ];
     assert.equal(actualCorners.length, 4);
     actualCorners.forEach((corner, i) => {
       for (let j = 0; j < 2; j++) assert.ok(Math.abs(corner[j] - expectedCorners[i][j]) < 1e-5);

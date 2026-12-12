@@ -9,7 +9,10 @@ export function registeredFloorGeometry(corners) {
   const geometry = new T.BufferGeometry();
   geometry.setAttribute(
     'position',
-    new T.Float32BufferAttribute(corners.flatMap(([x, z]) => [x, 0, z]), 3),
+    new T.Float32BufferAttribute(
+      corners.flatMap(([x, z]) => [x, 0, z]),
+      3,
+    ),
   );
   geometry.setAttribute('uv', new T.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
   geometry.setIndex([0, 2, 1, 0, 3, 2]);
@@ -34,7 +37,10 @@ export async function applyFloorTexture({ floor, plane, texture, width, height, 
   // Verify the very same embedded URI and the dimensions of the loaded texture,
   // avoiding a second image decode. A failed digest can only select contain.
   const image = floor.planRegistration
-    ? await readPlanImage(floor.background, async () => ({ width: imageWidth, height: imageHeight }))
+    ? await readPlanImage(floor.background, async () => ({
+        width: imageWidth,
+        height: imageHeight,
+      }))
     : null;
   if (!current()) {
     texture.dispose();

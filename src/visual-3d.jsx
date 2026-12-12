@@ -273,7 +273,15 @@ export default function Visual3D({
       walls,
       routes,
       isCurrent: (current) => engine.current === current,
-      onPlanImageStatus: (status) => setPlanImageResult({ id: floor.id, background: floor.background, registration: floor.planRegistration, width: floor.width, height: floor.height, status }),
+      onPlanImageStatus: (status) =>
+        setPlanImageResult({
+          id: floor.id,
+          background: floor.background,
+          registration: floor.planRegistration,
+          width: floor.width,
+          height: floor.height,
+          status,
+        }),
     });
     e.sceneInputs = inputs;
   }, [floor, rooms, devices, cables]);

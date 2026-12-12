@@ -3,12 +3,20 @@ import { test } from 'node:test';
 import * as T from 'three';
 import { createPlanRegistration } from '../src/domain/plan-registration.js';
 import { imageRevision } from '../src/domain/plan-reference.js';
-import { applyFloorTexture, registeredFloorGeometry } from '../src/features/visual/scene/floor-texture.js';
+import {
+  applyFloorTexture,
+  registeredFloorGeometry,
+} from '../src/features/visual/scene/floor-texture.js';
 import { disposeRoots } from '../src/features/visual/scene/resources.js';
 
 const background = 'data:image/png;base64,YQ==';
 const floor = { id: 'f', kind: 'floor', width: 30, height: 20, background };
-const corners = [[0, -8], [0, 2], [-5, 2], [-5, -8]];
+const corners = [
+  [0, -8],
+  [0, 2],
+  [-5, 2],
+  [-5, -8],
+];
 
 function observed(resource) {
   let count = 0;
@@ -24,7 +32,10 @@ async function fixture() {
     { image: [100, 0], floor: [50, 60] },
     { image: [0, 100], floor: [100 / 3, 10] },
   ];
-  const registered = { ...floor, planRegistration: createPlanRegistration(floor, image, pairs, 0.01) };
+  const registered = {
+    ...floor,
+    planRegistration: createPlanRegistration(floor, image, pairs, 0.01),
+  };
   const plane = new T.Mesh(new T.PlaneGeometry(30, 20), new T.MeshBasicMaterial());
   plane.rotation.x = -Math.PI / 2;
   const texture = new T.Texture({ width: 1000, height: 500 });
@@ -34,7 +45,10 @@ async function fixture() {
 test('registered texture corners keep top-left orientation and face upward', () => {
   const geometry = registeredFloorGeometry(corners);
   const positions = geometry.getAttribute('position');
-  assert.deepEqual(Array.from(positions.array), corners.flatMap(([x, z]) => [x, 0, z]));
+  assert.deepEqual(
+    Array.from(positions.array),
+    corners.flatMap(([x, z]) => [x, 0, z]),
+  );
   assert.deepEqual(Array.from(geometry.getAttribute('uv').array), [0, 1, 1, 1, 1, 0, 0, 0]);
   const normals = geometry.getAttribute('normal');
   for (let i = 0; i < normals.count; i++) assert.equal(normals.getY(i), 1);
@@ -91,7 +105,11 @@ test('invalidated asynchronous load disposes unattached texture and never mutate
   const tex = observed(f.texture);
   let active = true;
   const states = [];
-  const pending = applyFloorTexture({ ...f, current: () => active, report: (status) => states.push(status) });
+  const pending = applyFloorTexture({
+    ...f,
+    current: () => active,
+    report: (status) => states.push(status),
+  });
   active = false;
   await pending;
   assert.equal(tex(), 1);
