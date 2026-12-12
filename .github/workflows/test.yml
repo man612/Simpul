@@ -50,7 +50,15 @@ jobs:
       - if: runner.os == 'Linux'
         run: npm run test:sync-cutover -- --engine=docker
       - if: runner.os == 'Linux'
-        run: npm run test:perf -- --samples=1
+        run: npm run test:perf -- --samples=5
+      - name: Retain synthetic profile report
+        if: runner.os == 'Linux' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-performance-profile
+          path: test-results/perf-*.json
+          if-no-files-found: error
+          retention-days: 7
 
   android:
     name: Android debug APK and SQLite emulator (no deployment)

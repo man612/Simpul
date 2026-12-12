@@ -188,6 +188,10 @@ test('scene painter prioritizes selected pin, excludes obscured pins, and releas
   assert.equal(c.dataset.shown, 'no');
   assert.equal(el.dataset.drawCalls, '1');
   assert.equal(el.dataset.view, 'iso');
+  assert.equal(el.dataset.pinOrderSorts, '1');
+  assert.equal(el.dataset.pinProjections, '3');
+  painter.paint();
+  assert.equal(el.dataset.pinOrderSorts, '1');
   assert.equal(scaleBar.current.style.width, '40px');
   assert.equal(scaleText.current.textContent, '1 m');
   assert.equal(timers.size, 1);
@@ -196,6 +200,8 @@ test('scene painter prioritizes selected pin, excludes obscured pins, and releas
   pinEnabled.current = false;
   painter.paint();
   assert.equal(b.dataset.shown, 'no');
+  assert.equal(el.dataset.pinProjections, '0');
+  assert.equal(el.dataset.pinCollisionChecks, '0');
   assert.equal(timers.size, 1);
   painter.close();
   assert.equal(timers.size, 0);
