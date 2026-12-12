@@ -403,6 +403,9 @@ export default function Visual3D({
               ? `${floor.width} × ${floor.height} m · ${verifiedScale ? 'referensi' : 'belum diverifikasi'}`
               : 'Ilustrasi tanpa ukuran terverifikasi'}
           </span>
+          {floor.planRegistration && (
+            <span className="scene-badge">Penyelarasan gambar khusus 2D</span>
+          )}
         </div>
         <div
           className="scene-scale-bar"
