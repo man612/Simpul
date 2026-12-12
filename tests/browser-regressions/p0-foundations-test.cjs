@@ -335,6 +335,8 @@ function checkRange(value, min, max) {
       [20, 10],
     );
     assert.deepEqual(registered.planScale, replaced.planScale);
+    await page.getByRole('button', { name: 'Kembali', exact: true }).click();
+    await page.locator('.page-workspace .v-tabs').waitFor();
     await page.getByRole('button', { name: 'Model 3D', exact: true }).click();
     const scene = page.locator('.scene-canvas');
     await scene.locator('canvas').waitFor();
@@ -365,6 +367,8 @@ function checkRange(value, min, max) {
       buffer: changedImage,
     });
     await page.getByText(/Penyelarasan lama tidak berlaku/).waitFor();
+    await page.getByRole('button', { name: 'Kembali', exact: true }).click();
+    await page.locator('.page-workspace .v-tabs').waitFor();
     await page.getByRole('button', { name: 'Model 3D', exact: true }).click();
     await scene.locator('canvas').waitFor();
     await page.getByText('Gambar tanpa penyelarasan', { exact: true }).waitFor();
