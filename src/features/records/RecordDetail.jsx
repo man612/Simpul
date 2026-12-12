@@ -17,6 +17,7 @@ import MListRow from "../../mobile/components/MListRow";
 import { PhysicalTrace, PortBuilder } from "../../technical-controls";
 import { AttachmentImageContext } from './AttachmentImage.jsx';
 import { Wiring } from "../wiring/Wiring";
+import { cableEstimateNotice, estimateContext } from "../../domain/cable-estimate.js";
 export default function Detail({ item, data, by, onOpen, create, saveMany }) {
   const AttachmentImage = useContext(AttachmentImageContext);
   const [qr, setQr] = useState(""),
@@ -79,6 +80,7 @@ export default function Detail({ item, data, by, onOpen, create, saveMany }) {
           ) : null;
         })}
       </div>
+      {item.kind === "cable" && <p className="muted" role="status">{cableEstimateNotice(item, ...estimateContext(item, by))}</p>}
       {item.inactiveSpecs && Object.keys(item.inactiveSpecs).length > 0 && (
         <div className="surface">
           <h2>Arsip spesifikasi sebelumnya</h2>

@@ -102,3 +102,6 @@ src/features/visual/PlanRegistrationEditor.jsx text eol=lf
 tests/plan-registration-view.test.mjs text eol=lf
 src/features/visual/scene/floor-texture.js text eol=lf
 tests/floor-texture.test.mjs text eol=lf
+src/domain/cable-estimate.js text eol=lf
+src/features/visual/RouteEditor.jsx text eol=lf
+tests/cable-estimate.test.mjs text eol=lf

@@ -393,6 +393,53 @@ function checkRange(value, min, max) {
       finalRegistered.filter((r) => r.id !== floor.id),
       initial.data.filter((r) => r.id !== floor.id),
     );
+    // Keep earlier geometry non-mutation assertions; now explicitly save a cable estimate.
+    const endpoints = new Map(initial.data.filter((r) => r.kind === 'device' && r.floorId === floor.id).map((r) => [r.id, r]));
+    const targetCable = initial.data.find((r) => r.kind === 'cable' && endpoints.has(r.from) && endpoints.has(r.to) && !r.route3d && Array.isArray(r.route) && r.route.every((p) => Array.isArray(p) && p.length === 2) && endpoints.get(r.from).x !== endpoints.get(r.to).x);
+    assert.ok(targetCable);
+    await page.getByRole('button', { name: 'Denah', exact: true }).click();
+    await page.getByRole('button', { name: 'Rute', exact: true }).click();
+    await studio.waitFor();
+    const chooseCable = async () => {
+      await page.locator('.maptoolbar').getByRole('button', { name: 'Rute', exact: true }).click();
+      await page.getByRole('button', { name: 'Kabel', exact: true }).click();
+      await page.getByRole('option', { name: targetCable.name, exact: true }).click();
+    };
+    await chooseCable();
+    await page.getByText(/Estimasi lama atau manual/).waitFor();
+    await page.getByRole('button', { name: 'Simpan rute', exact: true }).click();
+    const readCable = async (predicate) => {
+      let row;
+      for (let i = 0; i < 60; i++) {
+        row = (await (await fetch(origin + '/api/workspace')).json()).data.find((r) => r.id === targetCable.id);
+        if (predicate(row)) return row;
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      assert.fail('Cable estimate did not persist: ' + JSON.stringify(row));
+    };
+    const estimateSaved = await readCable((r) => r.estimateBasis?.version === 1);
+    assert.equal(estimateSaved.estimateBasis.method, 'horizontal');
+    assert.equal(estimateSaved.actual, targetCable.actual);
+    assert.equal(estimateSaved.slack, targetCable.slack);
+    await chooseCable();
+    await page.getByText(/Estimasi sesuai data saat ini/).waitFor();
+    await page.getByRole('button', { name: 'Skala', exact: true }).click();
+    await studio.scrollIntoViewIfNeeded();
+    await pickPoints([[25, 50], [75, 50]]);
+    await page.getByLabel('Jarak nyata (m)').fill(String(finalFloor.width));
+    await apply.click();
+    await page.getByText(/Skala dua titik/).waitFor();
+    await chooseCable();
+    await page.getByText(/Estimasi lama perlu diperiksa/).waitFor();
+    assert.deepEqual(await readCable(() => true), estimateSaved);
+    await page.getByRole('button', { name: 'Simpan rute', exact: true }).click();
+    const refreshed = await readCable((r) => r.estimateBasis?.dimensions[0] !== estimateSaved.estimateBasis.dimensions[0]);
+    assert.ok(refreshed.estimate > estimateSaved.estimate);
+    assert.equal(refreshed.actual, targetCable.actual);
+    assert.equal(refreshed.slack, targetCable.slack);
+    await chooseCable();
+    await page.getByText(/Estimasi sesuai data saat ini/).waitFor();
+    console.log('P0-05 CABLE ESTIMATE PASS (explicit save, stale after calibration, refresh, actual and reserve preserved)');
     assert.equal(errors.length, 0, errors.join(';'));
     console.log(
       'P0-05 UI PLAN SCALE PASS (uniform, independent axes, image revision and 2D/3D registration)',
