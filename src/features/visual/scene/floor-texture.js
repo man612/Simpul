@@ -80,7 +80,11 @@ export function loadFloorTexture({ floor, plane, engine, host, isCurrent, onStat
     if (floor.planRegistration) onStatus?.(status);
     if (repaint) engine.render();
   };
-  report(floor.background ? 'pending' : floor.planRegistration ? 'stale' : 'none', undefined, false);
+  report(
+    floor.background ? 'pending' : floor.planRegistration ? 'stale' : 'none',
+    undefined,
+    false,
+  );
   if (!floor.background) return;
   new T.TextureLoader().load(
     floor.background,
