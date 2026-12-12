@@ -159,7 +159,12 @@ const assert = require('node:assert/strict');
     );
     // Use the new two-distance mode in the same disposable workspace.
     await page.getByRole('button', { name: 'Skala', exact: true }).click();
-    await page.getByLabel('Kalibrasi dua jarak independen').check();
+    const axes = page.getByRole('button', { name: 'Kalibrasi dua jarak independen' });
+    assert.equal(await axes.getAttribute('aria-pressed'), 'false');
+    await axes.click();
+    assert.equal(await axes.getAttribute('aria-pressed'), 'true');
+    await page.getByText(/0\/4 titik/).waitFor();
+    await page.getByLabel('Jarak nyata kedua (m)').waitFor();
     await studio.scrollIntoViewIfNeeded();
     for (const [x, y] of [
       [25, 50],

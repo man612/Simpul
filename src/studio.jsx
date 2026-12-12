@@ -398,20 +398,20 @@ export function MapStudio({ scope, data, floor, setFloor, create, save, detail, 
           {mode === 'calibrate' && (
             <div className="surface">
               <h2>Kalibrasi skala</h2>
-              <label className="fieldlabel">
-                <input
-                  type="checkbox"
-                  checked={axisMode}
-                  disabled={busy}
-                  onChange={(e) => {
-                    setAxisMode(e.target.checked);
-                    setCalibration(null);
-                    setKnownDistance('');
-                    setSecondDistance('');
-                  }}
-                />
+              <button
+                type="button"
+                className={axisMode ? 'action' : 'action secondary'}
+                aria-pressed={axisMode}
+                disabled={busy}
+                onClick={() => {
+                  setAxisMode((value) => !value);
+                  setCalibration(null);
+                  setKnownDistance('');
+                  setSecondDistance('');
+                }}
+              >
                 Kalibrasi dua jarak independen
-              </label>
+              </button>
               <small>
                 {calibration?.points.length || 0}/{axisMode ? 4 : 2} titik.{' '}
                 {axisMode
