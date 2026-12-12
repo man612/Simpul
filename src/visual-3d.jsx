@@ -55,8 +55,16 @@ export default function Visual3D({
     [drag, setDrag] = useState(false),
     [failed, setFailed] = useState(false),
     [walls, setWalls] = useState(true),
-    [routes, setRoutes] = useState(true);
+    [routes, setRoutes] = useState(true),
+    [planImageResult, setPlanImageResult] = useState(null);
   const reference = usePlanReference(floor);
+  const currentImage =
+    planImageResult?.id === floor.id &&
+    planImageResult.background === floor.background &&
+    planImageResult.registration === floor.planRegistration &&
+    planImageResult.width === floor.width &&
+    planImageResult.height === floor.height;
+  const planImageStatus = currentImage ? planImageResult.status : 'pending';
   const verifiedScale =
     scaleState(floor) !== 'unverified' && ['none', 'same-image'].includes(reference);
   selectRef.current = onSelect;
@@ -265,6 +273,7 @@ export default function Visual3D({
       walls,
       routes,
       isCurrent: (current) => engine.current === current,
+      onPlanImageStatus: (status) => setPlanImageResult({ id: floor.id, background: floor.background, registration: floor.planRegistration, width: floor.width, height: floor.height, status }),
     });
     e.sceneInputs = inputs;
   }, [floor, rooms, devices, cables]);
@@ -404,7 +413,15 @@ export default function Visual3D({
               : 'Ilustrasi tanpa ukuran terverifikasi'}
           </span>
           {floor.planRegistration && (
-            <span className="scene-badge">Penyelarasan gambar khusus 2D</span>
+            <span className="scene-badge">
+              {planImageStatus === 'registered'
+                ? 'Gambar selaras 2D/3D'
+                : planImageStatus === 'pending'
+                  ? 'Memeriksa penyelarasan gambar…'
+                  : planImageStatus === 'unavailable'
+                    ? 'Gambar tidak dapat dimuat'
+                    : 'Gambar tanpa penyelarasan'}
+            </span>
           )}
         </div>
         <div
