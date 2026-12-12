@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { createPinOccupancy } from './pin-occupancy.js';
+import { createAnchorOrder } from './anchor-order.js';
 
 // Paint the existing renderer and projected DOM overlay; own the hidden-count timer.
 export function createScenePainter({
@@ -19,6 +20,7 @@ export function createScenePainter({
   clearTimer = clearTimeout,
 }) {
   const screen = new T.Vector3();
+  const order = createAnchorOrder();
   let hiddenTimer = 0,
     lastHidden = -1;
   function paint() {
@@ -54,45 +56,56 @@ export function createScenePainter({
       if (scaleText.current.textContent !== label) scaleText.current.textContent = label;
     }
     let hiddenCount = 0;
-    const anchors = e.anchors
-      .slice()
-      .sort(
-        (a, b) =>
-          Number(b.id === selectedRef.current) - Number(a.id === selectedRef.current) ||
-          Number(b.warning) - Number(a.warning) ||
-          a.id.localeCompare(b.id),
-      );
+    let projections = 0;
+    const enabled = pinEnabled.current;
+    const selected = selectedRef.current;
+    if (!enabled) order.clear();
+    const anchors = enabled ? order.get(e.anchors, selected) : e.anchors;
     for (const a of anchors) {
       const node = pinRefs.current.get(a.id);
       if (!node) continue;
+      if (!enabled || !a.group.visible) {
+        if (node.dataset.shown !== 'no') {
+          node.dataset.shown = 'no';
+          node.style.pointerEvents = 'none';
+          node.tabIndex = -1;
+        }
+        continue;
+      }
+      projections++;
       screen.copy(a.point).add(a.group.position).project(camera);
       const x = ((screen.x + 1) * width) / 2,
         y = ((1 - screen.y) * height) / 2;
       const inBounds =
         screen.z >= -1 && screen.z <= 1 && x > 20 && x < width - 20 && y > 36 && y < height - 36;
-      const collision = occupied.collides(x, y);
-      const show =
-        pinEnabled.current &&
-        a.group.visible &&
-        inBounds &&
-        (!collision || a.id === selectedRef.current);
-      const transform =
-        'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)';
-      if (show && node.style.transform !== transform) node.style.transform = transform;
+      const show = inBounds && (!occupied.collides(x, y) || a.id === selected);
+      if (show) {
+        const transform =
+          'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px) translate(-50%,-50%)';
+        if (node.style.transform !== transform) node.style.transform = transform;
+      }
       if (node.dataset.shown !== (show ? 'yes' : 'no')) {
         node.dataset.shown = show ? 'yes' : 'no';
         node.style.pointerEvents = show ? 'auto' : 'none';
         node.tabIndex = show ? 0 : -1;
       }
       if (show) occupied.add(x, y);
-      else if (pinEnabled.current && a.group.visible && inBounds) hiddenCount++;
+      else if (inBounds) hiddenCount++;
     }
     el.dataset.pinCollisionChecks = String(occupied.checks);
+    el.dataset.pinOrderSorts = String(order.sorts);
+    el.dataset.pinProjections = String(projections);
     if (hiddenCount !== lastHidden) {
       lastHidden = hiddenCount;
       clearTimer(hiddenTimer);
       hiddenTimer = setTimer(() => setHidden(lastHidden), 130);
     }
   }
-  return { paint, close: () => clearTimer(hiddenTimer) };
+  return {
+    paint,
+    close() {
+      clearTimer(hiddenTimer);
+      order.clear();
+    },
+  };
 }

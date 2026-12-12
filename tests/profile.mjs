@@ -56,6 +56,7 @@ function printSummary(report) {
     'worst gap/action p95': metrics.worstRafGapPerActionMs.p95,
     'long tasks': metrics.longTaskDurationMs.n,
     'Event Timing IDs': metrics.eventTimingMs.n,
+    'heap bytes p50/p95/max': format(metrics.heapBytesAfter),
   }));
   console.table(rows);
 }

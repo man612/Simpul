@@ -141,6 +141,8 @@ export async function browserScenarios(page, origin, sample, webgl) {
       triangles: Number(el.dataset.triangles),
       pins: el.querySelectorAll('.scene-pin').length,
       pinCollisionChecks: Number(el.dataset.pinCollisionChecks),
+      pinOrderSorts: Number(el.dataset.pinOrderSorts),
+      pinProjections: Number(el.dataset.pinProjections),
       geometryCount: Number(el.dataset.geometryCount),
       textureCount: Number(el.dataset.textureCount),
       equipmentTemplates: Number(el.dataset.equipmentTemplates),
@@ -150,7 +152,9 @@ export async function browserScenarios(page, origin, sample, webgl) {
       await page.locator('.scene-canvas[data-draw-calls]:not([data-draw-calls="0"])').waitFor();
       return sceneStats();
     });
-    const initialBuilds = (await sceneStats()).sceneBuilds;
+    const initialStats = await sceneStats();
+    const initialBuilds = initialStats.sceneBuilds;
+    assert.ok(initialStats.pinOrderSorts >= 1);
     await scene.scrollIntoViewIfNeeded();
     const pin = page.locator('.scene-pin[data-shown=yes]').first();
     const pinLabel = await pin.getAttribute('aria-label');
@@ -164,6 +168,7 @@ export async function browserScenarios(page, origin, sample, webgl) {
       return sceneStats();
     });
     assert.equal((await sceneStats()).sceneBuilds, initialBuilds, 'Camera/selection must not rebuild scene geometry');
+    assert.equal((await sceneStats()).pinOrderSorts, initialStats.pinOrderSorts, 'Orbit must not sort pins again');
     const zoomBefore = Number(await host.getAttribute('data-zoom'));
     await sample('scene-zoom', async () => {
       await zoomWheel(page, sx, sy);
@@ -171,6 +176,7 @@ export async function browserScenarios(page, origin, sample, webgl) {
       return sceneStats();
     });
     assert.equal((await sceneStats()).sceneBuilds, initialBuilds, 'Camera/selection must not rebuild scene geometry');
+    assert.equal((await sceneStats()).pinOrderSorts, initialStats.pinOrderSorts, 'Zoom must not sort pins again');
     const select = button('Pilih perangkat 3D');
     await select.click();
     const picker = dialog('Pilih perangkat 3D');
