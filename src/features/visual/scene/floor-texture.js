@@ -67,7 +67,7 @@ export async function applyFloorTexture({ floor, plane, texture, width, height, 
 export function loadFloorTexture({ floor, plane, engine, host, isCurrent, onStatus }) {
   const epoch = engine.epoch;
   const current = () => isCurrent(engine) && engine.epoch === epoch && plane.parent === engine.root;
-  const report = (status, mesh) => {
+  const report = (status, mesh, repaint = true) => {
     if (!current()) return;
     host.dataset.planImageStatus = status;
     delete host.dataset.planImageCorners;
@@ -77,10 +77,10 @@ export function loadFloorTexture({ floor, plane, engine, host, isCurrent, onStat
         Array.from({ length: positions.count }, (_, i) => [positions.getX(i), positions.getZ(i)]),
       );
     }
-    onStatus?.(status);
-    engine.render();
+    if (floor.planRegistration) onStatus?.(status);
+    if (repaint) engine.render();
   };
-  report(floor.background ? 'pending' : floor.planRegistration ? 'stale' : 'none');
+  report(floor.background ? 'pending' : floor.planRegistration ? 'stale' : 'none', undefined, false);
   if (!floor.background) return;
   new T.TextureLoader().load(
     floor.background,
